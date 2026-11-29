@@ -30,14 +30,30 @@ const G={
  ful:(cx,yt)=>'<path d="M'+n1(cx)+','+n1(yt)+' L'+n1(cx-13)+','+n1(yt+19)+' L'+n1(cx+13)+','+n1(yt+19)+' z" class="fful"/>',
  hang:(cx,yt,lab)=>{const yb=yt+24;return '<line x1="'+n1(cx)+'" y1="'+n1(yt)+'" x2="'+n1(cx)+'" y2="'+n1(yb)+'" class="fkl"/>'+
    '<rect x="'+n1(cx-25)+'" y="'+n1(yb)+'" width="50" height="21" rx="3" class="fbox"/>'+G.t(cx,yb+14.5,lab,10.5,'fbt')},
- force:(x,y1,y2,lab,side)=>'<line x1="'+n1(x)+'" y1="'+n1(y1)+'" x2="'+n1(x)+'" y2="'+n1(y2)+'" class="ffl" marker-end="url(#af)"/>'+
-   G.t(x+(side==='l'?-7:7),(y1+y2)/2+4,lab,10.5,'ff2',side==='l'?'end':'start','700'),
- ang:(x,y,dx,dy,lab)=>'<line x1="'+n1(x)+'" y1="'+n1(y)+'" x2="'+n1(x+dx)+'" y2="'+n1(y+dy)+'" class="ffl" marker-end="url(#af)"/>'+
-   G.t(x+dx+(dx<0?-8:8),y+dy+4,lab,10.5,'ff2',dx<0?'end':'start','700'),
+ /* ป้ายแรงของลูกศรแนวดิ่ง ด้านที่ขอมาถ้าไม่พอที่ ให้สลับไปอีกด้านแทนการโดนตัด */
+ force:(x,y1,y2,lab,side)=>{
+   const w=String(lab).length*5.9;
+   let l=(side==='l'); 
+   if(!l && x+7+w>FW-4) l=true;
+   if(l && x-7-w<4) l=false;
+   return '<line x1="'+n1(x)+'" y1="'+n1(y1)+'" x2="'+n1(x)+'" y2="'+n1(y2)+'" class="ffl" marker-end="url(#af)"/>'+
+     G.t(x+(l?-7:7),(y1+y2)/2+4,lab,10.5,'ff2',l?'end':'start','700');
+ },
+ /* ป้ายแรงของลูกศรเอียง ถ้าวางด้านปลายลูกศรแล้วเลยขอบกรอบ ให้ย้ายไปอยู่เหนือปลายลูกศรแทน
+    ไม่งั้น SVG จะตัดป้ายทิ้งทั้งอัน เด็กบนมือถือจะไม่เห็นว่าแรงกี่นิวตัน */
+ ang:(x,y,dx,dy,lab)=>{
+   const tx=x+dx, ty=y+dy, w=String(lab).length*5.9;
+   let lx=tx+(dx<0?-8:8), ly=ty+4, an=dx<0?'end':'start';
+   if(an==='start' && lx+w>FW-4){ lx=tx-7; ly=ty-7; an='end'; }
+   if(an==='end'   && lx-w<4)   { lx=tx+7; ly=ty-7; an='start'; }
+   return '<line x1="'+n1(x)+'" y1="'+n1(y)+'" x2="'+n1(tx)+'" y2="'+n1(ty)+'" class="ffl" marker-end="url(#af)"/>'+
+     G.t(lx,ly,lab,10.5,'ff2',an,'700');
+ },
  dim:(x1,x2,y,lab)=>'<line x1="'+n1(x1)+'" y1="'+n1(y)+'" x2="'+n1(x2)+'" y2="'+n1(y)+'" class="fdl" marker-start="url(#ad)" marker-end="url(#ad)"/>'+
    '<line x1="'+n1(x1)+'" y1="'+n1(y-5)+'" x2="'+n1(x1)+'" y2="'+n1(y+5)+'" class="fdl"/>'+
    '<line x1="'+n1(x2)+'" y1="'+n1(y-5)+'" x2="'+n1(x2)+'" y2="'+n1(y+5)+'" class="fdl"/>'+
-   G.t((x1+x2)/2,y-5,lab,10,'fdt'),
+   /* ป้ายระยะปกติอยู่เหนือเส้น แต่ถ้าเส้นชิดขอบบนจนป้ายโดนตัด ให้ย้ายลงใต้เส้นแทน */
+   G.t((x1+x2)/2,y>=15?y-5:y+13,lab,10,'fdt'),
  dimv:(x,y1,y2,lab)=>'<line x1="'+n1(x)+'" y1="'+n1(y1)+'" x2="'+n1(x)+'" y2="'+n1(y2)+'" class="fdl" marker-start="url(#ad)" marker-end="url(#ad)"/>'+
    G.t(x-6,(y1+y2)/2+4,lab,10,'fdt','end'),
  ceil:(x1,x2,y)=>{let s='<line x1="'+n1(x1)+'" y1="'+n1(y)+'" x2="'+n1(x2)+'" y2="'+n1(y)+'" class="fkl2"/>';
