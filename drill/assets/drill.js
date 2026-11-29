@@ -388,19 +388,39 @@ function build(tpl){
 }
 function fill(str,env){ return String(str).replace(/\{(\w+)\}/g,(m,k)=>k in env?fmt(env[k]):m); }
 
-/* จำว่าเพิ่งออกข้อไหนไปในระดับนั้น เพื่อไม่ให้โจทย์แบบเดิมโผล่ติดกัน
-   ถ้าซ้ำติดกัน เด็กจะลอกวิธีจากข้อก่อนโดยไม่ได้อ่านโจทย์ */
-const seen={};
+/* เลือกข้อถัดไปของด่านหนึ่ง มีกันซ้ำสองชั้น
+   ชั้นแรก ถุงสุ่ม: สับแบบโจทย์ทั้งด่านใส่ถุง แล้วหยิบจนหมดถุงถึงสับใหม่
+   แบบหนึ่งจึงไม่กลับมาอีกจนกว่าแบบอื่นในด่านจะออกครบ และกันไม่ให้แบบท้ายถุงเก่า
+   ไปชนแบบแรกของถุงใหม่ (ของเดิมสุ่มจากกลุ่มที่ยังไม่ออกไม่เกิน 4 แบบ
+   ด่านที่มีแบบเกินห้าจึงยังวนกลับมาเร็วกว่าที่ควร)
+   ชั้นสอง จำข้อความโจทย์ที่เติมเลขแล้วของข้อหลัง ๆ ไว้ ถ้าสุ่มตัวเลขได้ชุดเดิม
+   ก็สุ่มใหม่ ไม่เปลี่ยนแบบ เพราะถ้าเปลี่ยนแบบจะทำให้แบบที่มีหน้าตาเดียว
+   (ข้อเลือกตอบเชิงแนวคิด) ถูกดันขึ้นมาบ่อยกว่าเดิมแทน */
+const bags={}, lastPick={}, recentQ={};
+const shuffle=a=>{ for(let k=a.length-1;k>0;k--){ const j=Math.floor(Math.random()*(k+1)); const t=a[k]; a[k]=a[j]; a[j]=t; } return a; };
+/* บางแบบเก็บข้อความไว้ใน scene ไม่ใช่ q ต้องนับทั้งคู่ ไม่งั้นคีย์จะว่างเหมือนกันหมด */
+function keyOf(q){ const t=q.tpl; return t.id+'|'+fill((t.q||'')+'¦'+(t.scene||''), q.env); }
 function pickLevel(lv){
   const pool=T.filter(t=>t.lv===lv);
   if(!pool.length) return null;
-  const hist=seen[lv]||(seen[lv]=[]);
-  const keep=Math.min(pool.length-1, 4);
-  let pick=pool.filter(t=>hist.indexOf(t.id)<0);
-  if(!pick.length) pick=pool;
-  const t=pick[Math.floor(Math.random()*pick.length)];
-  hist.push(t.id); while(hist.length>keep) hist.shift();
-  return build(t) || build(pool[0]);
+  let b=bags[lv];
+  if(!b || !b.length){
+    b=shuffle(pool.slice());
+    if(b.length>1 && b[0].id===lastPick[lv]) b.push(b.shift());
+    bags[lv]=b;
+  }
+  const t=b.shift(); lastPick[lv]=t.id;
+  const hist=recentQ[lv]||(recentQ[lv]=[]);
+  let q=null;
+  for(let k=0;k<10;k++){
+    const cand=build(t);
+    if(!cand) break;
+    q=cand;
+    if(hist.indexOf(keyOf(cand))<0) break;
+  }
+  if(!q) q=build(pool[0]);
+  if(q){ hist.push(keyOf(q)); while(hist.length>Math.max(6, pool.length)) hist.shift(); }
+  return q;
 }
 
 
