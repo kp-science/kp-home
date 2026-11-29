@@ -20,19 +20,21 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../assets/drill.css?v=1oj1d2k">
+<link rel="stylesheet" href="../assets/drill.css?v=stdui5">
 </head>
 <body>
 <div class="wrap">
 <div class="crumb"><a href="../">ฝึกทำโจทย์</a><span aria-hidden="true">›</span><span>ม.ต้น</span></div>
 <div class="hero"><h1>ฝึกทำโจทย์ ม.ต้น</h1><p>ม.1 – ม.3 · เลือกหัวข้อที่จะฝึก</p></div>
+<div class="g-m-ton gpage">
 <div class="cards">
-<a class="card-link" href="moment/" data-topic="m-ton.moment"><h3>โมเมนต์ของแรง</h3><p>คาน ลิ่ม จุดหมุน ระยะอาร์ม จนถึงคานดีดคานงัด</p>
-       <span class="go">เริ่มทำ · 8 ระดับ →</span></a>
-<a class="card-link" href="work-energy/" data-topic="m-ton.work-energy"><h3>งานและพลังงาน</h3><p>งาน กำลัง พลังงานจลน์ พลังงานศักย์ และกฎอนุรักษ์พลังงาน</p>
-       <span class="go">เริ่มทำ · 8 ระดับ →</span></a>
-<a class="card-link" href="machines/" data-topic="m-ton.machines"><h3>เครื่องกลอย่างง่าย</h3><p>คาน รอก พื้นเอียง ล้อกับเพลา การได้เปรียบเชิงกล ประสิทธิภาพ</p>
-       <span class="go">เริ่มทำ · 8 ระดับ →</span></a>
+<div class="tcard"><a class="card-link" href="moment/" data-topic="m-ton.moment"><h3>โมเมนต์ของแรง</h3><p>คาน ลิ่ม จุดหมุน ระยะอาร์ม จนถึงคานดีดคานงัด</p>
+       <span class="go">เริ่มทำ · 8 ระดับ →</span></a><a class="course-mini" href="https://course.kpscience.com/#/c/kp-moment-m-ton" data-course="kp-moment-m-ton"><i aria-hidden="true"></i><span><small>คอร์สที่ตรงกับเรื่องนี้</small><b>โมเมนต์ของแรง ม.ต้น</b></span><em></em></a></div>
+<div class="tcard"><a class="card-link" href="work-energy/" data-topic="m-ton.work-energy"><h3>งานและพลังงาน</h3><p>งาน กำลัง พลังงานจลน์ พลังงานศักย์ และกฎอนุรักษ์พลังงาน</p>
+       <span class="go">เริ่มทำ · 8 ระดับ →</span></a></div>
+<div class="tcard"><a class="card-link" href="machines/" data-topic="m-ton.machines"><h3>เครื่องกลอย่างง่าย</h3><p>คาน รอก พื้นเอียง ล้อกับเพลา การได้เปรียบเชิงกล ประสิทธิภาพ</p>
+       <span class="go">เริ่มทำ · 8 ระดับ →</span></a></div>
+</div>
 </div>
 <footer>
   
@@ -54,8 +56,8 @@ var n=d==='dark'?'light':d==='light'?'':'dark';
 if(n)document.documentElement.setAttribute('data-theme',n);else document.documentElement.removeAttribute('data-theme');
 try{n?localStorage.setItem(K,n):localStorage.removeItem(K);}catch(e){}lab();};
 lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script>
-<script src="../assets/art.js?v=1oj1d2k"></script>
-<script src="../assets/rank.js?v=1oj1d2k"></script>
+<script src="../assets/art.js?v=stdui5"></script>
+<script src="../assets/rank.js?v=stdui5"></script>
 <script>(function(){
   var ha = document.getElementById('heroart');
   if (ha && window.KPART) ha.innerHTML = KPART.hero();
@@ -79,5 +81,6 @@ lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script
     '<span>หัวข้อที่เล่นแล้ว ' + Object.keys(p.topics).length + '</span>' +
     (p.done ? '<span>ทำครบทุกระดับ ' + p.done + ' หัวข้อ</span>' : '') + '</div>';
 })();</script>
+<script src="../assets/course.js?v=stdui5"></script>
 </body>
 </html>

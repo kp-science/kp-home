@@ -20,14 +20,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../assets/drill.css?v=1oj1d2k">
+<link rel="stylesheet" href="../assets/drill.css?v=stdui5">
 </head>
 <body>
 <div class="wrap">
 <div class="crumb"><a href="../">ฝึกทำโจทย์</a><span aria-hidden="true">›</span><span>ประถม</span></div>
 <div class="hero"><h1>ฝึกทำโจทย์ ประถม</h1><p>ป.4 – ป.6 · เลือกหัวข้อที่จะฝึก</p></div>
+<div class="g-prathom gpage">
 <div class="cards">
 <div class="empty">ยังไม่มีหัวข้อในระดับชั้นนี้ กำลังทยอยเพิ่ม</div>
+</div>
 </div>
 <footer>
   
@@ -49,8 +51,8 @@ var n=d==='dark'?'light':d==='light'?'':'dark';
 if(n)document.documentElement.setAttribute('data-theme',n);else document.documentElement.removeAttribute('data-theme');
 try{n?localStorage.setItem(K,n):localStorage.removeItem(K);}catch(e){}lab();};
 lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script>
-<script src="../assets/art.js?v=1oj1d2k"></script>
-<script src="../assets/rank.js?v=1oj1d2k"></script>
+<script src="../assets/art.js?v=stdui5"></script>
+<script src="../assets/rank.js?v=stdui5"></script>
 <script>(function(){
   var ha = document.getElementById('heroart');
   if (ha && window.KPART) ha.innerHTML = KPART.hero();
@@ -74,5 +76,6 @@ lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script
     '<span>หัวข้อที่เล่นแล้ว ' + Object.keys(p.topics).length + '</span>' +
     (p.done ? '<span>ทำครบทุกระดับ ' + p.done + ' หัวข้อ</span>' : '') + '</div>';
 })();</script>
+<script src="../assets/course.js?v=stdui5"></script>
 </body>
 </html>

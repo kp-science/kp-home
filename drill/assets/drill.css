@@ -288,6 +288,28 @@ footer .site:hover{text-decoration:underline}
   background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.45);border-radius:99px;padding:.1rem .6rem}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.7rem;
   margin:0;padding:.85rem 1rem 1rem;background:color-mix(in srgb,var(--g) 9%,var(--card))}
+/* หัวข้อหนึ่ง = การ์ดโจทย์ + การ์ดเล็กของคอร์สที่ตรงกัน (ถ้ามี) */
+.g-prathom{--g:#16a34a}.g-m-ton{--g:#ff5a36}.g-m-plai{--g:#7a3fae}
+.tcard{display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.tcard .card-link{flex:1}
+.course-mini{display:flex;align-items:center;gap:.6rem;min-width:0;padding:.5rem .75rem .5rem .5rem;
+  text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;
+  transition:border-color .15s}
+.course-mini:hover{border-color:var(--g,var(--accent))}
+.course-mini:focus-visible{outline:2px solid var(--g,var(--accent));outline-offset:2px}
+.course-mini i{flex:none;width:34px;height:34px;border-radius:7px;background:#f3e9d6;display:grid;place-items:center}
+.course-mini i::before{content:'';border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent #17130f;margin-left:3px}
+.course-mini span{flex:1;min-width:0;line-height:1.35}
+.course-mini small{display:block;font-size:.74rem;color:var(--ink-soft)}
+.course-mini b{display:block;font-size:.9rem;font-weight:600}
+.course-mini em{flex:none;font-style:normal;font-family:var(--font-d);font-weight:600;font-size:.82rem;white-space:nowrap}
+.wrap>.course-mini{margin-top:1rem;max-width:26rem}
+/* แยกชั้นปี (ม.4 | ม.5) */
+.years{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.year{min-width:0;background:color-mix(in srgb,var(--g) 9%,var(--card))}
+.year-h{margin:0;padding:.8rem 1rem 0;font-size:1.05rem;line-height:1.4}
+.year .cards{background:none;padding-top:.5rem}
+.gpage{margin-top:1rem;border-radius:16px;overflow:hidden}
 .card-link{
   display:flex;flex-direction:column;text-decoration:none;color:inherit;background:var(--card);
   border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;
