@@ -223,7 +223,9 @@ function mergeCloud(c){
 
 /* ---------- สุ่มโจทย์จาก template ---------- */
 const rnd=(a,b,s)=>{const n=Math.round((b-a)/s); return +(a+s*Math.floor(Math.random()*(n+1))).toFixed(4);};
-const nice=v=>Number.isFinite(v)&&v>=0&&Math.abs(v*100-Math.round(v*100))<1e-6&&v<=5000;
+/* คำตอบต้องเป็นเลขสวยและไม่ใหญ่เกินจนเด็กเชื่อว่าพิมพ์ผิด
+   เพดานตั้งไว้สองหมื่น เพราะโจทย์พลังงานจริง ๆ แตะหลักพันถึงหมื่นได้ตามปกติ */
+const nice=v=>Number.isFinite(v)&&v>=0&&Math.abs(v*100-Math.round(v*100))<1e-6&&v<=20000;
 const fmt=v=>{if(typeof v!=='number')return v; const r=Math.round(v*100)/100; return String(r);};
 
 function evalIn(expr,env){
