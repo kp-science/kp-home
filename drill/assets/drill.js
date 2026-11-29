@@ -509,7 +509,7 @@ function render(){
           '</div></div>')+
       '</div>').join('')+'</div>')+
     '<div class="acts">'+
-      '<button class="primary" id="go">ตรวจคำตอบ</button>'+
+      '<button class="primary" id="go">ส่งคำตอบ</button>'+
       (!subMode && tpl.h ? '<button id="hint">ขอคำใบ้</button>' : '')+
       '<span class="sp"></span>'+
       '<button id="skip">ข้ามข้อนี้</button>'+
@@ -589,7 +589,7 @@ function check(){
   let allOk=true, notes=[];
   if(isMC){
     const el=document.querySelector('input[name=mc]:checked');
-    if(!el){ $('fb').innerHTML='<div class="tip">เลือกคำตอบสักข้อก่อน แล้วค่อยกดตรวจ</div>'; return; }
+    if(!el){ $('fb').innerHTML='<div class="tip">เลือกคำตอบสักข้อก่อน แล้วค่อยกดส่ง</div>'; return; }
     mcPick=+el.value;
     allOk=!!tpl.mc[mcPick].ok;
   }

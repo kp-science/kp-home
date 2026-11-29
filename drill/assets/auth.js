@@ -144,7 +144,7 @@ async function rankList(topic){
   }catch(e){ console.warn('อ่านกระดานอันดับไม่ได้', e); return null; }
 }
 
-/* ส่งขึ้นคลาวด์แบบหน่วงไว้ ไม่ให้ยิงทุกครั้งที่กดตรวจคำตอบ */
+/* ส่งขึ้นคลาวด์แบบหน่วงไว้ ไม่ให้ยิงทุกครั้งที่กดส่งคำตอบ */
 let timer=null, pending=null;
 function pushLater(topic, S, ms){
   pending={topic, S};
