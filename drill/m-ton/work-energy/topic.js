@@ -892,15 +892,20 @@ function graphFig(o){
   return G.svg(FW,h,s);
 }
 
-/* ทางลาด */
+/* ทางลาด — รถต้องอยู่บนหน้าลาดจริง ไม่ใช่ลอยอยู่มุมบน */
 function rampFig(o){
-  /* เว้นที่ด้านซ้ายไว้ให้ป้ายความสูง ไม่งั้นป้ายยาว ๆ อย่าง "h = 1.5 m" จะเลยขอบกรอบแล้วโดนตัด */
-  const h=160, yg=124, x0=92, x1=FW-30, top=34;
+  const h=165, yg=126, x0=96, x1=FW-26, top=34;
+  const dx=x1-x0, dy=yg-top, len=Math.sqrt(dx*dx+dy*dy);
+  const deg=Math.atan2(-dy,-dx)*180/Math.PI;
   let s='<line x1="20" y1="'+yg+'" x2="'+(FW-20)+'" y2="'+yg+'" class="fkl2"/>';
+  for(let x=26;x<FW-20;x+=11) s+='<line x1="'+x+'" y1="'+yg+'" x2="'+(x-7)+'" y2="'+(yg+7)+'" class="fh"/>';
   s+='<path d="M'+x0+','+top+' L'+x1+','+yg+' L'+x0+','+yg+' z" class="fbeam"/>';
-  s+='<rect x="'+(x0+4)+'" y="'+(top-4)+'" width="26" height="18" rx="3" class="fbox"/>';
-  s+=G.dimv(x0-12, top, yg, o.hlab);
-  s+=G.t((x0+x1)/2+6, (top+yg)/2-6, o.Llab, 10,'fdt');
+  /* ปล่อยจากยอด จึงวางรถไว้ค่อนไปทางบนของหน้าลาด */
+  const t=0.82, px=x1+(x0-x1)*t, py=yg+(top-yg)*t, bw=30, bh=18;
+  s+='<g transform="rotate('+n1(deg)+','+n1(px)+','+n1(py)+')">'+
+     '<rect x="'+n1(px-bw/2)+'" y="'+n1(py-bh)+'" width="'+bw+'" height="'+bh+'" rx="3" class="fbox"/></g>';
+  s+=G.dimv(x0-14, top, yg, o.hlab);
+  s+=G.t(x0+dx*0.72, top+dy*0.72-8, o.Llab, 10,'fdt');
   s+=G.t(FW/2, h-6, o.note||'h คือความสูงในแนวดิ่ง ไม่ใช่ความยาวทางลาด', 9.4,'fts');
   return G.svg(FW,h,s);
 }

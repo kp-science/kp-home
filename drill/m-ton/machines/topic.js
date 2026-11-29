@@ -449,58 +449,86 @@ const T = [
 const {G, FW} = DRILL.fig;
 const n1 = v => Math.round(v*10)/10;
 
-/* พื้นเอียง มีทั้งความยาวและความสูง */
+/* พื้นเอียง — กล่องต้องวางอยู่บนหน้าลาดจริง ๆ และแรงดันขนานไปกับลาด */
 function rampFig(o){
-  const h=158, yg=122, x0=92, x1=FW-30, top=34;
+  const h=165, yg=126, x0=96, x1=FW-26, top=34;
+  const dx=x1-x0, dy=yg-top, len=Math.sqrt(dx*dx+dy*dy);
+  const ux=-dx/len, uy=-dy/len;                 /* ทิศขึ้นลาด */
+  const deg=Math.atan2(-dy,-dx)*180/Math.PI;    /* มุมของหน้าลาดสำหรับหมุนกล่อง */
   let s='<line x1="20" y1="'+yg+'" x2="'+(FW-20)+'" y2="'+yg+'" class="fkl2"/>';
+  for(let x=26;x<FW-20;x+=11) s+='<line x1="'+x+'" y1="'+yg+'" x2="'+(x-7)+'" y2="'+(yg+7)+'" class="fh"/>';
   s+='<path d="M'+x0+','+top+' L'+x1+','+yg+' L'+x0+','+yg+' z" class="fbeam"/>';
-  s+='<rect x="'+(x0+6)+'" y="'+(top-2)+'" width="26" height="18" rx="3" class="fbox"/>';
-  s+=G.dimv(x0-12, top, yg, o.hlab);
-  s+=G.t((x0+x1)/2+10, (top+yg)/2-6, o.Llab, 10,'fdt');
-  if(o.flab) s+=G.t(x0+44, top+16, o.flab, 10.5,'ff2','start','700');
+  /* กล่องวางบนหน้าลาด ที่ราวครึ่งทาง แล้วหมุนตามความชัน */
+  const t=0.52, px=x1+(x0-x1)*t, py=yg+(top-yg)*t, bw=30, bh=19;
+  s+='<g transform="rotate('+n1(deg)+','+n1(px)+','+n1(py)+')">'+
+     '<rect x="'+n1(px-bw/2)+'" y="'+n1(py-bh)+'" width="'+bw+'" height="'+bh+'" rx="3" class="fbox"/></g>';
+  /* แรงดันขนานกับหน้าลาด ชี้ขึ้นลาด */
+  const fx=px+ux*6-uy*9, fy=py+uy*6+ux*9;
+  s+=G.ang(n1(fx), n1(fy), n1(ux*46), n1(uy*46), o.flab||'');
+  s+=G.dimv(x0-14, top, yg, o.hlab);
+  s+=G.t(x0+dx*0.74, top+dy*0.74-8, o.Llab, 10,'fdt');
   return G.svg(FW,h,s);
 }
 
-/* รอก · n คือจำนวนเส้นเชือกที่รับน้ำหนัก */
+/* รอก — เชือกต้องพาดรอบล้อจริง ไม่ใช่เส้นตรงสองเส้นข้างกัน */
 function pulleyFig(o){
-  const h=170, cx=FW/2, ceil=24;
-  let s=G.ceil(cx-70, cx+70, ceil);
+  const h=178, cx=FW/2, ceil=22, r=15;
+  let s=G.ceil(cx-78, cx+78, ceil);
   if(o.kind==='fixed'){
-    s+='<circle cx="'+(cx-20)+'" cy="'+(ceil+18)+'" r="13" class="fbox"/>';
-    s+='<line x1="'+(cx-33)+'" y1="'+(ceil+18)+'" x2="'+(cx-33)+'" y2="'+(ceil+74)+'" class="fkl"/>';
-    s+='<line x1="'+(cx-7)+'" y1="'+(ceil+18)+'" x2="'+(cx-7)+'" y2="'+(ceil+96)+'" class="fkl"/>';
-    s+='<rect x="'+(cx-58)+'" y="'+(ceil+74)+'" width="50" height="24" rx="3" class="fbox"/>';
-    s+=G.t(cx-33, ceil+90, o.wlab, 10,'fbt');
-    s+='<line x1="'+(cx-7)+'" y1="'+(ceil+96)+'" x2="'+(cx-7)+'" y2="'+(ceil+120)+'" class="ffl" marker-end="url(#af)"/>';
-    s+=G.t(cx+2, ceil+112, o.flab, 10.5,'ff2','start','700');
-    s+=G.t(cx, h-8, 'รอกเดี่ยวตายตัว · เชือกรับน้ำหนัก 1 เส้น', 9.4,'fts');
+    const cy=ceil+32, boxTop=cy+52, pull=cy+76;
+    s+='<line x1="'+cx+'" y1="'+ceil+'" x2="'+cx+'" y2="'+(cy-r)+'" class="fkl2"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="fbeam"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="2.5" class="fbt"/>';
+    /* เชือก: ขึ้นจากของทางซ้าย พาดข้ามยอดล้อ แล้วลงมาทางขวา */
+    s+='<path d="M'+(cx-r)+','+boxTop+' L'+(cx-r)+','+cy+
+       ' A '+r+' '+r+' 0 0 1 '+(cx+r)+','+cy+' L'+(cx+r)+','+(pull-14)+'" fill="none" class="fkl"/>';
+    s+='<rect x="'+(cx-r-24)+'" y="'+boxTop+'" width="48" height="23" rx="3" class="fbox"/>';
+    s+=G.t(cx-r, boxTop+15.5, o.wlab, 10,'fbt');
+    s+='<line x1="'+(cx+r)+'" y1="'+(pull-14)+'" x2="'+(cx+r)+'" y2="'+(pull+10)+'" class="ffl" marker-end="url(#af)"/>';
+    s+=G.t(cx+r+8, pull+2, o.flab, 10.5,'ff2','start','700');
+    s+=G.t(cx, h-8, 'รอกเดี่ยวตายตัว · เชือกที่รับน้ำหนักมี 1 เส้น', 9.4,'fts');
   } else {
-    s+='<line x1="'+(cx-28)+'" y1="'+ceil+'" x2="'+(cx-28)+'" y2="'+(ceil+52)+'" class="fkl"/>';
-    s+='<circle cx="'+cx+'" cy="'+(ceil+58)+'" r="14" class="fbox"/>';
-    s+='<line x1="'+(cx+28)+'" y1="'+ceil+'" x2="'+(cx+28)+'" y2="'+(ceil+96)+'" class="ffl" marker-end="url(#af)"/>';
-    s+=G.t(cx+37, ceil+80, o.flab, 10.5,'ff2','start','700');
-    s+='<line x1="'+cx+'" y1="'+(ceil+72)+'" x2="'+cx+'" y2="'+(ceil+88)+'" class="fkl"/>';
-    s+='<rect x="'+(cx-26)+'" y="'+(ceil+88)+'" width="52" height="24" rx="3" class="fbox"/>';
-    s+=G.t(cx, ceil+104, o.wlab, 10,'fbt');
-    s+=G.t(cx, h-8, 'รอกเดี่ยวเคลื่อนที่ · เชือกรับน้ำหนัก 2 เส้น', 9.4,'fts');
+    const cy=ceil+66, boxTop=cy+r+14;
+    /* เชือกเส้นเดียว: ปลายหนึ่งผูกเพดาน ลงมาอ้อมใต้รอก แล้วขึ้นไปที่มือ */
+    s+='<path d="M'+(cx-r)+','+ceil+' L'+(cx-r)+','+cy+
+       ' A '+r+' '+r+' 0 0 0 '+(cx+r)+','+cy+' L'+(cx+r)+','+(ceil+16)+'" fill="none" class="fkl"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="fbeam"/>';
+    s+='<circle cx="'+cx+'" cy="'+cy+'" r="2.5" class="fbt"/>';
+    s+='<line x1="'+cx+'" y1="'+(cy+r)+'" x2="'+cx+'" y2="'+boxTop+'" class="fkl"/>';
+    s+='<rect x="'+(cx-24)+'" y="'+boxTop+'" width="48" height="23" rx="3" class="fbox"/>';
+    s+=G.t(cx, boxTop+15.5, o.wlab, 10,'fbt');
+    s+='<line x1="'+(cx+r)+'" y1="'+(ceil+30)+'" x2="'+(cx+r)+'" y2="'+(ceil+8)+'" class="ffl" marker-end="url(#af)"/>';
+    s+=G.t(cx+r+8, ceil+24, o.flab, 10.5,'ff2','start','700');
+    s+=G.t(cx, h-8, 'รอกเดี่ยวเคลื่อนที่ · เชือกที่รับน้ำหนักมี 2 เส้น', 9.4,'fts');
   }
   return G.svg(FW,h,s);
 }
 
-/* ล้อกับเพลา — วงกลมสองวงซ้อนแกนเดียวกัน */
+/* ล้อกับเพลา — รัศมีที่วาดได้สัดส่วนกับตัวเลขในโจทย์
+   เชือกของเราพันรอบล้อใหญ่ ส่วนของที่ถูกยกผูกกับเพลาเล็ก
+   ของแขวนต่ำกว่าวงล้อเสมอ เชือกจึงพาดผ่านหน้าล้อลงมา เหมือนรูปในหนังสือ */
 function wheelFig(o){
-  const h=170, cx=FW/2, cy=82;
-  let s='<circle cx="'+cx+'" cy="'+cy+'" r="'+o.R+'" class="fbeam"/>';
-  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+o.r+'" class="fbox"/>';
+  const h=205, cx=FW/2-14, cy=78, R=46;
+  const r=Math.max(10, Math.round(R*o.rr));
+  const boxTop=cy+R+30;
+  let s='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" class="fbeam"/>';
+  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="fbox"/>';
   s+='<circle cx="'+cx+'" cy="'+cy+'" r="2.5" class="fbt"/>';
-  s+=G.dim(cx, cx+o.R, cy-o.R-14, o.Rlab);
-  s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+o.R)+'" y2="'+cy+'" class="fdl" stroke-dasharray="3 3"/>';
-  s+=G.t(cx+o.r/2+4, cy+14, o.rlab, 9.6,'fdt','start');
-  s+='<line x1="'+(cx+o.R)+'" y1="'+cy+'" x2="'+(cx+o.R)+'" y2="'+(cy+44)+'" class="ffl" marker-end="url(#af)"/>';
-  s+=G.t(cx+o.R+8, cy+34, o.flab, 10.5,'ff2','start','700');
-  s+='<line x1="'+(cx-o.r)+'" y1="'+cy+'" x2="'+(cx-o.r)+'" y2="'+(cy+50)+'" class="fkl"/>';
-  s+='<rect x="'+(cx-o.r-24)+'" y="'+(cy+50)+'" width="48" height="22" rx="3" class="fbox"/>';
-  s+=G.t(cx-o.r, cy+65, o.wlab, 10,'fbt');
+  /* ป้ายรัศมีล้อ วางเหนือวงล้อ */
+  s+='<line x1="'+cx+'" y1="'+(cy-R-12)+'" x2="'+cx+'" y2="'+cy+'" class="fdl" stroke-dasharray="2 3"/>';
+  s+='<line x1="'+(cx+R)+'" y1="'+(cy-R-12)+'" x2="'+(cx+R)+'" y2="'+cy+'" class="fdl" stroke-dasharray="2 3"/>';
+  s+=G.dim(cx, cx+R, cy-R-12, o.Rlab);
+  /* ป้ายรัศมีเพลา ชี้ออกไปทางซ้ายนอกวงล้อ */
+  s+='<line x1="'+(cx-r)+'" y1="'+cy+'" x2="'+(cx-R-10)+'" y2="'+(cy-16)+'" class="fdl" stroke-dasharray="2 3"/>';
+  s+=G.t(cx-R-13, cy-16, o.rlab, 9.6,'fdt','end');
+  /* เชือกของที่ถูกยก พันรอบเพลาแล้วห้อยลงมา */
+  s+='<line x1="'+(cx-r)+'" y1="'+cy+'" x2="'+(cx-r)+'" y2="'+boxTop+'" class="fkl"/>';
+  s+='<rect x="'+(cx-r-26)+'" y="'+boxTop+'" width="52" height="23" rx="3" class="fbox"/>';
+  s+=G.t(cx-r, boxTop+15.5, o.wlab, 10,'fbt');
+  /* เชือกที่เราดึง พันรอบล้อใหญ่ */
+  s+='<line x1="'+(cx+R)+'" y1="'+cy+'" x2="'+(cx+R)+'" y2="'+(cy+R+10)+'" class="ffl" marker-end="url(#af)"/>';
+  s+=G.t(cx+R+8, cy+R, o.flab, 10.5,'ff2','start','700');
+  s+=G.t(FW/2, h-6, 'เชือกที่เราดึงพันรอบล้อ ส่วนของที่ยกผูกกับเพลา', 9.4,'fts');
   return G.svg(FW,h,s);
 }
 
@@ -515,11 +543,11 @@ const FIGS = {
   '3c':e=>pulleyFig({kind:'move', wlab:e.W+' N', flab:'F = ?'}),
   '8a':e=>pulleyFig({kind:'fixed', wlab:e.m+' kg', flab:'F = '+e.F+' N'}),
   '8b':e=>pulleyFig({kind:'move', wlab:e.m+' kg', flab:'F = '+e.F+' N'}),
-  '6a':e=>wheelFig({R:46, r:16, Rlab:'R = '+e.R+' cm', rlab:'r = '+e.r+' cm',
+  '6a':e=>wheelFig({rr:e.r/e.R, Rlab:'R = '+e.R+' cm', rlab:'r = '+e.r+' cm',
                     flab:'F = ?', wlab:e.W+' N'}),
-  '6b':e=>wheelFig({R:46, r:16, Rlab:'R = '+e.R+' cm', rlab:'r = '+e.r+' cm',
+  '6b':e=>wheelFig({rr:e.r/e.R, Rlab:'R = '+e.R+' cm', rlab:'r = '+e.r+' cm',
                     flab:'v = '+e.v+' m/s', wlab:'ของ'}),
-  '8d':e=>wheelFig({R:46, r:16, Rlab:'R = '+e.R+' cm', rlab:'r = '+e.r+' cm',
+  '8d':e=>wheelFig({rr:e.r/e.R, Rlab:'R = '+e.R+' cm', rlab:'r = '+e.r+' cm',
                     flab:'F = ?', wlab:e.W+' N'}),
 };
 
