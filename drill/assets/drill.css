@@ -782,6 +782,21 @@ body.has-kt{padding-bottom:104px}
 
 /* ---------- ด่านล็อกอิน ----------
    กินพื้นที่เท่าที่เคยเป็นสนามโจทย์ เพื่อไม่ให้หน้ากระตุก และให้อ่านจบในหน้าจอเดียว */
+/* ---------- กล่องถามว่าความคืบหน้าในเครื่องนี้เป็นของใคร ----------
+   ขึ้นเหนือโจทย์เพราะต้องตอบก่อนจะเล่นต่อได้สบายใจ แต่ไม่บังคับ ปล่อยไว้ก็เล่นได้ */
+.adopt{
+  margin:0 0 .9rem; padding:.9rem 1rem 1rem;
+  background:var(--sunk); border:1px solid var(--line); border-radius:14px;
+}
+.adopt b{display:block; font-size:1.02rem; margin-bottom:.3rem}
+.adopt p{margin:0 0 .7rem; color:var(--ink-soft); font-size:.9rem; line-height:1.6}
+.adopt-act{display:flex; gap:.5rem; flex-wrap:wrap}
+.adopt-act button{
+  font:inherit; font-size:.9rem; padding:.42rem .9rem; cursor:pointer;
+  background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:9px;
+}
+.adopt-act button.primary{background:var(--accent); border-color:var(--accent); color:#fff}
+
 .gate{
   margin-top:1rem; padding:2.2rem 1.4rem 2.4rem; text-align:center;
   background:var(--card); border:1px solid var(--line); border-radius:18px;

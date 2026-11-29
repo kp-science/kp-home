@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Mali:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="../assets/drill.css?v=gtzzd7">
+<link rel="stylesheet" href="../assets/drill.css?v=77nde7">
 </head>
 <body>
 <div class="wrap">
@@ -56,12 +56,12 @@ var n=d==='dark'?'light':d==='light'?'':'dark';
 if(n)document.documentElement.setAttribute('data-theme',n);else document.documentElement.removeAttribute('data-theme');
 try{n?localStorage.setItem(K,n):localStorage.removeItem(K);}catch(e){}lab();};
 lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script>
-<script src="../assets/art.js?v=gtzzd7"></script>
-<script src="../assets/rank.js?v=gtzzd7"></script>
+<script src="../assets/art.js?v=77nde7"></script>
+<script src="../assets/rank.js?v=77nde7"></script>
 <script>(function(){
   var ha = document.getElementById('heroart');
   if (ha && window.KPART) ha.innerHTML = KPART.hero();
-  var p = KPRANK.scan();
+  var p = KPRANK.scan();                 /* เฉพาะบัญชีที่ล็อกอินอยู่ในเครื่องนี้ */
   document.querySelectorAll('.card-link[data-topic]').forEach(function(a){
     var t = p.topics[a.dataset.topic]; if(!t) return;
     var r = KPRANK.of(t.score, t.max);
@@ -72,7 +72,9 @@ lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script
   var box = document.getElementById('profile'); if(!box) return;
   if(p.max === 0){
     box.innerHTML = '<div class="rk"><div class="rk-name">ยังไม่ได้เริ่ม</div>' +
-      '<div class="rk-next">เลือกหัวข้อสักอัน ทำไปสัก 5 ข้อ แล้วยศจะขึ้นที่นี่</div></div>';
+      '<div class="rk-next">' + (p.uid
+        ? 'เลือกหัวข้อสักอัน ทำไปสัก 5 ข้อ แล้วยศจะขึ้นที่นี่'
+        : 'เข้าสู่ระบบในหน้าหัวข้อก่อน แล้วยศและแต้มของบัญชีคุณจะขึ้นที่นี่') + '</div></div>';
     return;
   }
   var r = KPRANK.of(p.score, p.max);
@@ -81,6 +83,6 @@ lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script
     '<span>หัวข้อที่เล่นแล้ว ' + Object.keys(p.topics).length + '</span>' +
     (p.done ? '<span>ทำครบทุกระดับ ' + p.done + ' หัวข้อ</span>' : '') + '</div>';
 })();</script>
-<script src="../assets/course.js?v=gtzzd7"></script>
+<script src="../assets/course.js?v=77nde7"></script>
 </body>
 </html>

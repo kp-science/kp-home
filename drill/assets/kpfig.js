@@ -267,7 +267,15 @@ window.KPFIG = (function () {
     FIG.solids.push({ name: name || 'รูปหลายเหลี่ยม', poly: pts });
   }
   window.poly = poly;
-  return { fig, flush, poly, api: { W, ln, arrow, path, blk, floorL, ceilL, farrow, b8F, dimV, dimAlong,
+  /* จุดหมุน/หัวคน — วงกลมทึบเล็ก ๆ ที่ kit ของคลิปไม่มี */
+  function dot(x, y, r, c) {
+    ctx.save(); ctx.fillStyle = c || INK; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+    if (c) { ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); }
+    ctx.restore();
+    FIG.solids.push({ name: 'จุด', c: [x, y], r: r });
+  }
+  window.dot = dot;
+  return { fig, flush, poly, dot, api: { W, ln, arrow, path, blk, floorL, ceilL, farrow, b8F, dimV, dimAlong,
     angArc, incline, onInc, incBlock, pulley, ropeOver, screwJack, screwHandle,
     INK, RED, OR, TE, BL, GOLD, MUTE, D2R } };
 })();

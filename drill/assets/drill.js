@@ -15,65 +15,86 @@ const CCW = 'ทวนเข็มนาฬิกา', CW = 'ตามเข็�
 
 
 /* ======================================================================
-   รูปคาน — ใช้ข้อตกลงการวาดเดียวกับเล่มเรียน (ต้นฉบับ/fig.py)
+   รูปคาน — ยังใช้พิกัดกว้าง 340 แบบเดิมเหมือนเล่มเรียน (ต้นฉบับ/fig.py)
+   แต่เปลี่ยนไปวาดบน canvas ด้วยชุดวาดของสกิล kp-physics-figure (assets/kpfig.js)
+   ชุดเดียวกับที่ใช้ทำคลิปสอน  G.* ไม่คืนข้อความ SVG แล้ว แต่จดคำสั่งวาดไว้ในคิว
+   พอถึง G.svg จึงส่งคิวให้ KPFIG ไปวาดตอนรูปอยู่ในหน้าแล้ว
+   ไฟล์หัวข้อจึงเรียกใช้ท่าเดิมได้ทุกบรรทัดโดยไม่ต้องแก้
    คานครีม · ลิ่มเทา · ลูกศรแรงส้ม · เส้นบอกระยะเขียว · หุ่นเส้นคน
    ====================================================================== */
 const FW=340, FX0=44, FX1=296;
+const FS=2.65;                     /* ตัวคูณจากพิกัดเล่มเรียนไปเป็นพิกัดภาพจริง */
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const n1=v=>Math.round(v*10)/10;
+const C_INK='#22201C', C_MUTE='#8A8173', C_DIM='#0F766E', C_F='#D9480F';
+const COL={ft:C_INK, fts:C_MUTE, fdt:C_DIM, ff2:C_F, fbt:C_INK};
+let FQ=[];                        /* คิวคำสั่งวาดของรูปที่กำลังประกอบอยู่ */
+const q=fn=>{ FQ.push(fn); return ''; };
+const AL=a=>(!a||a==='middle')?'center':a;
 
 const G={
- svg:(w,h,b)=>'<svg class="figsvg" viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg" role="img">'+
-   '<defs>'+
-   '<marker id="ad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fd"/></marker>'+
-   '<marker id="af" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ff"/></marker>'+
-   '<marker id="ak" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="fk"/></marker>'+
-   '</defs>'+b+'</svg>',
- t:(x,y,s,size,cls,anchor,weight)=>'<text x="'+n1(x)+'" y="'+n1(y)+'" font-size="'+(size||10.5)+'" class="'+(cls||'ft')+'" text-anchor="'+(anchor||'middle')+'" font-weight="'+(weight||'400')+'">'+esc(s)+'</text>',
- beam:(x,y,w,h)=>'<rect x="'+n1(x)+'" y="'+n1(y)+'" width="'+n1(w)+'" height="'+h+'" rx="2" class="fbeam"/>',
- ful:(cx,yt)=>'<path d="M'+n1(cx)+','+n1(yt)+' L'+n1(cx-13)+','+n1(yt+19)+' L'+n1(cx+13)+','+n1(yt+19)+' z" class="fful"/>',
- hang:(cx,yt,lab)=>{const yb=yt+24;return '<line x1="'+n1(cx)+'" y1="'+n1(yt)+'" x2="'+n1(cx)+'" y2="'+n1(yb)+'" class="fkl"/>'+
-   '<rect x="'+n1(cx-25)+'" y="'+n1(yb)+'" width="50" height="21" rx="3" class="fbox"/>'+G.t(cx,yb+14.5,lab,10.5,'fbt')},
+ svg:(w,h)=>{ const job=FQ; FQ=[]; return window.KPFIG.fig(w*FS, h*FS, ()=>{ for(const f of job) f(); }); },
+ reset:()=>{ FQ=[]; },
+ t:(x,y,s,size,cls,anchor,weight)=>q(()=>W(String(s), x*FS, y*FS,
+    {size:(size||10.5)*FS, wt:+(weight||400), c:COL[cls]||C_INK, align:AL(anchor)})),
+ beam:(x,y,w,h)=>q(()=>blk((x+w/2)*FS,(y+h/2)*FS, w*FS, h*FS, '#E6DECB','')),
+ ful:(cx,yt)=>q(()=>poly([[cx*FS,yt*FS],[(cx-13)*FS,(yt+19)*FS],[(cx+13)*FS,(yt+19)*FS]],'#D6CCB6','ลิ่ม')),
+ hang:(cx,yt,lab)=>{ const yb=yt+24; return q(()=>{
+    ln(cx*FS,yt*FS,cx*FS,yb*FS,{w:4});
+    blk(cx*FS,(yb+10.5)*FS, 50*FS, 21*FS, '#CFE0F0', String(lab)); }); },
  /* ป้ายแรงของลูกศรแนวดิ่ง ด้านที่ขอมาถ้าไม่พอที่ ให้สลับไปอีกด้านแทนการโดนตัด */
  force:(x,y1,y2,lab,side)=>{
    const w=String(lab).length*5.9;
-   let l=(side==='l'); 
+   let l=(side==='l');
    if(!l && x+7+w>FW-4) l=true;
    if(l && x-7-w<4) l=false;
-   return '<line x1="'+n1(x)+'" y1="'+n1(y1)+'" x2="'+n1(x)+'" y2="'+n1(y2)+'" class="ffl" marker-end="url(#af)"/>'+
-     G.t(x+(l?-7:7),(y1+y2)/2+4,lab,10.5,'ff2',l?'end':'start','700');
+   return q(()=>{ arrow(x*FS,y1*FS,x*FS,y2*FS,{c:C_F,w:6,head:22});
+     W(String(lab), (x+(l?-7:7))*FS, ((y1+y2)/2+4)*FS,
+       {size:10.5*FS, wt:700, c:C_F, align:l?'right':'left'}); });
  },
- /* ป้ายแรงของลูกศรเอียง ถ้าวางด้านปลายลูกศรแล้วเลยขอบกรอบ ให้ย้ายไปอยู่เหนือปลายลูกศรแทน
-    ไม่งั้น SVG จะตัดป้ายทิ้งทั้งอัน เด็กบนมือถือจะไม่เห็นว่าแรงกี่นิวตัน */
+ /* ป้ายแรงของลูกศรเอียง ถ้าวางด้านปลายลูกศรแล้วเลยขอบกรอบ ให้ย้ายไปอยู่เหนือปลายลูกศรแทน */
  ang:(x,y,dx,dy,lab)=>{
    const tx=x+dx, ty=y+dy, w=String(lab).length*5.9;
    let lx=tx+(dx<0?-8:8), ly=ty+4, an=dx<0?'end':'start';
    if(an==='start' && lx+w>FW-4){ lx=tx-7; ly=ty-7; an='end'; }
    if(an==='end'   && lx-w<4)   { lx=tx+7; ly=ty-7; an='start'; }
-   return '<line x1="'+n1(x)+'" y1="'+n1(y)+'" x2="'+n1(tx)+'" y2="'+n1(ty)+'" class="ffl" marker-end="url(#af)"/>'+
-     G.t(lx,ly,lab,10.5,'ff2',an,'700');
+   return q(()=>{ arrow(x*FS,y*FS,tx*FS,ty*FS,{c:C_F,w:6,head:22});
+     W(String(lab), lx*FS, ly*FS, {size:10.5*FS, wt:700, c:C_F, align:an==='end'?'right':'left'}); });
  },
- dim:(x1,x2,y,lab)=>'<line x1="'+n1(x1)+'" y1="'+n1(y)+'" x2="'+n1(x2)+'" y2="'+n1(y)+'" class="fdl" marker-start="url(#ad)" marker-end="url(#ad)"/>'+
-   '<line x1="'+n1(x1)+'" y1="'+n1(y-5)+'" x2="'+n1(x1)+'" y2="'+n1(y+5)+'" class="fdl"/>'+
-   '<line x1="'+n1(x2)+'" y1="'+n1(y-5)+'" x2="'+n1(x2)+'" y2="'+n1(y+5)+'" class="fdl"/>'+
-   /* ป้ายระยะอยู่เหนือเส้นเสมอ แต่ไม่ให้ขึ้นไปเกินขอบบนจนโดนตัด
-      เคยลองย้ายไปไว้ใต้เส้นแทน แต่รูปที่มีเส้นระยะสองชั้นจะเอาป้ายไปทับกันเอง */
-   G.t((x1+x2)/2,Math.max(12,y-5),lab,10,'fdt'),
- dimv:(x,y1,y2,lab)=>'<line x1="'+n1(x)+'" y1="'+n1(y1)+'" x2="'+n1(x)+'" y2="'+n1(y2)+'" class="fdl" marker-start="url(#ad)" marker-end="url(#ad)"/>'+
-   G.t(x-6,(y1+y2)/2+4,lab,10,'fdt','end'),
- ceil:(x1,x2,y)=>{let s='<line x1="'+n1(x1)+'" y1="'+n1(y)+'" x2="'+n1(x2)+'" y2="'+n1(y)+'" class="fkl2"/>';
-   for(let x=x1+7;x<=x2;x+=9) s+='<line x1="'+n1(x)+'" y1="'+n1(y)+'" x2="'+n1(x-7)+'" y2="'+n1(y-7)+'" class="fh"/>'; return s},
- wall:(x,y1,y2)=>{let s='<line x1="'+n1(x)+'" y1="'+n1(y1)+'" x2="'+n1(x)+'" y2="'+n1(y2)+'" class="fkl2"/>';
-   for(let y=y1;y<=y2;y+=9) s+='<line x1="'+n1(x)+'" y1="'+n1(y)+'" x2="'+n1(x-7)+'" y2="'+n1(y+7)+'" class="fh"/>'; return s},
- rope:(x,y1,y2)=>'<line x1="'+n1(x)+'" y1="'+n1(y1)+'" x2="'+n1(x)+'" y2="'+n1(y2)+'" class="fkl"/>',
- dot:(x,y,lab)=>'<circle cx="'+n1(x)+'" cy="'+n1(y)+'" r="3.4" class="fdot"/>'+(lab?G.t(x,y+17,lab,9.5,'ft'):''),
- tick:(x,y,lab)=>'<line x1="'+n1(x)+'" y1="'+n1(y-4)+'" x2="'+n1(x)+'" y2="'+n1(y+4)+'" class="fkl"/>'+G.t(x,y+15,lab,9,'fts'),
- dash:(x1,y1,x2,y2)=>'<line x1="'+n1(x1)+'" y1="'+n1(y1)+'" x2="'+n1(x2)+'" y2="'+n1(y2)+'" class="fdash"/>',
- person:(cx,feet)=>{const h=40,r=6.8,hy=feet-h+r;return '<circle cx="'+n1(cx)+'" cy="'+n1(hy)+'" r="'+r+'" class="fper"/>'+
-   ['M'+n1(cx)+','+n1(hy+r)+'L'+n1(cx)+','+n1(feet-h*0.33),
-    'M'+n1(cx)+','+n1(feet-h*0.33)+'L'+n1(cx-h*0.17)+','+n1(feet),
-    'M'+n1(cx)+','+n1(feet-h*0.33)+'L'+n1(cx+h*0.17)+','+n1(feet),
-    'M'+n1(cx-h*0.22)+','+n1(feet-h*0.55)+'L'+n1(cx+h*0.22)+','+n1(feet-h*0.55)].map(d=>'<path d="'+d+'" class="fper"/>').join('')},
+ dim:(x1,x2,y,lab)=>q(()=>{
+   const Y=y*FS, m=(x1+x2)/2*FS;
+   ln(x1*FS,Y-5*FS,x1*FS,Y+5*FS,{c:C_DIM,w:2.5}); ln(x2*FS,Y-5*FS,x2*FS,Y+5*FS,{c:C_DIM,w:2.5});
+   arrow(m,Y,x1*FS,Y,{c:C_DIM,w:2.5,head:11}); arrow(m,Y,x2*FS,Y,{c:C_DIM,w:2.5,head:11});
+   /* ป้ายระยะอยู่เหนือเส้นเสมอ แต่ไม่ให้ขึ้นไปเกินขอบบนจนโดนตัด */
+   W(String(lab), m, Math.max(12,y-7)*FS, {size:10*FS, wt:700, c:C_DIM, align:'center'});
+ }),
+ dimv:(x,y1,y2,lab)=>q(()=>{
+   const X=x*FS, m=(y1+y2)/2*FS;
+   ln(X-5*FS,y1*FS,X+5*FS,y1*FS,{c:C_DIM,w:2.5}); ln(X-5*FS,y2*FS,X+5*FS,y2*FS,{c:C_DIM,w:2.5});
+   arrow(X,m,X,y1*FS,{c:C_DIM,w:2.5,head:11}); arrow(X,m,X,y2*FS,{c:C_DIM,w:2.5,head:11});
+   W(String(lab), (x-8)*FS, ((y1+y2)/2+4)*FS, {size:10*FS, wt:700, c:C_DIM, align:'right'});
+ }),
+ ceil:(x1,x2,y)=>q(()=>ceilL(x1*FS,x2*FS,y*FS)),
+ wall:(x,y1,y2)=>q(()=>{ ln(x*FS,y1*FS,x*FS,y2*FS,{w:5});
+   for(let y=y1;y<=y2;y+=9) ln(x*FS,y*FS,(x-7)*FS,(y+7)*FS,{c:C_MUTE,w:2}); }),
+ rope:(x,y1,y2)=>q(()=>ln(x*FS,y1*FS,x*FS,y2*FS,{w:4})),
+ dot:(x,y,lab)=>{ q(()=>dot(x*FS,y*FS,3.4*FS)); return lab?G.t(x,y+17,lab,9.5,'ft'):''; },
+ tick:(x,y,lab)=>{ q(()=>ln(x*FS,(y-4)*FS,x*FS,(y+4)*FS,{w:4})); return G.t(x,y+15,lab,9,'fts'); },
+ arm:(x1,y1,x2,y2)=>q(()=>{
+   const m=[(x1+x2)/2*FS,(y1+y2)/2*FS];
+   arrow(m[0],m[1],x1*FS,y1*FS,{c:C_DIM,w:2.5,head:11});
+   arrow(m[0],m[1],x2*FS,y2*FS,{c:C_DIM,w:2.5,head:11});
+ }),
+ dash:(x1,y1,x2,y2)=>q(()=>ln(x1*FS,y1*FS,x2*FS,y2*FS,{c:C_MUTE,w:2.5,dash:[11,9]})),
+ /* หุ่นเส้นคน — หัวกลม ลำตัว ขาสองข้าง แขนหนึ่งเส้น */
+ person:(cx,feet)=>q(()=>{
+   const h=40, r=6.8, hy=feet-h+r;
+   dot(cx*FS, hy*FS, r*FS, '#F3E6D2');
+   ln(cx*FS,(hy+r)*FS, cx*FS,(feet-h*0.33)*FS, {w:4});
+   ln(cx*FS,(feet-h*0.33)*FS, (cx-h*0.17)*FS, feet*FS, {w:4});
+   ln(cx*FS,(feet-h*0.33)*FS, (cx+h*0.17)*FS, feet*FS, {w:4});
+   ln((cx-h*0.22)*FS,(feet-h*0.55)*FS, (cx+h*0.22)*FS,(feet-h*0.55)*FS, {w:4});
+ }),
 };
 
 /* คานแนวนอน — items: [ตำแหน่ง(m), ชนิด, ป้าย] ชนิด: hang down up person dot tick ang */
@@ -96,7 +117,7 @@ function beamFig(o){
     else if(k==='person') s+=G.person(x,yb)+(lab?G.t(x,yb-46,lab,9.2,'fts'):'');
     else if(k==='dot') s+=G.dot(x,yb+th/2,lab);
     else if(k==='tick') s+=G.tick(x,yb+th+4,lab);
-    else if(k==='tlabel') s+=G.t(x+(it[0]===0?10:-10),yb-42,lab,10.5,'ff2',it[0]===0?'start':'end','700');
+    else if(k==='tlabel') s+=G.t(x+(it[0]===0?17:-17),yb-40,lab,10.5,'ff2',it[0]===0?'start':'end','700');
     else if(k==='ang') s+=G.ang(x,yb+th/2,it[3],it[4],lab);
   });
   if(o.extra) s+=o.extra(X,yb,th);
@@ -108,7 +129,7 @@ function armFig(o){
   const h=o.h||118, y=58, x0=FX0, x1=FX1, L=o.L, sc=(x1-x0)/L, X=p=>x0+p*sc;
   let s=G.dim(X(0),X(o.at),o.dimy||30,o.dim);
   if(o.full) s+=G.dim(X(0),X(L),o.dimy2||14,o.full);
-  s+='<rect x="'+n1(x0)+'" y="'+n1(y)+'" width="'+n1(x1-x0)+'" height="9" rx="2" class="fbeam"/>';
+  s+=G.beam(x0,y,x1-x0,9);
   s+=G.dot(x0,y+4.5,o.pivot||'จุดหมุน');
   if(o.ang) s+=G.ang(X(o.at),y+4.5,o.ang[0],o.ang[1],o.force);
   else s+=G.force(X(o.at),y,y-34,o.force);
@@ -121,8 +142,7 @@ function armFig(o){
 function lFig(o){
   const h=175, cx=120, cy=130, ph=o.h*110, pb=o.b*110;
   const hh=Math.min(ph,84), bb=Math.min(pb,150);
-  let s='<rect x="'+n1(cx-5)+'" y="'+n1(cy-hh)+'" width="10" height="'+n1(hh+10)+'" rx="2" class="fbeam"/>'+
-        '<rect x="'+n1(cx-5)+'" y="'+n1(cy)+'" width="'+n1(bb+5)+'" height="10" rx="2" class="fbeam"/>';
+  let s=G.beam(cx-5,cy-hh,10,hh+10)+G.beam(cx-5,cy,bb+5,10);
   s+=G.dot(cx,cy+5,'จุดหมุน');
   s+=G.dimv(cx-16,cy-hh,cy,o.hlab);
   s+=G.dim(cx,cx+bb,cy+34,o.blab);
@@ -142,7 +162,7 @@ function angleFig(e){
   s+=G.dash(Ft[0]-14*ux,Ft[1]-14*uy,P[0]+46*ux,P[1]+46*uy);
   s+=G.dot(O[0],ybm,'จุดหมุน');
   s+=G.ang(P[0],ybm,40*ux,40*uy,'F = '+e.F+' N');
-  s+='<line x1="'+n1(O[0])+'" y1="'+n1(O[1])+'" x2="'+n1(Ft[0])+'" y2="'+n1(Ft[1])+'" class="fdl" marker-start="url(#ad)" marker-end="url(#ad)"/>';
+  s+=G.arm(O[0],O[1],Ft[0],Ft[1]);
   s+=G.t((O[0]+Ft[0])/2-6,(O[1]+Ft[1])/2+14,'อาร์มจริง '+e.d+' m',10,'fdt','start');
   s+=G.t(FW/2,h-8,'ระยะอาร์มวัดตั้งฉากจากจุดหมุนถึงแนวแรง ไม่ใช่ความยาวคาน',9.4,'fts');
   return G.svg(FW,h,s);
@@ -151,6 +171,7 @@ function angleFig(e){
 
 function figFor(tpl,env){
   const f=FIGS[tpl.id]; if(!f) return '';
+  G.reset();
   try{ return '<div class="fig">'+f(env)+'</div>'; }catch(err){ return ''; }
 }
 
@@ -184,7 +205,15 @@ const RULE = {
   wrong:-25,           // (เลิกใช้แล้ว เก็บไว้กันไฟล์หัวข้อเก่าอ้างถึง)
   reviewFail:-30,
 };
+/* ---------- คีย์เก็บความคืบหน้า ----------
+   เครื่องหนึ่งเครื่องมีหลายคนใช้ (ห้องคอม ห้องสมุด มือถือพี่น้อง) จึงต้องแยกต่อบัญชี
+   kp-drill:<หัวข้อ>@<uid>  = ความคืบหน้าของบัญชีนั้น
+   kp-drill:<หัวข้อ>@local  = ที่เล่นตอนต่อระบบบัญชีไม่ได้ ยังไม่รู้ว่าเป็นของใคร
+   kp-drill:<หัวข้อ>        = คีย์เดิมก่อนมีระบบบัญชี ไม่รู้ว่าเป็นของใคร ห้ามรวมเองและห้ามลบ */
 let KEY = 'kp-drill:unset';
+let ACCT = null;        /* uid ที่กำลังใช้อยู่ · null = ยังไม่ล็อกอิน */
+let CLOUDOK = false;    /* อ่านคลาวด์ของบัญชีนี้สำเร็จแล้วหรือยัง ถ้ายัง ห้ามส่งขึ้น */
+const keyFor = uid => 'kp-drill:' + TOPIC_ID + '@' + (uid || 'local');
 
 let S = null;
 function fresh(){
@@ -199,8 +228,10 @@ function load(){
 }
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
-  /* ถ้าล็อกอินอยู่ ส่งขึ้นคลาวด์แบบหน่วง ไม่ยิงทุกข้อ */
-  if(window.KPAUTH && KPAUTH.user()) KPAUTH.pushLater(TOPIC_ID, S);
+  /* ส่งขึ้นคลาวด์แบบหน่วง ไม่ยิงทุกข้อ และต้องอ่านคลาวด์สำเร็จมาก่อน
+     ไม่งั้นเครื่องที่เน็ตสะดุดตอนอ่านจะเอาค่าเริ่มต้นไปทับความคืบหน้าจริง
+     (รวมถึงข้อที่เด็กตอบไปก่อน pull เสร็จ ซึ่งจะถูกส่งทีเดียวตอน pull สำเร็จ) */
+  if(window.KPAUTH && CLOUDOK && ACCT && KPAUTH.uid && KPAUTH.uid()===ACCT) KPAUTH.pushLater(TOPIC_ID, S);
 }
 
 /* รวมความคืบหน้าของเครื่องนี้กับของคลาวด์ โดยเอา "มากกว่า" ของแต่ละอย่าง
@@ -219,6 +250,13 @@ function mergeCloud(c){
   const dn=bump(S.downs, c.downs); if(dn!==(S.downs||0)){ S.downs=dn; changed=true; }
   if(!S.map || S.map>S.lv) S.map=S.lv;
   return changed;
+}
+
+/* ความคืบหน้าที่เก็บในเครื่อง (คีย์เดิมหรือคีย์ @local) ใช้ชื่อฟิลด์ score ไม่ใช่ points
+   แปลงให้ตรงกันก่อน แล้วรวมด้วยกติกาเดียวกับของคลาวด์ */
+function mergeLocal(o){
+  if(!o) return false;
+  return mergeCloud(Object.assign({}, o, {points: o.score}));
 }
 
 /* ---------- สุ่มโจทย์จาก template ---------- */
@@ -767,12 +805,13 @@ function showFb(ok, fields, want, notes, noScore){
 }
 
 /* ---------- ส่งผลให้ครู: สร้างรหัสผลให้คัดลอกไปวางในไลน์ ---------- */
-const WHOKEY = 'kp-drill:who';
+/* ชื่อที่พิมพ์ในกล่องส่งผลให้ครู ก็เป็นของแต่ละบัญชี ไม่ใช่ของเครื่อง */
+const whoKey = () => 'kp-drill:who@' + (ACCT || 'local');
 let TOPIC_ID = 'unset';
 
 function myCode(){
   const who = (($('who')&&$('who').value) || '').trim();
-  try{ who ? localStorage.setItem(WHOKEY, who) : localStorage.removeItem(WHOKEY); }catch(e){}
+  try{ who ? localStorage.setItem(whoKey(), who) : localStorage.removeItem(whoKey()); }catch(e){}
   const d = new Date();
   const date = d.getFullYear() + String(d.getMonth()+1).padStart(2,'0') + String(d.getDate()).padStart(2,'0');
   const tries = LEVELS.reduce((a,l)=>a+(S.tries[l.n]||0),0);
@@ -841,7 +880,7 @@ async function rankUI(){
 
 function shareUI(){
   const box = $('sharebox'); if(!box) return;
-  let who=''; try{ who = localStorage.getItem(WHOKEY) || ''; }catch(e){}
+  let who=''; try{ who = localStorage.getItem(whoKey()) || ''; }catch(e){}
   box.innerHTML =
     '<div class="sh-head"><b>ส่งผลให้ครู</b>' +
       '<button type="button" class="sh-x" id="shx">ปิด</button></div>' +
@@ -915,13 +954,124 @@ function gateUI(){
   return lock;
 }
 
+/* ======================================================================
+   สลับบัญชี — ล็อกอิน ออกจากระบบ หรือเปลี่ยนคน ต้องเปลี่ยนทั้งคีย์และ S
+   ถ้าเปลี่ยนแค่คีย์ คนถัดไปจะยังเห็นความคืบหน้าของคนเดิมที่ค้างอยู่ในหน่วยความจำ
+   ====================================================================== */
+function redrawAll(){
+  head(); questUI(); cardsUI();
+  const rb=$('reset');
+  if(rb && rb.dataset.c){ rb.textContent='ล้างความคืบหน้า'; delete rb.dataset.c; }
+  const sb=$('sharebox'); if(sb) sb.hidden=true;
+  const rkb=$('rankbox'); if(rkb) rkb.hidden=true;
+  if(!gateUI()) next({});            /* ข้อที่ค้างอยู่ของคนเดิมต้องทิ้ง ขึ้นข้อใหม่ */
+}
+function note(txt){ const n=$('note'); if(n) n.textContent=txt; }
+
+let retryT=null;
+function stopRetry(){ if(retryT){ clearTimeout(retryT); retryT=null; } }
+
+/* อ่านคลาวด์ของบัญชีนี้ แล้วรวมกับของเครื่อง · ห้ามส่งขึ้นจนกว่าจะอ่านสำเร็จ */
+async function syncCloud(uid){
+  stopRetry();
+  const r = await KPAUTH.pull(TOPIC_ID);
+  if(ACCT !== uid) return;           /* สลับบัญชีไปแล้วระหว่างรออ่าน ทิ้งผลนี้ */
+  if(!r || !r.ok){
+    if(r && r.off) return;           /* ไม่ได้ล็อกอิน ไม่ต้องทำอะไร */
+    note('ยังอ่านความคืบหน้าจากคลาวด์ไม่ได้ ตอนนี้เก็บไว้ในเครื่องก่อน จะลองใหม่ให้เอง');
+    retryT = setTimeout(()=>{ retryT=null; if(ACCT===uid) syncCloud(uid); }, 20000);
+    return;
+  }
+  CLOUDOK = true;
+  const changed = mergeCloud(r.data);
+  save();                            /* อ่านสำเร็จแล้ว ค่อยส่งของเครื่องนี้ขึ้นไปได้ */
+  if(changed) redrawAll();
+  note('ซิงค์กับบัญชี '+KPAUTH.name()+' แล้ว');
+}
+
+/* ---------- ความคืบหน้าที่ยังไม่รู้ว่าเป็นของใคร ----------
+   ข้อมูลในคีย์เดิม (ก่อนมีระบบบัญชี) และที่เล่นตอนต่อระบบบัญชีไม่ได้
+   ห้ามรวมเข้าบัญชีเอง เพราะอาจเป็นของคนก่อนหน้าในเครื่องเดียวกัน
+   และห้ามลบ จึงถามเจ้าตัวครั้งเดียว · ตอบใช่แล้วทำเครื่องหมายไว้ กันคนถัดไปรับซ้ำ */
+const gets = k => { try{ return localStorage.getItem(k); }catch(e){ return null; } };
+const sets = (k,v) => { try{ localStorage.setItem(k,v); }catch(e){} };
+const hasProgress = o => !!(o && o.m && (Object.keys(o.m).some(n=>(o.m[n]||0)>0) || (o.lv||1)>1 || (o.score||0)>0));
+function readKey(k){ try{ const r=gets(k); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+
+function orphans(uid){
+  const out=[];
+  const add=(key, mark, label)=>{
+    if(key===KEY) return;
+    if(gets(mark)) return;                       /* มีคนรับไปแล้ว */
+    if(gets(mark+'!'+uid)) return;               /* บัญชีนี้ตอบแล้วว่าไม่ใช่ของตัวเอง */
+    const o=readKey(key);
+    if(hasProgress(o)) out.push({key, mark, label, data:o});
+  };
+  add('kp-drill:'+TOPIC_ID, 'kp-drill:moved:'+TOPIC_ID,
+      'ความคืบหน้าที่เคยทำไว้ในเครื่องนี้ก่อนจะมีระบบบัญชี');
+  add(keyFor(null), 'kp-drill:moved-local:'+TOPIC_ID,
+      'ความคืบหน้าที่ทำไว้ในเครื่องนี้ตอนยังไม่ได้ล็อกอิน');
+  return out;
+}
+
+function adoptUI(uid){
+  const box=$('adopt'); if(!box) return;
+  const list = uid ? orphans(uid) : [];
+  if(!list.length){ box.hidden=true; box.innerHTML=''; return; }
+  const it = list[0];
+  const lv = it.data.lv||1, pts = Math.round(it.data.score||0);
+  box.hidden=false;
+  box.innerHTML =
+    '<b>ความคืบหน้าในเครื่องนี้เป็นของคุณหรือไม่</b>'+
+    '<p>'+esc(it.label)+' — ทำถึงระดับ '+lv+' · '+pts.toLocaleString('th-TH')+' แต้ม<br>'+
+    'ถ้าเป็นของคุณ จะรวมเข้าบัญชี '+esc(KPAUTH.name())+' ให้ โดยเอาค่าที่มากกว่าของแต่ละอย่าง '+
+    'ถ้าไม่ใช่ ข้อมูลจะยังอยู่ในเครื่องเหมือนเดิม ไม่ถูกลบ</p>'+
+    '<div class="adopt-act">'+
+      '<button type="button" class="primary" id="adoptyes">ใช่ รวมเข้าบัญชีของฉัน</button>'+
+      '<button type="button" id="adoptno">ไม่ใช่ของฉัน</button>'+
+    '</div>';
+  $('adoptyes').onclick=()=>{
+    if(ACCT!==uid) return;
+    sets(it.mark, uid);                 /* ทำเครื่องหมายว่าย้ายแล้ว กันคนถัดไปรับซ้ำ */
+    const changed = mergeLocal(it.data);
+    save();
+    if(changed) redrawAll(); else adoptUI(uid);
+    adoptUI(uid);
+  };
+  $('adoptno').onclick=()=>{
+    sets(it.mark+'!'+uid, '1');         /* ไม่ถามบัญชีนี้ซ้ำ แต่คนอื่นยังรับได้ */
+    adoptUI(uid);
+  };
+}
+
+/* เปลี่ยนบัญชี: เปลี่ยนคีย์ → โหลดของบัญชีนั้น → วาดใหม่ทั้งหน้า → ค่อยไปอ่านคลาวด์ */
+async function useAccount(u){
+  const uid = u ? u.uid : null;
+  stopRetry();
+  ACCT = uid; CLOUDOK = false;
+  KEY = keyFor(uid);
+  S = load();
+  S.days = S.days||[];
+  if(S.days.indexOf(today())<0){ S.days.push(today()); if(S.days.length>400) S.days.shift(); }
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}   /* ยังไม่ส่งคลาวด์ */
+  redrawAll();
+  adoptUI(uid);
+  if(!uid){ note(''); return; }
+  await syncCloud(uid);
+  adoptUI(uid);
+}
+
 /* ---------- เริ่มเกมของหัวข้อหนึ่ง ---------- */
 function start(topic){
   LEVELS = topic.levels; T = topic.templates; FIGS = topic.figs || {};
   UNITS = topic.units || UNITS_DEFAULT;
   CARDS = topic.cards || [];
   TOPIC_ID = topic.id;
-  KEY = 'kp-drill:' + topic.id;
+  /* เริ่มที่คีย์ของบัญชีล่าสุดที่เครื่องนี้จดไว้ กันหน้าแรกกะพริบเป็นของคนอื่น
+     ถ้า onChange บอกว่าเป็นคนอื่นหรือยังไม่ล็อกอิน useAccount() จะสลับให้เอง */
+  ACCT = (window.KPRANK && KPRANK.lastUid) ? KPRANK.lastUid() : null;
+  CLOUDOK = false;
+  KEY = keyFor(ACCT);
   S = load();
   const set=(id,v)=>{const el=$(id); if(el&&v) el.textContent=v;};
   set('title', topic.title); set('sub', topic.sub); set('note', topic.note);
@@ -931,26 +1081,19 @@ function start(topic){
     if(rb.dataset.c){ S=fresh(); save(); next({}); rb.textContent='ล้างความคืบหน้า'; delete rb.dataset.c; }
     else { rb.dataset.c=1; rb.textContent='กดอีกครั้งเพื่อยืนยันการล้าง'; }
   };
-  /* นับวันที่เข้ามาทำ สะสมอย่างเดียว ขาดวันไม่รีเซ็ต จะได้ไม่กลายเป็นภาระ */
+  /* นับวันที่เข้ามาทำ สะสมอย่างเดียว ขาดวันไม่รีเซ็ต จะได้ไม่กลายเป็นภาระ
+     (ถ้ามีระบบบัญชี useAccount() จะนับให้อีกครั้งด้วยคีย์ของบัญชีที่ถูกต้อง) */
   S.days=S.days||[];
   if(S.days.indexOf(today())<0){ S.days.push(today()); if(S.days.length>400) S.days.shift(); save(); }
-  /* แถบบัญชี — ล็อกอินแล้วดึงความคืบหน้าจากคลาวด์มารวมกับของเครื่องนี้ */
+  /* แถบบัญชี — ล็อกอิน ออกจากระบบ หรือสลับคน ต้องสลับทั้งคีย์และ S แล้ววาดใหม่ทั้งหน้า */
   if(window.KPAUTH){
     KPAUTH.mount($('acct'));
-    let lastUid=null;
-    KPAUTH.onChange(async u=>{
-      const was=gateOn;
-      if(!gateUI() && was && was!=='open') next({});  /* เพิ่งล็อกอินผ่าน ก็เริ่มโจทย์ให้เลย */
-      const uid=u?u.uid:null;
-      if(uid===lastUid) return;
-      lastUid=uid;
-      if(!u) return;
-      const cloud=await KPAUTH.pull(TOPIC_ID);
-      const changed=mergeCloud(cloud);
-      save();                       /* ไม่มีของเก่าบนคลาวด์ก็ถือว่าอัปของเครื่องนี้ขึ้นไป */
-      if(changed){ head(); cardsUI(); }
-      const n=$('note');
-      if(n) n.textContent='ซิงค์กับบัญชี '+KPAUTH.name()+' แล้ว';
+    let seen = '\u0000';                 /* ค่าที่ยังไม่เคยเท่ากับ uid ใดและไม่เท่ากับ null */
+    KPAUTH.onChange(u=>{
+      const uid = u ? u.uid : null;
+      if(uid === seen){ gateUI(); return; }
+      seen = uid;
+      useAccount(u);
     });
     window.addEventListener('beforeunload',()=>{ try{KPAUTH.flush();}catch(e){} });
   }

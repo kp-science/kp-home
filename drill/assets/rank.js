@@ -44,20 +44,38 @@ function points({level = 1, hint = false, streak = 0, review = false}){
   return {total, why: parts.join(' · ')};
 }
 
-/* อ่านความคืบหน้าของทุกหัวข้อที่เครื่องนี้เคยเล่น */
-function scan(){
-  const out = {topics: {}, score: 0, max: 0, points: 0, done: 0};
+/* บัญชีล่าสุดที่ล็อกอินในเครื่องนี้ — auth.js จดไว้ให้ และลบทิ้งเมื่อออกจากระบบ
+   หน้ารวมกับหน้าระดับชั้นไม่โหลด auth.js จึงต้องอ่านจากที่นี่ */
+function lastUid(){
+  try { return localStorage.getItem('kp-drill:uid') || null; } catch(e) { return null; }
+}
+
+/* อ่านความคืบหน้าของบัญชีปัจจุบันเท่านั้น
+   คีย์ความคืบหน้าคือ kp-drill:<หัวข้อ>@<uid> · ยังไม่ล็อกอินใช้ @local
+   เดิมฟังก์ชันนี้อ่านทุกคีย์ที่ขึ้นต้น kp-drill: ทำให้เครื่องที่ใช้ร่วมกัน
+   เอาแต้มของทุกคนมารวมเป็นของคนที่เปิดหน้าอยู่ */
+const SYS = {uid:1, who:1, class:1, goal:1, 'drill-theme':1};
+function scan(uid){
+  const out = {topics: {}, score: 0, max: 0, points: 0, done: 0,
+               uid: uid === undefined ? lastUid() : uid};
+  const sfx = '@' + (out.uid || 'local');
   let keys = [];
   try { for (let i = 0; i < localStorage.length; i++) keys.push(localStorage.key(i)); } catch(e) { return out; }
   for (const k of keys) {
     if (!k || k.indexOf('kp-drill:') !== 0) continue;
+    if (k.length <= 9 + sfx.length || k.slice(-sfx.length) !== sfx) continue;
+    const topic = k.slice(9, k.length - sfx.length);
+    if (!topic || topic.indexOf(':') >= 0 || SYS[topic]) continue;   /* กันคีย์ระบบ เช่น who@, moved: */
     let o; try { o = JSON.parse(localStorage.getItem(k)); } catch(e) { continue; }
     if (!o || !o.m) continue;
     const ls = Object.keys(o.m);
     if (!ls.length) continue;
     const sum = ls.reduce((a, n) => a + Math.round(o.m[n] || 0), 0);
     const max = ls.length * 100;
-    out.topics[k.slice(9)] = {score: sum, max, lv: o.lv || 1, points: o.score || 0, levels: ls.length};
+    /* หัวข้อที่แค่เปิดดูแล้วยังไม่ได้ทำอะไร ไม่ต้องนับ ไม่งั้นหน้ารวมจะบอกว่า
+       "เล่นแล้ว 1 หัวข้อ · 0 แต้ม" ทั้งที่ยังไม่ได้เริ่ม */
+    if (sum === 0 && !(o.score > 0) && (o.lv || 1) <= 1) continue;
+    out.topics[topic] = {score: sum, max, lv: o.lv || 1, points: o.score || 0, levels: ls.length};
     out.score += sum; out.max += max; out.points += (o.score || 0);
     if (sum >= max) out.done++;
   }
@@ -97,5 +115,5 @@ function unpack(line){
           ok: crc(p.slice(0,8).join('|')) === p[8], score, max: m.length*100, raw: String(line).trim()};
 }
 
-return {RANKS, of, points, scan, barHTML, pack, unpack};
+return {RANKS, of, points, scan, lastUid, barHTML, pack, unpack};
 })();

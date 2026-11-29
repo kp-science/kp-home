@@ -22,6 +22,13 @@ const COL = 'drill_scores';
 const RANKCOL = 'drill_rank';
 
 let fb=null, auth=null, db=null, user=null, ready=false, failed=false;
+
+/* หน้ารวมและหน้าระดับชั้นไม่โหลดไฟล์นี้ แต่ต้องรู้ว่าตอนนี้เป็นบัญชีไหน
+   จึงจดบัญชีล่าสุดไว้ในเครื่อง และลบทิ้งทันทีที่ออกจากระบบ */
+const UIDKEY = 'kp-drill:uid';
+function rememberUid(u){
+  try{ u ? localStorage.setItem(UIDKEY, u.uid) : localStorage.removeItem(UIDKEY); }catch(e){}
+}
 const subs=[];
 const notify=()=>subs.forEach(f=>{try{f(user);}catch(e){}});
 
@@ -48,7 +55,7 @@ function boot(){
       const app = fb.apps && fb.apps.length ? fb.app() : fb.initializeApp(CFG);
       auth = fb.auth(app); db = fb.firestore(app);
       await auth.setPersistence(fb.auth.Auth.Persistence.LOCAL).catch(()=>{});
-      auth.onAuthStateChanged(u=>{ user=u||null; ready=true; notify(); });
+      auth.onAuthStateChanged(u=>{ user=u||null; ready=true; rememberUid(user); notify(); });
       return true;
     }catch(e){
       failed=true; ready=true; notify();
@@ -85,23 +92,34 @@ async function logout(){ if(auth) await auth.signOut(); }
 
 /* ---------- ความคืบหน้าบนคลาวด์ ----------
    หนึ่งหัวข้อหนึ่งเอกสาร ใช้ uid_topicId เป็นชื่อ เพื่อให้กฎความปลอดภัยตรวจเจ้าของได้ตรง ๆ */
-const idOf = topic => (user ? user.uid : 'x') + '_' + topic;
+const idOf = (topic, uid) => (uid || 'x') + '_' + topic;
 const intMap = (o,max)=>{ const r={}; let n=0;
   for(const k in (o||{})){ if(n++>=max) break; const v=Math.round(Number(o[k])||0); if(v>0) r[k]=v; }
   return r; };
 
+/* คืน {ok, uid, data} — ok=false คือ "อ่านไม่ได้" ซึ่งต่างจาก data=null ที่หมายถึง
+   "อ่านสำเร็จ แต่ยังไม่มีเอกสาร" ก่อนหน้านี้คืน null ทั้งสองกรณี ทำให้เครื่องที่เน็ตสะดุด
+   เขียนค่าเริ่มต้นทับความคืบหน้าจริงบนคลาวด์ได้ · uid ติดมาด้วยเพื่อให้ผู้เรียกเทียบได้ว่า
+   ระหว่างรออ่าน มีการสลับบัญชีไปแล้วหรือยัง */
 async function pull(topic){
-  await boot(); if(!db || !user) return null;
+  await boot();
+  if(!db || !user) return {ok:false, off:true, uid:null, data:null};
+  const uid = user.uid;
   try{
-    const s = await db.collection(COL).doc(idOf(topic)).get();
-    return s.exists ? s.data() : null;
-  }catch(e){ console.warn('อ่านความคืบหน้าจากคลาวด์ไม่ได้', e); return null; }
+    const s = await db.collection(COL).doc(idOf(topic, uid)).get();
+    return {ok:true, off:false, uid, data: s.exists ? s.data() : null};
+  }catch(e){
+    console.warn('อ่านความคืบหน้าจากคลาวด์ไม่ได้', e);
+    return {ok:false, off:false, uid, data:null};
+  }
 }
 
-async function push(topic, S){
+async function push(topic, S, forUid){
   await boot(); if(!db || !user) return false;
+  const uid = forUid || user.uid;
+  if(user.uid !== uid){ console.warn('ไม่ส่งผลขึ้นคลาวด์ เพราะสลับบัญชีไปแล้ว'); return false; }
   const data = {
-    uid: user.uid,
+    uid,
     email: (user.email||'').toLowerCase(),
     name: nameOf(user).slice(0,200),
     topicId: String(topic).slice(0,60),
@@ -113,22 +131,24 @@ async function push(topic, S){
     downs: Math.max(0, Math.min(10000, Math.round(S.downs||0))),
     updatedAt: fb.firestore.FieldValue.serverTimestamp(),
   };
-  try{ await db.collection(COL).doc(idOf(topic)).set(data); return true; }
+  try{ await db.collection(COL).doc(idOf(topic, uid)).set(data); return true; }
   catch(e){ console.warn('บันทึกขึ้นคลาวด์ไม่ได้', e); return false; }
 }
 
 /* ---------- กระดานอันดับ ---------- */
-async function pushRank(topic, S){
+async function pushRank(topic, S, forUid){
   await boot(); if(!db || !user) return false;
+  const uid = forUid || user.uid;
+  if(user.uid !== uid){ console.warn('ไม่ส่งอันดับ เพราะสลับบัญชีไปแล้ว'); return false; }
   const data = {
-    uid: user.uid,
+    uid,
     name: nameOf(user).slice(0,60),
     topicId: String(topic).slice(0,60),
     lv: Math.max(0, Math.min(50, Math.round(S.lv||1))),
     points: Math.max(0, Math.min(1000000, Math.round(S.score||0))),
     updatedAt: fb.firestore.FieldValue.serverTimestamp(),
   };
-  try{ await db.collection(RANKCOL).doc(idOf(topic)).set(data); return true; }
+  try{ await db.collection(RANKCOL).doc(idOf(topic, uid)).set(data); return true; }
   catch(e){ console.warn('ส่งอันดับไม่ได้', e); return false; }
 }
 
@@ -144,16 +164,28 @@ async function rankList(topic){
   }catch(e){ console.warn('อ่านกระดานอันดับไม่ได้', e); return null; }
 }
 
-/* ส่งขึ้นคลาวด์แบบหน่วงไว้ ไม่ให้ยิงทุกครั้งที่กดส่งคำตอบ */
-let timer=null, pending=null;
+/* ส่งขึ้นคลาวด์แบบหน่วงไว้ ไม่ให้ยิงทุกครั้งที่กดส่งคำตอบ
+   แต่ละรายการจดไว้ว่าเป็นของบัญชีไหน และเก็บสำเนาของ S ตอนเข้าคิว
+   ถ้าสลับบัญชีระหว่างรอ push() จะไม่เขียน เพราะเจ้าของคิวไม่ใช่คนที่ล็อกอินอยู่แล้ว
+   ก่อนกดออกจากระบบจึง await flush() เพื่อให้ผลของคนเดิมขึ้นให้ทันก่อน */
+const snap = S => { try{ return JSON.parse(JSON.stringify(S)); }catch(e){ return S; } };
+let timer=null;
+const queue=new Map();
 function pushLater(topic, S, ms){
-  pending={topic, S};
+  if(!user) return;                       /* ไม่ล็อกอิน ไม่มีเอกสารจะส่งขึ้น */
+  queue.set(user.uid + '\u0000' + topic, {uid:user.uid, topic, S:snap(S)});
   if(timer) return;
-  timer=setTimeout(()=>{ timer=null; const p=pending; pending=null;
-    if(p){ push(p.topic, p.S); pushRank(p.topic, p.S); } }, ms||6000);
+  timer=setTimeout(()=>{ timer=null; sendQueue(); }, ms||6000);
 }
-function flush(){ if(pending){ const p=pending; pending=null; clearTimeout(timer); timer=null;
-  push(p.topic, p.S); pushRank(p.topic, p.S); } }
+function sendQueue(){
+  const items=[...queue.values()]; queue.clear();
+  return Promise.all(items.map(async p=>{
+    await push(p.topic, p.S, p.uid);
+    await pushRank(p.topic, p.S, p.uid);
+  })).catch(e=>{ console.warn('ส่งคิวไม่สำเร็จ', e); });
+}
+/* คืน Promise เพื่อให้ปุ่มออกจากระบบรอให้ส่งเสร็จก่อนได้ */
+function flush(){ if(timer){ clearTimeout(timer); timer=null; } return sendQueue(); }
 
 /* ---------- สำหรับหน้าครู ---------- */
 async function classList(topic){
@@ -181,7 +213,12 @@ function mount(box){
     if(user){
       box.innerHTML='<div class="acct-in"><span class="acct-nm" title="'+esc(user.email||'')+'">'+esc(nameOf(user))+'</span>'+
         '<button type="button" class="acct-out">ออกจากระบบ</button></div>';
-      box.querySelector('.acct-out').onclick=async()=>{ flush(); await logout(); };
+      const out=box.querySelector('.acct-out');
+      out.onclick=async()=>{
+        out.disabled=true; out.textContent='กำลังบันทึก…';
+        try{ await flush(); }catch(e){}     /* ผลที่ยังค้างในคิวต้องขึ้นก่อนเปลี่ยนบัญชี */
+        await logout();
+      };
       return;
     }
     box.innerHTML='<button type="button" class="acct-btn">เข้าสู่ระบบ</button>'+
@@ -216,5 +253,6 @@ return {
   boot, onChange, mount, loginGoogle, loginEmail, logout,
   pull, push, pushLater, flush, classList, pushRank, rankList,
   user: ()=>user, name: ()=>nameOf(user), ready: ()=>ready, failed: ()=>failed,
+  uid: ()=>user?user.uid:null,
 };
 })();
