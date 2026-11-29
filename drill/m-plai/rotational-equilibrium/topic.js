@@ -813,10 +813,12 @@ function wheelStepFig(o) {
   return FIGC(h, function () {
     const yg = 450, sc = 180 / o.R, R = o.R * sc, dpx = o.dp * sc;
     const cx = 390, cy = yg - R;
-    floorL(60, cx + R + 10, yg);
-    blk(cx + R + 80, yg - dpx / 2, 160, dpx, '#E6DECB', '');
-    pulley(cx, cy, R);
+    /* ขอบขั้นต้องอยู่ที่จุดที่ล้อแตะพอดี ไม่ใช่ที่ขอบขวาสุดของวงล้อ
+       ไม่งั้นล้อกับขั้นจะห่างกัน แล้วเรื่องทั้งข้อ (หมุนรอบขอบขั้น) ก็ผิดตั้งแต่รูป */
     const P = [cx + Math.sqrt(R * R - (R - dpx) * (R - dpx)), yg - dpx];
+    floorL(60, P[0], yg);
+    blk(P[0] + 110, yg - dpx / 2, 220, dpx, '#E6DECB', '');
+    pulley(cx, cy, R);
     dot(P[0], P[1], 10, RED);
     W('P', P[0] + 46, P[1] - 22, { align: 'left', size: 28, wt: 700, c: RED });
     /* ลูกศรต้องยาวพ้นขอบล้อ ไม่งั้นหัวลูกศรกับป้ายจมอยู่ในวงล้อ */
@@ -829,7 +831,7 @@ function wheelStepFig(o) {
     const k = 0.72;
     ln(cx, cy, cx - (R + 46) * k, cy - (R + 46) * k, { c: MUTE, w: 2.5, dash: [10, 9] });
     W(o.Rlab, cx - (R + 56) * k, cy - (R + 56) * k, { align: 'right', size: 30, wt: 700, c: BL });
-    dimV(cx + R + 190, yg - dpx, yg, o.dlab, null, TE, 1, 1);
+    dimV(P[0] + 250, yg - dpx, yg, o.dlab, null, TE, 1, 1);
     cap(h, 'ขณะเริ่มขึ้นขั้น ล้อลอยจากพื้น แรงจากพื้นเป็นศูนย์ จุดหมุนอยู่ที่ขอบขั้น P');
   });
 }
