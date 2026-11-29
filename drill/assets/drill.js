@@ -52,8 +52,9 @@ const G={
  dim:(x1,x2,y,lab)=>'<line x1="'+n1(x1)+'" y1="'+n1(y)+'" x2="'+n1(x2)+'" y2="'+n1(y)+'" class="fdl" marker-start="url(#ad)" marker-end="url(#ad)"/>'+
    '<line x1="'+n1(x1)+'" y1="'+n1(y-5)+'" x2="'+n1(x1)+'" y2="'+n1(y+5)+'" class="fdl"/>'+
    '<line x1="'+n1(x2)+'" y1="'+n1(y-5)+'" x2="'+n1(x2)+'" y2="'+n1(y+5)+'" class="fdl"/>'+
-   /* ป้ายระยะปกติอยู่เหนือเส้น แต่ถ้าเส้นชิดขอบบนจนป้ายโดนตัด ให้ย้ายลงใต้เส้นแทน */
-   G.t((x1+x2)/2,y>=15?y-5:y+13,lab,10,'fdt'),
+   /* ป้ายระยะอยู่เหนือเส้นเสมอ แต่ไม่ให้ขึ้นไปเกินขอบบนจนโดนตัด
+      เคยลองย้ายไปไว้ใต้เส้นแทน แต่รูปที่มีเส้นระยะสองชั้นจะเอาป้ายไปทับกันเอง */
+   G.t((x1+x2)/2,Math.max(12,y-5),lab,10,'fdt'),
  dimv:(x,y1,y2,lab)=>'<line x1="'+n1(x)+'" y1="'+n1(y1)+'" x2="'+n1(x)+'" y2="'+n1(y2)+'" class="fdl" marker-start="url(#ad)" marker-end="url(#ad)"/>'+
    G.t(x-6,(y1+y2)/2+4,lab,10,'fdt','end'),
  ceil:(x1,x2,y)=>{let s='<line x1="'+n1(x1)+'" y1="'+n1(y)+'" x2="'+n1(x2)+'" y2="'+n1(y)+'" class="fkl2"/>';
@@ -964,6 +965,34 @@ function start(topic){
   next({});
 }
 
-window.DRILL = Object.assign(window.DRILL||{}, {start, U, UNITS, CCW, CW, RULE,
+/* สุ่มตัวอย่างโจทย์ออกมาเป็นข้อมูลล้วน สำหรับทำเอกสารให้ครูตรวจว่าโจทย์ครบและถูกไหม
+   ใช้เส้นทางเดียวกับที่เด็กเห็นจริง ๆ (build + fill + figFor) เอกสารจึงตรงกับเกมเสมอ */
+function sample(topic, per){
+  LEVELS = topic.levels; T = topic.templates; FIGS = topic.figs || {};
+  const out = [];
+  for(const tpl of T){
+    const draws = [];
+    for(let i=0; i<(per||3); i++){
+      const q = build(tpl);
+      if(!q) continue;
+      const env = q.env;
+      draws.push({
+        scene: tpl.scene ? fill(tpl.scene, env) : '',
+        q: fill(tpl.q, env),
+        fig: tpl.id in FIGS ? figFor(tpl, env) : '',
+        hint: tpl.h ? fill(tpl.h, env) : '',
+        mc: tpl.mc ? tpl.mc.map(o=>({t:fill(o.t,env), ok:!!o.ok, why:o.why?fill(o.why,env):''})) : null,
+        ans: tpl.mc ? null : (tpl.f||[]).map((f,i)=>({
+          l: fill(f.l, env), v: env['A'+(i+1)], u: f.u || (f.opts ? '' : '')
+        })),
+        sub: tpl.sub ? fill(tpl.sub.q, env) : '',
+      });
+    }
+    out.push({id:tpl.id, lv:tpl.lv, vset:(tpl.vset||[]).length, draws});
+  }
+  return {levels: LEVELS, items: out};
+}
+
+window.DRILL = Object.assign(window.DRILL||{}, {start, sample, U, UNITS, CCW, CW, RULE,
   fig:{G, beamFig, armFig, lFig, angleFig, FW, FX0, FX1}});
 })();
