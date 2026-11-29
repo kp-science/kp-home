@@ -757,7 +757,10 @@ function boxFig(o) {
     const yg = 480, sc = Math.min(250 / o.hb, 230 / o.w);
     const bw = o.w * sc, bh = o.hb * sc, cx = 440;
     floorL(60, FIGW - 60, yg);
-    blk(cx, yg - bh / 2, bw, bh, '#DCEAF6', o.wlab);
+    /* กล่องแคบ ๆ ใส่ตัวเลขข้างในแล้วตัวหนังสือล้นออกไปทับลูกศร ย้ายขึ้นไปไว้เหนือกล่องแทน */
+    const inBox = bw >= 170;
+    blk(cx, yg - bh / 2, bw, bh, '#DCEAF6', inBox ? o.wlab : '');
+    if (!inBox) W(o.wlab, cx, yg - bh - 24, { align: 'center', size: 32, wt: 700 });
     if (o.ang != null) {
       const C = [cx + bw / 2, yg - bh], a = o.ang * D2R;
       farrow(C[0], C[1], 150 * Math.cos(a), -150 * Math.sin(a), OR, o.flab, 1, 16, -14);
@@ -966,8 +969,10 @@ const FIGS = {
  '2a':e=>beamFig({L:e.L, items:[[0,'up','N(A) = ?'],[e.a,'down',e.W+' N'],
       [e.L/2,'downtop','คาน '+e.Wb+' N'],[e.L,'up','N(B) = ?']],
       dims:[[0,e.a,e.a+' m'],[0,e.L/2,(e.L/2)+' m'],[0,e.L,e.L+' m']]}),
- '2b':e=>beamFig({L:e.L, items:[[0,'up','F(เอ) = ?'],[e.a,'hang',e.W+' N'],
-      [e.L/2,'downtop','คาน '+e.Wb+' N'],[e.L,'up','F(บี) = ?']],
+ /* ป้ายในรูปต้องเรียกชื่อเดียวกับที่สุ่มมาในโจทย์ ไม่ใช่ เอ/บี ตายตัว */
+ '2b':e=>beamFig({L:e.L, items:[[0,'up','แรงที่'+e.pa+' = ?'],[e.a,'hang',e.W+' N'],
+      /* น้ำหนักคานติดป้ายไว้เหนือลูกศร เพราะซ้ายขวาเป็นที่ของป้ายแรงที่คนสองคนออก */
+      [e.L/2,'downtop','คาน '+e.Wb+' N','t'],[e.L,'up','แรงที่'+e.pb+' = ?']],
       dims:[[0,e.a,e.a+' m'],[0,e.L,e.L+' m']]}),
  '2c':e=>beamFig({L:e.L, items:[[0,'up','N(A) = 0'],[e.L/2,'downtop','ไม้ '+e.Wb+' N'],
       [e.c,'up','N(C)'],[e.c+(e.L-e.c)*0.6,'person','คน '+e.W+' N']],

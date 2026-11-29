@@ -49,6 +49,12 @@ const G={
     blk(cx*FS,(yb+10.5)*FS, 50*FS, 21*FS, '#CFE0F0', String(lab)); }); },
  /* ป้ายแรงของลูกศรแนวดิ่ง ด้านที่ขอมาถ้าไม่พอที่ ให้สลับไปอีกด้านแทนการโดนตัด */
  force:(x,y1,y2,lab,side)=>{
+   /* side 't' = ป้ายอยู่เหนือหัวลูกศร ใช้ตอนซ้ายขวาของลูกศรมีป้ายอื่นจับจองอยู่แล้ว */
+   if(side==='t') return q(()=>{
+     arrow(x*FS,y1*FS,x*FS,y2*FS,{c:C_F,w:6,head:22});
+     W(String(lab), x*FS, (Math.min(y1,y2)-10)*FS,
+       {size:10.5*FS, wt:700, c:C_F, align:'center'});
+   });
    const w=String(lab).length*5.9;
    let l=(side==='l');
    if(!l && x+7+w>FW-4) l=true;
