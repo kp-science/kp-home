@@ -677,6 +677,16 @@ function hingeFig(o) {
   }, W0);
 }
 
+/* หุ่นเส้นคนยืน หันข้าง · เท้าอยู่ที่ (x, yFeet) ลำตัวตั้งตรงเสมอ แม้จะยืนบนบันไดที่เอียง */
+function stick(x, yFeet, hh) {
+  const r = hh * 0.17, hy = yFeet - hh + r;
+  dot(x, hy, r, '#F3E6D2');
+  ln(x, hy + r, x, yFeet - hh * 0.33, { w: 5 });
+  ln(x, yFeet - hh * 0.33, x - hh * 0.17, yFeet, { w: 5 });
+  ln(x, yFeet - hh * 0.33, x + hh * 0.17, yFeet, { w: 5 });
+  ln(x - hh * 0.22, yFeet - hh * 0.55, x + hh * 0.22, yFeet - hh * 0.55, { w: 5 });
+}
+
 /* บันไดพิงผนังลื่น · sf = ตำแหน่งคนตามแนวบันได (เศษส่วนจากเท้า) */
 function ladderFig(o) {
   const h = 660;
@@ -691,15 +701,15 @@ function ladderFig(o) {
     const at = t => [Tp[0] + (F[0] - Tp[0]) * (1 - t), Tp[1] + (F[1] - Tp[1]) * (1 - t)];
     const G = at(o.gf == null ? 0.5 : o.gf);
     dot(G[0], G[1], 9);
-    W(o.wlab, FIGW - 70, yg - 104, { align: 'right', size: 30, wt: 700 });
-    W(o.Llab, FIGW - 70, yg - 148, { align: 'right', size: 28, c: MUTE });
-    /* กล่องคนคร่อมบนบันไดจริง ๆ ป้ายของมันจึงออกไปด้านขวาบนซึ่งว่าง */
+    W(o.wlab, FIGW - 70, 150, { align: 'right', size: 30, wt: 700 });
+    W(o.Llab, FIGW - 70, 108, { align: 'right', size: 28, c: MUTE });
+    /* คนยืนบนบันได เท้าอยู่บนขั้นที่ระยะ s ป้ายอยู่ขวามือซึ่งว่าง */
     if (o.sf != null) { const P = at(o.sf);
-      blk(P[0] + 20, P[1] - 18, 76, 54, '#CFE0F0', '');
-      W(o.plab, P[0] + 70, P[1] - 30, { align: 'left', size: 26, wt: 700, c: BL }); }
+      stick(P[0] + 14, P[1] + 4, 116);
+      W(o.plab, P[0] + 44, P[1] - 86, { align: 'left', size: 26, wt: 700, c: BL }); }
     dimAlong([xw, yg + 70], [F[0], yg + 70], o.dlab, -8, BL);
     dimV(xw - 80, yg - hpx, yg, o.hlab, null, BL, 1, -1);
-    W('ผนังลื่น', xw + 22, yg - hpx - 26, { align: 'left', size: 26, c: MUTE });
+    W('ผนังลื่น', xw + 16, yg - hpx - 66, { align: 'left', size: 26, c: MUTE });
     W(o.mulab || 'พื้นฝืด', FIGW - 70, yg - 22, { align: 'right', size: 28, c: TE, wt: 700 });
     cap(h, 'ผนังลื่น แรงจากผนังเป็นแนวราบล้วน · จุดหมุนที่เท้าบันได');
   });
