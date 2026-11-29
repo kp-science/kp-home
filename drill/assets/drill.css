@@ -844,3 +844,44 @@ table.rk-tb tbody tr:hover{background:var(--sunk)}
 .none{color:var(--ink-soft); padding:1.4rem 0}
 .hero-go{margin:.45rem 0 0}
 .hero-go a{color:var(--accent); font-weight:600; font-size:.94rem}
+
+/* ---------- บีบส่วนหัวให้โจทย์ขึ้นมาอยู่ในจอแรก ----------
+   เด็กเปิดข้อใหม่แล้วต้องเห็นโจทย์ทั้งข้อโดยไม่ต้องเลื่อน
+   ทุกพิกเซลเหนือโจทย์คือพิกเซลที่แย่งที่ของโจทย์ไป */
+.crumb{padding-block:.7rem .1rem}
+header{padding-block:.7rem .6rem; gap:.5rem 1.4rem}
+header .t{font-size:1.35rem}
+header .sub{font-size:.8rem; line-height:1.4}
+.panel{padding:.32rem .6rem}
+.strip{gap:.3rem .6rem}
+.lvtag em{font-size:1.1rem}
+.bars{gap:2px}
+.bar{height:6px}
+.card{margin-top:.7rem; padding:1.05rem 1.15rem 1rem}
+/* ภารกิจย้ายมาอยู่ใต้โจทย์ จึงไม่ต้องเบียดกับแถบสถานะอีก */
+.quest{margin-top:.7rem}
+/* รูปกินที่แนวตั้งมากที่สุดในการ์ด จำกัดความสูงไว้ ภาพยังคงสัดส่วนเดิมเพราะมี viewBox */
+.fig{margin:.8rem 0 .3rem; padding:.5rem .4rem .3rem}
+.figsvg{max-height:170px}
+.qtext{line-height:1.8}
+.fields{gap:.7rem; margin-top:.9rem}
+.f{padding-top:.6rem}
+.f > label{font-size:.94rem; margin-bottom:.35rem}
+.f input[type=text]{font-size:1.2rem; padding:.32rem .6rem}
+.acts{margin-top:.9rem}
+/* แถบสถานะย้ายลงใต้โจทย์แล้ว เว้นระยะจากการ์ดโจทย์แทนที่จะเว้นด้านบน */
+.panel{margin-top:.7rem}
+header .t{font-size:1.3rem}
+header{padding-block:.6rem .5rem}
+.figsvg{max-height:150px}
+.qtext{line-height:1.75}
+/* โจทย์สองตอนกินแนวตั้งเป็นสองเท่า บนจอกว้างมีที่เหลือด้านข้างอยู่แล้ว
+   วางสองช่องเรียงข้างกันแทน โจทย์ทั้งข้อจึงอยู่ในจอเดียวได้แม้โน้ตบุ๊กจอเตี้ย */
+@media (min-width:760px){
+  .fields{flex-direction:row; gap:1.1rem}
+  .fields > .f{flex:1 1 0; min-width:0; border-top:0; border-left:1px dashed var(--line); padding:.1rem 0 .1rem 1.1rem}
+  .fields > .f:first-child{border-left:0; padding-left:0}
+}
+.card{padding:.95rem 1.1rem .9rem}
+.acts{margin-top:.8rem}
+.fig{margin:.7rem 0 .25rem}
