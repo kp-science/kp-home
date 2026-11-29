@@ -557,215 +557,228 @@ const T = [
 
 ];
 
-/* ---------------- รูปประกอบ ---------------- */
-const {G, FW} = DRILL.fig;
-const n1 = v => Math.round(v*10)/10;
+/* ---------------- รูปประกอบ ----------------
+   วาดด้วยชุดวาดของสกิล kp-physics-figure (assets/kpfig.js) ชุดเดียวกับที่ใช้ทำคลิปสอน
+   เลิกเขียน SVG ด้วยมือ เพราะเรขาคณิตที่พลาดบ่อย (จุดที่เชือกแตะรอก มุมลาด ระยะเกลียว)
+   ให้โค้ดคำนวณแม่นกว่าการกะพิกัดเอง และมีตัวตรวจ figCheck คอยจับป้ายล้น/ทับให้
+   โจทย์สุ่มตัวเลขใหม่ทุกข้อ รูปจึงต้องวาดสดบน canvas ตอนแสดงผล ไม่ใช่ภาพนิ่งที่เตรียมไว้ */
+const FIGW = 900;
+const FIGC = (h, fn, w) => window.KPFIG.fig(w || FIGW, h, fn);
+const cap = (h, s, w, up) => W(s, (w || FIGW) / 2, h - 28 - (up || 0), { align: 'center', size: 26, c: MUTE });
 
-/* พื้นเอียง — กล่องต้องวางอยู่บนหน้าลาดจริง ๆ และแรงดันขนานไปกับลาด */
-function rampFig(o){
-  /* ความชันที่วาดต้องมาจาก h/L จริงของโจทย์ ไม่งั้นลาด 10:1 กับ 2:1 จะหน้าตาเหมือนกัน */
-  const h=168, yg=130, x0=96, x1=FW-26;
-  const ratio=Math.max(0.12, Math.min(0.62, (o.ratio||0.4)));
-  const top=Math.max(26, yg-(x1-x0)*ratio);
-  const dx=x1-x0, dy=yg-top, len=Math.sqrt(dx*dx+dy*dy);
-  const ux=-dx/len, uy=-dy/len;                 /* ทิศขึ้นลาด */
-  const deg=Math.atan2(-dy,-dx)*180/Math.PI;    /* มุมของหน้าลาดสำหรับหมุนกล่อง */
-  let s='<line x1="20" y1="'+yg+'" x2="'+(FW-20)+'" y2="'+yg+'" class="fkl2"/>';
-  for(let x=26;x<FW-20;x+=11) s+='<line x1="'+x+'" y1="'+yg+'" x2="'+(x-7)+'" y2="'+(yg+7)+'" class="fh"/>';
-  s+='<path d="M'+x0+','+top+' L'+x1+','+yg+' L'+x0+','+yg+' z" class="fbeam"/>';
-  /* กล่องวางบนหน้าลาด ที่ราวครึ่งทาง แล้วหมุนตามความชัน */
-  const t=0.52, px=x1+(x0-x1)*t, py=yg+(top-yg)*t, bw=30, bh=19;
-  s+='<g transform="rotate('+n1(deg)+','+n1(px)+','+n1(py)+')">'+
-     '<rect x="'+n1(px-bw/2)+'" y="'+n1(py-bh)+'" width="'+bw+'" height="'+bh+'" rx="3" class="fbox"/></g>';
-  /* แรงดันขนานกับหน้าลาด ชี้ขึ้นลาด ยกขึ้นเหนือหน้าลาดให้พ้นเส้น */
-  const fx=px+ux*10-uy*16, fy=py+uy*10+ux*16;
-  s+=G.ang(n1(fx), n1(fy), n1(ux*42), n1(uy*42), o.flab||'');
-  s+=G.dimv(x0-14, top, yg, o.hlab);
-  s+=G.t(x0+dx*0.80, top+dy*0.80+13, o.Llab, 10,'fdt');
-  return G.svg(FW,h,s);
+/* พื้นเอียง — ความชันมาจาก h/L ของโจทย์จริง ลาด 10:1 กับ 2:1 จึงหน้าตาไม่เหมือนกัน
+   กล่องแนบผิวลาดและหมุนตามลาด แรงพยายามขนานกับผิว (incBlock/b8F คิดให้) */
+function rampFig(o) {
+  const ratio = Math.max(0.1, Math.min(0.72, o.ratio || 0.4));
+  const th = Math.round(Math.asin(ratio) * 180 / Math.PI * 10) / 10;
+  const base = Math.min(480, 250 / Math.tan(th * D2R));
+  /* ป้ายแรงเป็นตัวอักษรแนวนอน วางเหนือผิวลาด ยิ่งลาดชันผิวยิ่งไล่ขึ้นมาหาปลายป้าย
+     จึงต้องยกป้ายให้พ้นผิวเท่ากับความกว้างป้าย × sin(มุมลาด) แล้วเส้นบอกความยาวลาดอยู่เหนือป้ายขึ้นไปอีก
+     และต้องขยับพื้นเอียงเข้ามาจากขอบซ้าย เพราะเส้นบอกความยาวเอียงออกไปทางซ้ายตามความชัน */
+  const gap = 40 + 170 * Math.sin(th * D2R), Loff = gap + 92;
+  const h = 620;
+  return FIGC(h, function () {
+    const x0 = 60 + Loff * Math.sin(th * D2R), y0 = h - 160;
+    const Hh = base * Math.tan(th * D2R), slope = base / Math.cos(th * D2R);
+    floorL(30, FIGW - 30, y0);
+    incline(x0, y0, base, th, 1, false);
+    const bw = 150, bh = 84;
+    const c = incBlock(x0, y0, th, slope * 0.3, bw, bh);
+    const ux = Math.cos(th * D2R), uy = -Math.sin(th * D2R);
+    /* ป้ายแรงถอยออกตามแนวตั้งฉากกับผิวลาด (ทิศ n) ไม่ใช่ขยับตามแกนจอ ไม่งั้นลาดชันมากป้ายจะจมในเนื้อลาด */
+    const nx = -Math.sin(th * D2R), ny = -Math.cos(th * D2R);
+    /* ป้ายแรงวางต่อจากปลายลูกศรไปตามแนวลาด (u) แล้วยกพ้นผิวเล็กน้อย (n)
+       ถ้าถอยห่างตามแนวตั้งฉากมาก ๆ จะไปทับเส้นบอกความยาวลาดที่อยู่เหนือขึ้นไป */
+    if (o.flab) b8F(c[0] + ux * (bw / 2 + 12), c[1] + uy * (bw / 2 + 12), th, 110,
+                    OR, o.flab, 1, ux * 22 + nx * gap, uy * 22 + ny * gap + 12);
+    dimV(x0 + base + 90, y0 - Hh, y0, o.hlab, null, BL, 1, 1);
+    if (o.Llab) dimAlong([x0, y0], [x0 + base, y0 - Hh], o.Llab, Loff, TE);
+    cap(h, 'ผ่อนแรงได้เท่ากับ ความยาวลาด ÷ ความสูง');
+  });
 }
 
-/* รอก — เชือกต้องพาดรอบล้อจริง ไม่ใช่เส้นตรงสองเส้นข้างกัน */
-function pulleyFig(o){
-  const h=178, cx=FW/2, ceil=22, r=15;
-  let s=G.ceil(cx-78, cx+78, ceil);
-  if(o.kind==='fixed'){
-    const cy=ceil+32, boxTop=cy+52, pull=cy+76;
-    s+='<line x1="'+cx+'" y1="'+ceil+'" x2="'+cx+'" y2="'+(cy-r)+'" class="fkl2"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="fbeam"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="2.5" class="fbt"/>';
-    /* เชือกวาดทับวงล้อ และใช้รัศมีโตกว่าล้อนิดหนึ่ง จะได้เห็นว่าเชือกพาดรอบล้อจริง
-       ถ้าวาดเชือกก่อนแล้ววาดล้อทับ ส่วนโค้งจะหายไปจนดูเหมือนเส้นตรงสองเส้น */
-    const rp=r+3;
-    s+='<path d="M'+(cx-rp)+','+boxTop+' L'+(cx-rp)+','+cy+
-       ' A '+rp+' '+rp+' 0 0 1 '+(cx+rp)+','+cy+' L'+(cx+rp)+','+(pull-14)+'" fill="none" class="fkl"/>';
-    s+='<rect x="'+(cx-rp-24)+'" y="'+boxTop+'" width="48" height="23" rx="3" class="fbox"/>';
-    s+=G.t(cx-rp, boxTop+15.5, o.wlab, 10,'fbt');
-    s+='<line x1="'+(cx+rp)+'" y1="'+(pull-14)+'" x2="'+(cx+rp)+'" y2="'+(pull+10)+'" class="ffl" marker-end="url(#af)"/>';
-    s+=G.t(cx+rp+8, pull+2, o.flab, 10.5,'ff2','start','700');
-    s+=G.t(cx, h-8, 'รอกเดี่ยวตายตัว · เชือกที่รับน้ำหนักมี 1 เส้น', 9.4,'fts');
-  } else {
-    const cy=ceil+66, boxTop=cy+r+14;
-    /* วาดล้อก่อน แล้วค่อยวาดเชือกอ้อมใต้ล้อทับลงไป จะได้เห็นเส้นเชือกสองเส้นชัด ๆ */
-    const rp=r+3;
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="fbeam"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="2.5" class="fbt"/>';
-    s+='<path d="M'+(cx-rp)+','+ceil+' L'+(cx-rp)+','+cy+
-       ' A '+rp+' '+rp+' 0 0 0 '+(cx+rp)+','+cy+' L'+(cx+rp)+','+(ceil+16)+'" fill="none" class="fkl"/>';
-    s+='<line x1="'+cx+'" y1="'+(cy+r)+'" x2="'+cx+'" y2="'+boxTop+'" class="fkl"/>';
-    s+='<rect x="'+(cx-24)+'" y="'+boxTop+'" width="48" height="23" rx="3" class="fbox"/>';
-    s+=G.t(cx, boxTop+15.5, o.wlab, 10,'fbt');
-    s+='<line x1="'+(cx+rp)+'" y1="'+(ceil+34)+'" x2="'+(cx+rp)+'" y2="'+(ceil+10)+'" class="ffl" marker-end="url(#af)"/>';
-    s+=G.t(cx+rp+8, ceil+28, o.flab, 10.5,'ff2','start','700');
-    s+=G.t(cx, h-8, 'รอกเดี่ยวเคลื่อนที่ · เชือกที่รับน้ำหนักมี 2 เส้น', 9.4,'fts');
-  }
-  return G.svg(FW,h,s);
+/* รอกเดี่ยว — เชือกคล้องรอบล้อจริง จุดสัมผัสคำนวณจากรัศมี (ropeOver)
+   ตายตัว: ดึงลง ไม่ผ่อนแรง · เคลื่อนที่: ดึงขึ้น เชือกพยุงของ 2 เส้น */
+function pulleyFig(o) {
+  const W0 = 580, h = 700, r = 76, cx = W0 / 2;
+  if (o.kind === 'fixed') return FIGC(h, function () {
+    const ceilY = 70, cy = ceilY + 170, bc = cy + 290, pull = cy + 250;
+    ceilL(cx - 230, cx + 230, ceilY);
+    ln(cx, ceilY, cx, cy - r, { w: 6 });
+    const P = pulley(cx, cy, r);
+    ropeOver(P, [cx - r, bc - 55], [cx + r, pull], 'top');
+    blk(cx - r, bc, 215, 110, '#CFE0F0', o.wlab);
+    farrow(cx + r, pull, 0, 95, OR, o.flab, 1, 20, 12);
+    cap(h, 'รอกเดี่ยวตายตัว · เชือกที่พยุงของมี 1 เส้น', W0);
+  }, W0);
+  return FIGC(h, function () {
+    const ceilY = 70, cy = ceilY + 250, bc = cy + r + 125, pe = ceilY + 150;
+    ceilL(cx - 230, cx + 230, ceilY);
+    const P = pulley(cx, cy, r);
+    ropeOver(P, [cx - r, ceilY], [cx + r, pe], 'bottom');
+    ln(cx, cy + r, cx, bc - 55, { w: 4 });
+    blk(cx, bc, 215, 110, '#CFE0F0', o.wlab);
+    farrow(cx + r, pe, 0, -95, OR, o.flab, 1, 20, 12);
+    cap(h, 'รอกเดี่ยวเคลื่อนที่ · เชือกที่พยุงของมี 2 เส้น', W0);
+  }, W0);
 }
 
-/* ล้อกับเพลา — รัศมีที่วาดได้สัดส่วนกับตัวเลขในโจทย์
-   เชือกของเราพันรอบล้อใหญ่ ส่วนของที่ถูกยกผูกกับเพลาเล็ก
-   ของแขวนต่ำกว่าวงล้อเสมอ เชือกจึงพาดผ่านหน้าล้อลงมา เหมือนรูปในหนังสือ */
-function wheelFig(o){
-  const h=205, cx=FW/2-14, cy=78, R=46;
-  const r=Math.max(10, Math.round(R*o.rr));
-  const boxTop=cy+R+30;
-  let s='<circle cx="'+cx+'" cy="'+cy+'" r="'+R+'" class="fbeam"/>';
-  s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="fbox"/>';
-  s+='<circle cx="'+cx+'" cy="'+cy+'" r="2.5" class="fbt"/>';
-  /* ป้ายรัศมีล้อ วางเหนือวงล้อ */
-  s+='<line x1="'+cx+'" y1="'+(cy-R-12)+'" x2="'+cx+'" y2="'+cy+'" class="fdl" stroke-dasharray="2 3"/>';
-  s+='<line x1="'+(cx+R)+'" y1="'+(cy-R-12)+'" x2="'+(cx+R)+'" y2="'+cy+'" class="fdl" stroke-dasharray="2 3"/>';
-  s+=G.dim(cx, cx+R, cy-R-12, o.Rlab);
-  /* ป้ายรัศมีเพลา ชี้ออกไปทางซ้ายนอกวงล้อ */
-  s+='<line x1="'+(cx-r)+'" y1="'+cy+'" x2="'+(cx-R-10)+'" y2="'+(cy-16)+'" class="fdl" stroke-dasharray="2 3"/>';
-  s+=G.t(cx-R-13, cy-16, o.rlab, 9.6,'fdt','end');
-  /* เชือกของที่ถูกยก พันรอบเพลาแล้วห้อยลงมา */
-  s+='<line x1="'+(cx-r)+'" y1="'+cy+'" x2="'+(cx-r)+'" y2="'+boxTop+'" class="fkl"/>';
-  s+='<rect x="'+(cx-r-26)+'" y="'+boxTop+'" width="52" height="23" rx="3" class="fbox"/>';
-  s+=G.t(cx-r, boxTop+15.5, o.wlab, 10,'fbt');
-  /* เชือกที่เราดึง พันรอบล้อใหญ่ */
-  s+='<line x1="'+(cx+R)+'" y1="'+cy+'" x2="'+(cx+R)+'" y2="'+(cy+R+10)+'" class="ffl" marker-end="url(#af)"/>';
-  s+=G.t(cx+R+8, cy+R, o.flab, 10.5,'ff2','start','700');
-  s+=G.t(FW/2, h-6, 'เชือกที่เราดึงพันรอบล้อ ส่วนของที่ยกผูกกับเพลา', 9.4,'fts');
-  return G.svg(FW,h,s);
+/* ล้อกับเพลา — รัศมีที่วาดได้สัดส่วนกับ r/R ของโจทย์
+   เชือกที่เราดึงพันรอบล้อใหญ่ ของที่ถูกยกผูกกับเพลาเล็ก */
+function wheelFig(o) {
+  const h = 800, R = 170, r = Math.max(34, Math.round(R * o.rr));
+  return FIGC(h, function () {
+    const cx = FIGW / 2 + 30, cy = 330;
+    pulley(cx, cy, R);
+    pulley(cx, cy, r, '#CFE0F0');
+    ln(cx, cy, cx, cy - R - 90, { c: MUTE, w: 2.5, dash: [10, 9] });
+    ln(cx + R, cy, cx + R, cy - R - 90, { c: MUTE, w: 2.5, dash: [10, 9] });
+    dimAlong([cx, cy - R - 70], [cx + R, cy - R - 70], o.Rlab, 8, BL);
+    ln(cx - r, cy, cx - R - 70, cy - 70, { c: MUTE, w: 2.5, dash: [10, 9] });
+    W(o.rlab, cx - R - 78, cy - 70, { align: 'right', size: 32, wt: 700, c: BL });
+    ln(cx - r, cy, cx - r, cy + R + 95, { w: 4 });
+    blk(cx - r, cy + R + 150, 200, 110, '#CFE0F0', o.wlab);
+    ln(cx + R, cy, cx + R, cy + R - 30, { w: 4 });
+    farrow(cx + R, cy + R - 30, 0, 90, OR, o.flab, 1, 20, 12);
+    cap(h, 'เชือกที่เราดึงพันรอบล้อ ของที่ยกผูกกับเพลา · ผ่อนแรง R ÷ r');
+  });
 }
 
 /* ---- รอกพวงสามระบบ วาดตามภาพที่ครูส่งมา ----
    ระบบที่ 1 : รอกเคลื่อนที่เรียงลดหลั่น เชือกแต่ละเส้นยึดเพดาน · ผ่อนแรง 2^n
    ระบบที่ 2 : ชุดรอกบน-ล่าง เชือกเส้นเดียวคล้องสลับ · ผ่อนแรงเท่าจำนวนเส้นที่พยุงรอกล่าง
    ระบบที่ 3 : ปลายเชือกทุกเส้นผูกกับคานของวัตถุ · ผ่อนแรง 2^n − 1 */
-function sys1Fig(o){
-  const ceil=20, n=o.n, x0=FW/2-46, step=30, r=13;
-  /* ความสูงของกรอบคิดจากจำนวนรอก ไม่งั้นรอกสี่ตัวจะดันกล่องของไปทับคำบรรยายใต้รูป */
-  const h=ceil+34+(n-1)*step+r+16+23+24;
-  let s=G.ceil(x0-24, x0+n*step+16, ceil);
-  for(let i=0;i<n;i++){
-    const cx=x0+i*step, cy=ceil+34+(n-1-i)*30;
-    s+='<line x1="'+(cx-r)+'" y1="'+ceil+'" x2="'+(cx-r)+'" y2="'+cy+'" class="fkl"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="fbeam"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="2" class="fbt"/>';
-    if(i<n-1){ const nx=x0+(i+1)*step, ny=ceil+34+(n-2-i)*30;
-      s+='<line x1="'+(cx+r)+'" y1="'+cy+'" x2="'+(nx)+'" y2="'+(ny+r)+'" class="fkl"/>'; }
-  }
-  const lastX=x0+(n-1)*step, lastY=ceil+34;
-  s+='<line x1="'+(lastX+r)+'" y1="'+lastY+'" x2="'+(lastX+r)+'" y2="'+(lastY-24)+'" class="ffl" marker-end="url(#af)"/>';
-  s+=G.t(lastX+r+8, lastY-16, o.flab, 10.5,'ff2','start','700');
-  const by=ceil+34+(n-1)*30;
-  s+='<line x1="'+x0+'" y1="'+(by+r)+'" x2="'+x0+'" y2="'+(by+r+16)+'" class="fkl"/>';
-  s+='<rect x="'+(x0-26)+'" y="'+(by+r+16)+'" width="52" height="23" rx="3" class="fbox"/>';
-  s+=G.t(x0, by+r+31.5, o.wlab, 10,'fbt');
-  s+=G.t(FW/2, h-8, 'ระบบที่ 1 · รอกเคลื่อนที่ '+n+' ตัว เชือกแต่ละเส้นยึดกับเพดาน', 9.4,'fts');
-  return G.svg(FW,h,s);
-}
-function sys3Fig(o){
-  const h=200, ceil=20, n=o.n, cx0=FW/2-54, step=32, r=13;
-  let s=G.ceil(cx0-26, cx0+n*step+18, ceil);
-  const barY=ceil+112;
-  for(let i=0;i<n;i++){
-    const cx=cx0+i*step, cy=ceil+30+i*22;
-    if(i===0) s+='<line x1="'+cx+'" y1="'+ceil+'" x2="'+cx+'" y2="'+(cy-r)+'" class="fkl"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" class="fbeam"/>';
-    s+='<circle cx="'+cx+'" cy="'+cy+'" r="2" class="fbt"/>';
-    /* ปลายเชือกของรอกตัวนี้ผูกลงมาที่คานของวัตถุ */
-    s+='<line x1="'+(cx-r)+'" y1="'+cy+'" x2="'+(cx-r)+'" y2="'+barY+'" class="fkl"/>';
-    if(i<n-1){ const nx=cx0+(i+1)*step, ny=ceil+30+(i+1)*22;
-      s+='<line x1="'+(cx+r)+'" y1="'+cy+'" x2="'+(nx-r)+'" y2="'+(ny)+'" class="fkl"/>'; }
-  }
-  const lx=cx0+(n-1)*step+r, ly=ceil+30+(n-1)*22;
-  s+='<line x1="'+lx+'" y1="'+ly+'" x2="'+lx+'" y2="'+(ly+28)+'" class="ffl" marker-end="url(#af)"/>';
-  s+=G.t(lx+8, ly+20, o.flab, 10.5,'ff2','start','700');
-  s+='<rect x="'+(cx0-r-14)+'" y="'+barY+'" width="'+(step*(n-1)+36)+'" height="26" rx="4" class="fbox"/>';
-  s+=G.t(cx0+step*(n-1)/2, barY+17, o.wlab, 10,'fbt');
-  s+=G.t(FW/2, h-8, 'ระบบที่ 3 · ปลายเชือกทุกเส้นผูกกับคานของวัตถุ', 9.4,'fts');
-  return G.svg(FW,h,s);
+function sys1Fig(o) {
+  const n = o.n, r = 46, step = 150, rise = 110, ceilY = 90;
+  const h = ceilY + 190 + (n - 1) * rise + r + 366;
+  return FIGC(h, function () {
+    const x0 = FIGW / 2 - (n - 1) * step / 2 - 120, yTop = ceilY + 190;
+    const at = i => [x0 + i * step, yTop + (n - 1 - i) * rise];
+    const fx = x0 + (n - 1) * step + 2 * r + 60;     /* รอกตายตัวบนสุด เปลี่ยนทิศแรงให้ดึงลงได้ */
+    ceilL(x0 - r - 40, fx + r + 40, ceilY);
+    const P = [];
+    for (let i = 0; i < n; i++) { const q = at(i); P.push(pulley(q[0], q[1], r)); }
+    ln(fx, ceilY, fx, ceilY + 60 - r, { w: 6 });
+    const FP = pulley(fx, ceilY + 60, r);
+    for (let i = 0; i < n; i++) {
+      const q = at(i), end = i < n - 1 ? at(i + 1) : [fx - r, ceilY + 60];
+      ropeOver(P[i], [q[0] - r, ceilY], end, 'bottom');
+    }
+    const pullY = ceilY + 60 + 150;
+    ropeOver(FP, [at(n - 1)[0] + r, at(n - 1)[1] - r - 30], [fx + r, pullY], 'top');
+    farrow(fx + r, pullY, 0, 90, OR, o.flab, 1, 20, 12);
+    const low = at(0);
+    ln(low[0], low[1] + r, low[0], low[1] + r + 95, { w: 4 });
+    blk(low[0], low[1] + r + 150, 200, 110, '#CFE0F0', o.wlab);
+    cap(h, 'ระบบที่ 1 · รอกเคลื่อนที่ ' + n + ' ตัว เชือกทุกเส้นยึดเพดาน · ผ่อนแรง 2^' + n + ' เท่า', null, 46);
+    cap(h, 'รอกตัวบนสุดตายตัว เปลี่ยนแค่ทิศของแรง ไม่ช่วยผ่อนแรง');
+  });
 }
 
-/* รอกพวงเชือกเส้นเดียว — วาดให้นับเส้นเชือกที่พยุงรอกล่างได้จากรูป
-   เพราะการนับเส้นคือทั้งหมดของการแก้โจทย์แบบนี้ */
-function blockFig(o){
-  const h=190, cx=FW/2, ceil=22, topY=46, botY=112, half=Math.max(26, o.n*9);
-  let s=G.ceil(cx-78, cx+78, ceil);
-  s+='<line x1="'+cx+'" y1="'+ceil+'" x2="'+cx+'" y2="'+(topY-9)+'" class="fkl2"/>';
-  s+='<rect x="'+(cx-half)+'" y="'+(topY-9)+'" width="'+(half*2)+'" height="18" rx="9" class="fbeam"/>';
-  s+='<rect x="'+(cx-half)+'" y="'+(botY-9)+'" width="'+(half*2)+'" height="18" rx="9" class="fbeam"/>';
-  /* เส้นเชือกที่พยุงรอกล่าง */
-  for(let i=0;i<o.n;i++){
-    const x=cx-half+8+ i*((half*2-16)/Math.max(1,o.n-1));
-    s+='<line x1="'+n1(x)+'" y1="'+(topY+9)+'" x2="'+n1(x)+'" y2="'+(botY-9)+'" class="fkl"/>';
-  }
-  s+=G.t(cx-half-6, (topY+botY)/2+4, 'เชือก '+o.n+' เส้น', 9.6,'fts','end');
-  /* ปลายเชือกที่เราดึง */
-  s+='<line x1="'+(cx+half+4)+'" y1="'+topY+'" x2="'+(cx+half+4)+'" y2="'+(topY+46)+'" class="ffl" marker-end="url(#af)"/>';
-  s+=G.t(cx+half+12, topY+36, o.flab, 10.5,'ff2','start','700');
-  s+='<line x1="'+cx+'" y1="'+(botY+9)+'" x2="'+cx+'" y2="'+(botY+22)+'" class="fkl"/>';
-  s+='<rect x="'+(cx-26)+'" y="'+(botY+22)+'" width="52" height="23" rx="3" class="fbox"/>';
-  s+=G.t(cx, botY+37.5, o.wlab, 10,'fbt');
-  s+=G.t(cx, h-8, 'ระบบที่ 2 · นับเฉพาะเส้นที่พยุงรอกชุดล่าง', 9.4,'fts');
-  return G.svg(FW,h,s);
+function sys3Fig(o) {
+  const n = o.n, r = 46, step = 150, rise = 88, ceilY = 70;
+  const h = ceilY + 140 + (n - 1) * rise + 530;
+  return FIGC(h, function () {
+    const x0 = FIGW / 2 - (n - 1) * step / 2 - 20, yTop = ceilY + 140;
+    const at = i => [x0 + i * step, yTop + i * rise];
+    const barY = yTop + (n - 1) * rise + r + 190;
+    ceilL(x0 - r - 40, x0 + (n - 1) * step + r + 60, ceilY);
+    const P = [];
+    for (let i = 0; i < n; i++) { const q = at(i); P.push(pulley(q[0], q[1], r)); }
+    ln(at(0)[0], ceilY, at(0)[0], at(0)[1] - r, { w: 6 });
+    for (let i = 0; i < n; i++) {
+      const q = at(i), end = i < n - 1 ? at(i + 1) : [q[0] + r, q[1] + r + 50];
+      ropeOver(P[i], [q[0] - r, barY - 30], end, 'top');
+    }
+    const last = at(n - 1);
+    farrow(last[0] + r, last[1] + r + 50, 0, 85, OR, o.flab, 1, 20, 12);
+    blk(x0 + (n - 1) * step / 2, barY, (n - 1) * step + 2 * r + 120, 60, '#E6DECB', '');
+    blk(x0 + (n - 1) * step / 2, barY + 135, 220, 110, '#CFE0F0', o.wlab);
+    ln(x0 + (n - 1) * step / 2, barY + 30, x0 + (n - 1) * step / 2, barY + 80, { w: 4 });
+    cap(h, 'ระบบที่ 3 · ปลายเชือกทุกเส้นผูกกับคานของวัตถุ · ผ่อนแรง 2^' + n + ' − 1 เท่า');
+  });
 }
 
-/* ลิ่ม — สามเหลี่ยมที่ตอกเข้าไปในท่อนไม้ ยาว L หนาที่ฐาน H
-   ป้ายความหนาวางเหนือสุด แล้วเลี่ยงลูกศรแรงไปทางซ้าย ไม่ให้ซ้อนกัน */
-function wedgeFig(o){
-  const h=186, cx=FW/2, topY=52, tipY=152, half=Math.max(10, o.hpx/2);
-  let s='<rect x="'+(cx-100)+'" y="'+(topY+20)+'" width="76" height="104" rx="3" class="fbeam"/>';
-  s+='<rect x="'+(cx+24)+'" y="'+(topY+20)+'" width="76" height="104" rx="3" class="fbeam"/>';
-  s+='<path d="M'+(cx-half)+','+topY+' L'+(cx+half)+','+topY+' L'+cx+','+tipY+' z" class="fbox"/>';
-  s+=G.dim(cx-half, cx+half, topY-8, o.Hlab);
-  const ax=cx-half-20;
-  s+='<line x1="'+ax+'" y1="'+(topY-26)+'" x2="'+ax+'" y2="'+(topY-2)+'" class="ffl" marker-end="url(#af)"/>';
-  s+=G.t(ax-7, topY-12, o.flab, 10.5,'ff2','end','700');
-  s+='<line x1="'+(cx+half)+'" y1="'+topY+'" x2="'+(cx+half+40)+'" y2="'+topY+'" class="fdl" stroke-dasharray="2 3"/>';
-  s+='<line x1="'+cx+'" y1="'+tipY+'" x2="'+(cx+half+40)+'" y2="'+tipY+'" class="fdl" stroke-dasharray="2 3"/>';
-  s+=G.dimv(cx+half+38, topY, tipY, o.Llab);
-  s+=G.t(FW/2, h-8, 'ลิ่มคือพื้นเอียงที่เคลื่อนที่เข้าไปเอง', 9.4,'fts');
-  return G.svg(FW,h,s);
+/* รอกพวงเชือกเส้นเดียว (ระบบที่ 2) — ต้องนับเส้นเชือกที่พยุงรอกชุดล่างจากรูปได้
+   เพราะการนับคือทั้งหมดของการแก้โจทย์แบบนี้ จึงวาดรอกจริงทุกตัว ระยะห่างรอก = 2r
+   เส้นเชือกจึงลงมาแตะขอบรอกพอดีและอยู่ตรงกับเส้นถัดไป · ปลายที่ดึงออกจากรอกชุดบนเมื่อเส้นเป็นจำนวนคี่
+   ออกจากชุดล่างเมื่อเป็นจำนวนคู่ ตามการร้อยเชือกจริง */
+function blockFig(o) {
+  const n = Math.max(2, o.n), rr = 34, d = 2 * rr;
+  const kt = Math.ceil(n / 2), kb = Math.floor(n / 2), h = 780;
+  return FIGC(h, function () {
+    const cx = FIGW / 2 + 40, x0 = cx - (n - 1) * d / 2;
+    const ceilY = 70, topY = 250, botY = 470, odd = n % 2 === 1;
+    const tc = j => x0 + (2 * j + 0.5) * d, bc = m => x0 + (2 * m + 1.5) * d;
+    const tL = tc(0) - rr - 30, tR = tc(kt - 1) + rr + 30;
+    const barTop = botY + rr + 4;
+    const bL = Math.min(bc(0) - rr, x0) - 30, bR = Math.max(bc(Math.max(0, kb - 1)) + rr, x0 + (n - 1) * d) + 30;
+    ceilL(cx - 250, cx + 250, ceilY);
+    ln((tL + tR) / 2, ceilY, (tL + tR) / 2, topY - rr - 36, { w: 6 });
+    blk((tL + tR) / 2, topY - rr - 20, tR - tL, 32, '#E6DECB', '');
+    /* เส้นที่ 0 ไม่ได้ลอดรอกล่างตัวไหน มันคือปลายเชือกที่ผูกไว้กับคานล่าง จึงลากถึงคาน */
+    for (let i = 0; i < n; i++) ln(x0 + i * d, topY, x0 + i * d, i ? botY : barTop, { w: 4 });
+    for (let j = 0; j < kt; j++) pulley(tc(j), topY, rr);
+    for (let m = 0; m < kb; m++) pulley(bc(m), botY, rr);
+    blk((bL + bR) / 2, barTop + 16, bR - bL, 32, '#E6DECB', '');
+    const fx = x0 + n * d, fy = odd ? topY : botY;
+    ln(fx, fy, fx, fy + 120, { w: 4 });
+    farrow(fx, fy + 120, 0, 90, OR, o.flab, 1, 20, 12);
+    /* ของห้อยกลางกลุ่มเส้นเชือก ไม่ใช่กลางคาน เพราะคานยื่นไปคลุมรอกของปลายที่ดึงด้วย
+       ถ้าห้อยกลางคาน กล่องจะเลื่อนไปชนเส้นเชือกปลายที่ดึงเมื่อจำนวนเส้นเป็นเลขคู่ */
+    const hx = x0 + (n - 1) * d / 2;
+    ln(hx, barTop + 32, hx, barTop + 86, { w: 4 });
+    blk(hx, barTop + 141, 180, 110, '#CFE0F0', o.wlab);
+    W('เชือก ' + n + ' เส้น', x0 - rr - 46, (topY + botY) / 2 + 10,
+      { align: 'right', size: 30, wt: 700, c: TE });
+    cap(h, 'ระบบที่ 2 · นับเฉพาะเส้นเชือกที่อยู่ระหว่างรอกชุดบนกับชุดล่าง');
+  });
 }
 
-/* สกรู (แม่แรง) — ของวางอยู่บนหัวสกรู ด้ามหมุนอยู่ล่างลงมา
-   หมุนด้ามครบรอบ มือเดินทางเท่าเส้นรอบวง แต่ของขึ้นแค่ระยะเกลียว */
-function screwFig(o){
-  const h=196, cx=FW/2, loadY=18, shaftTop=46, shaftBot=160, w=16, armY=120, arm=68;
-  let s='<rect x="'+(cx-34)+'" y="'+loadY+'" width="68" height="24" rx="3" class="fbox"/>';
-  s+=G.t(cx, loadY+16, o.wlab, 10,'fbt');
-  s+='<rect x="'+(cx-w)+'" y="'+shaftTop+'" width="'+(w*2)+'" height="'+(shaftBot-shaftTop)+'" rx="3" class="fbeam"/>';
-  for(let y=shaftTop+12; y<shaftBot-4; y+=14) s+='<line x1="'+(cx-w)+'" y1="'+y+'" x2="'+(cx+w)+'" y2="'+(y-7)+'" class="fkl"/>';
-  /* ระยะเกลียวคือช่วงห่างของเกลียวสองรอบ */
-  s+='<line x1="'+(cx+w)+'" y1="'+(shaftTop+12)+'" x2="'+(cx+w+40)+'" y2="'+(shaftTop+12)+'" class="fdl" stroke-dasharray="2 3"/>';
-  s+='<line x1="'+(cx+w)+'" y1="'+(shaftTop+26)+'" x2="'+(cx+w+40)+'" y2="'+(shaftTop+26)+'" class="fdl" stroke-dasharray="2 3"/>';
-  s+=G.t(cx+w+44, shaftTop+23, 'ระยะเกลียว '+o.plab, 9.6,'fdt','start');
-  /* ด้ามหมุนและแรงที่ปลายด้าม */
-  s+='<line x1="'+(cx-arm)+'" y1="'+armY+'" x2="'+(cx+arm)+'" y2="'+armY+'" class="fkl2"/>';
-  /* ป้ายรัศมีด้ามยกให้พ้นตัวสกรู ไม่งั้นทับลายเกลียวจนอ่านไม่ออก */
-  s+='<line x1="'+cx+'" y1="'+(armY-24)+'" x2="'+cx+'" y2="'+armY+'" class="fdl" stroke-dasharray="2 3"/>';
-  s+='<line x1="'+(cx+arm)+'" y1="'+(armY-24)+'" x2="'+(cx+arm)+'" y2="'+armY+'" class="fdl" stroke-dasharray="2 3"/>';
-  s+=G.dim(cx, cx+arm, armY-24, '');
-  /* วางป้ายค่อนไปทางปลายด้าม ไม่ให้ตัวอักษรหลบอยู่หลังตัวสกรู */
-  s+=G.t(cx+arm-4, armY-29, o.Rlab, 9.8,'fdt','end');
-  s+='<line x1="'+(cx+arm)+'" y1="'+armY+'" x2="'+(cx+arm)+'" y2="'+(armY+26)+'" class="ffl" marker-end="url(#af)"/>';
-  s+=G.t(cx+arm+8, armY+18, o.flab, 10.5,'ff2','start','700');
-  s+=G.t(FW/2, h-6, 'หมุนครบหนึ่งรอบ มือเดินทาง 2πR แต่ของขึ้นแค่ระยะเกลียว', 9.4,'fts');
-  return G.svg(FW,h,s);
+/* ลิ่ม — สามเหลี่ยมที่ตอกลงไปในท่อนไม้ ยาว L หนาที่ฐาน H (สัดส่วนจริงจากโจทย์) */
+function wedgeFig(o) {
+  const W0 = 1040, h = 660;
+  return FIGC(h, function () {
+    const cx = W0 / 2 - 60, topY = 230, tipY = 500, ww = 200;
+    /* ความหนาที่วาดคิดจากสัดส่วนจริง หนา÷ยาว คูณความยาวที่วาด ลิ่ม 1:5 กับ 1:10 จึงไม่เหมือนกัน */
+    const half = Math.max(16, Math.min(150, o.ratio * (tipY - topY) / 2));
+    const wx = half + 10 + ww / 2;
+    blk(cx - wx, (topY + tipY) / 2 + 40, ww, 250, '#E6DECB', '');
+    blk(cx + wx, (topY + tipY) / 2 + 40, ww, 250, '#E6DECB', '');
+    poly([[cx - half, topY], [cx + half, topY], [cx, tipY]], '#CFE0F0', 'ลิ่ม');
+    dimAlong([cx - half, topY - 150], [cx + half, topY - 150], o.Hlab, 8, BL);
+    ln(cx - half, topY, cx - half, topY - 150, { c: MUTE, w: 2.5, dash: [10, 9] });
+    ln(cx + half, topY, cx + half, topY - 150, { c: MUTE, w: 2.5, dash: [10, 9] });
+    /* เส้นต่อระยะลากออกไปพ้นท่อนไม้ขวา ป้ายความยาวลิ่มจึงไม่ต้องทับเนื้อไม้ */
+    const dx = cx + wx + ww / 2 + 70;
+    ln(cx + half, topY, dx, topY, { c: MUTE, w: 2.5, dash: [10, 9] });
+    ln(cx, tipY, dx, tipY, { c: MUTE, w: 2.5, dash: [10, 9] });
+    dimV(dx, topY, tipY, o.Llab, null, TE, 1, 1);
+    /* แรงตอกลงหัวลิ่ม เยื้องซ้ายให้พ้นป้ายความหนาที่อยู่กลางหัวลิ่ม */
+    /* ป้ายแรงวางซ้ายของลูกศร แบบชิดขวา จะได้ไม่พาดเส้นต่อระยะความหนาที่ขนาบหัวลิ่ม */
+    farrow(cx, topY - 140, 0, 120, OR, null);
+    W(o.flab, cx - half - 24, topY - 60, { align: 'right', size: 38, wt: 700, c: OR });
+    cap(h, 'ลิ่มคือพื้นเอียงที่เคลื่อนที่เข้าไปเอง · ผ่อนแรง ยาว ÷ หนา', W0);
+  }, W0);
+}
+
+/* สกรู (แม่แรง) — ของวางบนแท่นรับ ด้ามหมุนรัศมี R อยู่ที่แกน
+   หมุนครบรอบ มือเดินทาง 2πR แต่ของขึ้นเท่าระยะเกลียวเดียว (screwJack คุมระยะเกลียวให้เท่ากันจริง) */
+function screwFig(o) {
+  const h = 760;
+  return FIGC(h, function () {
+    const yFloor = h - 150, x = FIGW / 2 - 70;
+    floorL(40, FIGW - 40, yFloor);
+    const S = screwJack({ x: x, yFloor: yFloor, pitch: 44, rodH: 300, rodW: 76, baseW: 300, platW: 230 });
+    blk(S.x, S.yPlatTop - 68, 250, 120, '#CFE0F0', o.wlab);
+    /* วัดระยะเกลียวที่เกลียวคู่บนสุด เพราะคู่ล่างอยู่ในระดับเดียวกับวงด้ามหมุน ป้ายจะทับเส้น */
+    const k = S.crestR.length;
+    if (k > 1) dimV(S.right + 34, S.crestR[k - 1], S.crestR[k - 2], 'ระยะเกลียว ' + o.plab, null, TE, 1, 1);
+    const hy = S.yBase - 130, Hd = screwHandle(S.x, hy, 320, 76, 22);
+    farrow(Hd.end[0], Hd.end[1], Hd.tan[0] * 110, Hd.tan[1] * 110, OR, o.flab, 1, 18, 12);
+    dimAlong([S.x, hy], Hd.end, o.Rlab, -52, BL);
+    cap(h, 'หมุนครบ 1 รอบ มือเดินทาง 2πR แต่ของขึ้นแค่ 1 ระยะเกลียว');
+  });
 }
 
 const FIGS = {
@@ -774,7 +787,7 @@ const FIGS = {
   '5b':e=>rampFig({ratio:e.h/e.L, hlab:'สูง '+e.h+' m', Llab:'ยาว '+e.L+' m'}),
   '5c':e=>rampFig({ratio:e.h/(e.W*e.h/e.F), hlab:'สูง '+e.h+' m', Llab:'ยาว L = ?', flab:'F = '+e.F+' N'}),
   '7d':e=>rampFig({ratio:e.h/e.L, hlab:'สูง '+e.h+' m', Llab:'ยาว '+e.L+' m', flab:'F = '+e.F+' N'}),
-  '6c':e=>wedgeFig({hpx:Math.max(14, Math.round(e.H/e.L*150)), flab:'F = ?',
+  '6c':e=>wedgeFig({ratio:e.H/e.L, flab:'F = ?',
                     Hlab:'หนา '+e.H+' cm', Llab:'ยาว '+e.L+' cm'}),
   '6d':e=>screwFig({Rlab:'R = '+e.R+' cm', plab:e.pcm+' cm', flab:'F', wlab:'ของ'}),
   '6e':e=>screwFig({Rlab:'R = '+e.R+' cm', plab:e.pcm+' cm', flab:'F = ?', wlab:e.W+' N'}),

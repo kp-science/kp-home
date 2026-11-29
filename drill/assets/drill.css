@@ -240,6 +240,9 @@ footer .site:hover{text-decoration:underline}
   --f-box-s:#d7b7f4; --f-dim:#6edb8e; --f-for:#ff8a5c; --f-ink:#f0e7de; --f-soft:#b6a496; --f-bg:#1a1511}
 .fig{margin:1rem 0 .2rem;display:flex;justify-content:center;overflow-x:auto}
 .figsvg{width:100%;max-width:400px;height:auto;display:block;margin:0 auto}
+/* รูปที่วาดด้วย kpfig เป็น canvas ระบายพื้นกระดาษมาในตัว จึงใส่ขอบมนให้เข้ากับการ์ด
+   ความสูงมาจาก aspect-ratio ที่ตัววาดใส่ไว้ ภาพจึงไม่ยืดผิดสัดส่วนตอนย่อ */
+canvas.kpfig{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;border-radius:10px}
 .figsvg text{font-family:var(--font-b)}
 .ft{fill:var(--f-ink)} .fts{fill:var(--f-soft)} .fdt{fill:var(--f-dim)} .ff2{fill:var(--f-for)}
 .fbt{fill:var(--f-ink)}
@@ -885,6 +888,7 @@ header .sub{font-size:.8rem; line-height:1.4}
 /* รูปกินที่แนวตั้งมากที่สุดในการ์ด จำกัดความสูงไว้ ภาพยังคงสัดส่วนเดิมเพราะมี viewBox */
 .fig{margin:.8rem 0 .3rem; padding:.5rem .4rem .3rem}
 .figsvg{max-height:170px}
+canvas.kpfig{max-height:300px;width:auto}
 .qtext{line-height:1.8}
 .fields{gap:.7rem; margin-top:.9rem}
 .f{padding-top:.6rem}
@@ -896,6 +900,7 @@ header .sub{font-size:.8rem; line-height:1.4}
 header .t{font-size:1.3rem}
 header{padding-block:.6rem .5rem}
 .figsvg{max-height:150px}
+canvas.kpfig{max-height:260px;width:auto}
 .qtext{line-height:1.75}
 /* โจทย์สองตอนกินแนวตั้งเป็นสองเท่า บนจอกว้างมีที่เหลือด้านข้างอยู่แล้ว
    วางสองช่องเรียงข้างกันแทน โจทย์ทั้งข้อจึงอยู่ในจอเดียวได้แม้โน้ตบุ๊กจอเตี้ย */

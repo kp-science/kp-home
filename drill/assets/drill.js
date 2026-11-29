@@ -523,6 +523,9 @@ function render(){
     '<div id="hb"></div><div id="fb"></div>'+
    '</div>';
 
+  /* รูปที่วาดด้วย kpfig เป็น canvas วาดได้ต่อเมื่อ element อยู่ในหน้าแล้ว จึงสั่งวาดตอนนี้ */
+  if(window.KPFIG) KPFIG.flush();
+
   $('go').onclick=check;
   $('skip').onclick=()=>{ S.streak=0; save(); next({}); };
   if($('hint')) $('hint').onclick=hint;

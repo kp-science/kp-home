@@ -833,108 +833,122 @@ const T = [
 ];
 
 /* ---------------- รูปประกอบ ----------------
-   เรื่องนี้ไม่มีคาน จึงวาดฉากเองจากเส้นพื้นฐานใน G แทนการใช้ beamFig */
-const {G, FW} = DRILL.fig;
-const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
-const n1 = v => Math.round(v*10)/10;
+   วาดด้วยชุดวาดของสกิล kp-physics-figure (assets/kpfig.js) ชุดเดียวกับที่ใช้ทำคลิปสอน
+   โจทย์สุ่มตัวเลขใหม่ทุกข้อ รูปจึงวาดสดบน canvas ตอนแสดงผล และมีตัวตรวจ figCheck คอยจับป้ายล้น/ทับ */
+const FIGW = 900;
+const FIGC = (h, fn, w) => window.KPFIG.fig(w || FIGW, h, fn);
+const cap = (h, s, w) => W(s, (w || FIGW) / 2, h - 28, { align: 'center', size: 26, c: MUTE });
+/* ชื่อของในโจทย์บางอันยาว (กล่องหนังสือ ถุงปูน) เขียนในกล่องแล้วล้นออกไปทับลูกศรแรง
+   ยาวเกินก็ย้ายไปไว้เหนือกล่องแทน แล้วให้ตัวตรวจคอยจับว่าทับอะไรหรือเปล่า */
+const obLab = (name, x, y, side) => {
+  if (!name) return '';
+  if (name.length <= 7) return name;
+  if (side) W(name, x, y + 12, { align: side > 0 ? 'left' : 'right', size: 34, wt: 700 });
+  else W(name, x, y - 22, { align: 'center', size: 34, wt: 700 });
+  return '';
+};
 
-/* กล่องบนพื้นราบ มีลูกศรแรงและระยะทาง */
-function pushFig(o){
-  const h=150, yg=96, bw=52, bh=34, x0=60;
-  let s='<line x1="20" y1="'+yg+'" x2="'+(FW-20)+'" y2="'+yg+'" class="fkl2"/>';
-  for(let x=26;x<FW-20;x+=11) s+='<line x1="'+x+'" y1="'+yg+'" x2="'+(x-7)+'" y2="'+(yg+7)+'" class="fh"/>';
-  s+='<rect x="'+x0+'" y="'+(yg-bh)+'" width="'+bw+'" height="'+bh+'" rx="3" class="fbox"/>';
-  s+=G.t(x0+bw/2,yg-bh/2+4,o.ob||'',10,'fbt');
-  /* ลูกศรแรงในแนวราบ */
-  const ax=x0+bw+4, ay=yg-bh/2;
-  s+='<line x1="'+ax+'" y1="'+ay+'" x2="'+(ax+56)+'" y2="'+ay+'" class="ffl" marker-end="url(#af)"/>';
-  s+=G.t(ax+28,ay-7,o.flab,10.5,'ff2','middle','700');
-  if(o.fric){
-    s+='<line x1="'+x0+'" y1="'+(yg-8)+'" x2="'+(x0-40)+'" y2="'+(yg-8)+'" class="ffl" marker-end="url(#af)"/>';
-    s+=G.t(x0-20,yg-14,o.fric,9.6,'ff2','middle','700');
-  }
-  s+=G.dim(x0+bw/2, x0+bw/2+o.px, yg+26, o.slab);
-  s+=G.t(FW/2,h-8,o.note||'แรงอยู่ในแนวเดียวกับการเคลื่อนที่',9.4,'fts');
-  return G.svg(FW,h,s);
+/* กล่องบนพื้นราบ มีแรงผลัก แรงเสียดทาน และระยะทาง */
+function pushFig(o) {
+  const h = 510;
+  return FIGC(h, function () {
+    /* กล่องต้องอยู่ค่อนไปทางขวา เพราะลูกศรแรงเสียดทานกับป้ายของมันกางออกไปทางซ้าย */
+    const yg = 290, bw = 180, bh = 115, bx = 400;
+    floorL(30, FIGW - 30, yg);
+    blk(bx, yg - bh / 2, bw, bh, '#CFE0F0', obLab(o.ob, bx, yg - bh));
+    farrow(bx + bw / 2 + 12, yg - bh / 2, 140, 0, OR, o.flab, 1, 16, -22);
+    if (o.fric) {
+      farrow(bx - bw / 2 - 12, yg - 36, -120, 0, RED, null);
+      W(o.fric, bx - bw / 2 - 142, yg - 48, { align: 'right', size: 34, wt: 700, c: RED });
+    }
+    dimAlong([bx, yg + 70], [bx + (o.px || 260), yg + 70], o.slab, -8, BL);
+    cap(h, o.note || 'แรงอยู่ในแนวเดียวกับการเคลื่อนที่');
+  });
 }
 
-/* ยกของขึ้นในแนวดิ่ง */
-function liftFig(o){
-  const h=165, yg=132, bw=50, bh=30, cx=FW/2;
-  let s='<line x1="40" y1="'+yg+'" x2="'+(FW-40)+'" y2="'+yg+'" class="fkl2"/>';
-  for(let x=46;x<FW-40;x+=11) s+='<line x1="'+x+'" y1="'+yg+'" x2="'+(x-7)+'" y2="'+(yg+7)+'" class="fh"/>';
-  const yb=40;
-  s+='<rect x="'+(cx-bw/2)+'" y="'+yb+'" width="'+bw+'" height="'+bh+'" rx="3" class="fbox"/>';
-  s+=G.t(cx,yb+bh/2+4,o.ob||'',10,'fbt');
-  s+='<line x1="'+cx+'" y1="'+(yb-6)+'" x2="'+cx+'" y2="'+(yb-32)+'" class="ffl" marker-end="url(#af)"/>';
-  s+=G.t(cx+8,yb-18,o.flab,10.5,'ff2','start','700');
-  s+=G.dimv(cx+bw/2+34, yb+bh, yg, o.hlab);
-  s+='<line x1="'+(cx+bw/2)+'" y1="'+(yb+bh)+'" x2="'+(cx+bw/2+40)+'" y2="'+(yb+bh)+'" class="fdl"/>';
-  return G.svg(FW,h,s);
+/* ยกของขึ้นในแนวดิ่ง — h วัดจากพื้นถึงใต้ก้อนของ */
+function liftFig(o) {
+  const W0 = 760, h = 560;
+  return FIGC(h, function () {
+    const yg = 430, cx = W0 / 2, bh = 110, by = 215;
+    floorL(50, W0 - 50, yg);
+    blk(cx, by, 190, bh, '#CFE0F0', obLab(o.ob, cx - 111, by, -1));
+    farrow(cx, by - bh / 2 - 14, 0, -100, OR, o.flab, 1, 20, 10);
+    ln(cx + 95, by + bh / 2, cx + 230, by + bh / 2, { c: MUTE, w: 2.5, dash: [10, 9] });
+    dimV(cx + 195, by + bh / 2, yg, o.hlab, null, BL, 1, 1);
+    cap(h, 'งานที่ทำในการยก = น้ำหนักของ × ความสูง', W0);
+  }, W0);
 }
 
-/* กราฟแรง–ระยะทาง · pts คือจุดของเส้นกราฟในหน่วยข้อมูล */
-function graphFig(o){
-  const h=175, x0=48, y0=132, w=FW-96, hh=96;
-  const sx = w/o.smax, sy = hh/o.fmax;
-  let s='<line x1="'+x0+'" y1="'+(y0-hh-12)+'" x2="'+x0+'" y2="'+y0+'" class="fkl2"/>';
-  s+='<line x1="'+x0+'" y1="'+y0+'" x2="'+(x0+w+14)+'" y2="'+y0+'" class="fkl2"/>';
-  /* พื้นที่ใต้กราฟระบายไว้ เพราะคำตอบคือพื้นที่ตรงนี้ */
-  const pts=o.pts.map(p=>[x0+p[0]*sx, y0-p[1]*sy]);
-  s+='<path d="M'+n1(pts[0][0])+','+n1(y0)+' '+pts.map(p=>'L'+n1(p[0])+','+n1(p[1])).join(' ')+
-     ' L'+n1(pts[pts.length-1][0])+','+n1(y0)+' z" class="fbox" opacity="0.55"/>';
-  s+='<polyline points="'+pts.map(p=>n1(p[0])+','+n1(p[1])).join(' ')+'" fill="none" class="ffl"/>';
-  for(const g of o.yt) s+=G.t(x0-6, y0-g*sy+4, String(g), 9.5,'fts','end');
-  for(const g of o.xt) s+=G.t(x0+g*sx, y0+14, String(g), 9.5,'fts');
-  s+=G.t(x0-6, y0-hh-16, 'F (N)', 9.6,'fts','end');
-  s+=G.t(x0+w+14, y0+14, 's (m)', 9.6,'fts','end');
-  s+=G.t(FW/2, h-6, 'พื้นที่ใต้กราฟคืองาน', 9.4,'fts');
-  return G.svg(FW,h,s);
+/* กราฟแรง–ระยะทาง · pts คือจุดของเส้นกราฟในหน่วยข้อมูล พื้นที่ใต้กราฟคือคำตอบ จึงระบายไว้ */
+function graphFig(o) {
+  const h = 560;
+  return FIGC(h, function () {
+    const x0 = 140, y0 = h - 150, ww = 620, hh = 300;
+    const sx = ww / o.smax, sy = hh / o.fmax;
+    const P = o.pts.map(p => [x0 + p[0] * sx, y0 - p[1] * sy]);
+    poly([[P[0][0], y0]].concat(P).concat([[P[P.length - 1][0], y0]]), '#DCEAF6', 'พื้นที่ใต้กราฟ');
+    path(P, { c: OR, w: 6 });
+    ln(x0, y0 - hh - 60, x0, y0, { w: 5 });
+    ln(x0, y0, x0 + ww + 60, y0, { w: 5 });
+    o.yt.forEach(function (g) {
+      ln(x0 - 12, y0 - g * sy, x0, y0 - g * sy, { c: MUTE, w: 2.5 });
+      W(String(g), x0 - 20, y0 - g * sy + 10, { align: 'right', size: 28, c: MUTE });
+    });
+    o.xt.forEach(function (g) {
+      ln(x0 + g * sx, y0, x0 + g * sx, y0 + 12, { c: MUTE, w: 2.5 });
+      W(String(g), x0 + g * sx, y0 + 48, { align: 'center', size: 28, c: MUTE });
+    });
+    W('F (N)', x0 - 20, y0 - hh - 54, { align: 'right', size: 28, c: MUTE });
+    W('s (m)', x0 + ww + 60, y0 + 48, { align: 'right', size: 28, c: MUTE });
+    cap(h, 'พื้นที่ใต้กราฟคืองาน');
+  });
 }
 
-/* ทางลาด — รถต้องอยู่บนหน้าลาดจริง ไม่ใช่ลอยอยู่มุมบน */
-function rampFig(o){
-  const h=165, yg=126, x0=96, x1=FW-26, top=34;
-  const dx=x1-x0, dy=yg-top, len=Math.sqrt(dx*dx+dy*dy);
-  const deg=Math.atan2(-dy,-dx)*180/Math.PI;
-  let s='<line x1="20" y1="'+yg+'" x2="'+(FW-20)+'" y2="'+yg+'" class="fkl2"/>';
-  for(let x=26;x<FW-20;x+=11) s+='<line x1="'+x+'" y1="'+yg+'" x2="'+(x-7)+'" y2="'+(yg+7)+'" class="fh"/>';
-  s+='<path d="M'+x0+','+top+' L'+x1+','+yg+' L'+x0+','+yg+' z" class="fbeam"/>';
-  /* ปล่อยจากยอด จึงวางรถไว้ค่อนไปทางบนของหน้าลาด */
-  const t=0.82, px=x1+(x0-x1)*t, py=yg+(top-yg)*t, bw=30, bh=18;
-  s+='<g transform="rotate('+n1(deg)+','+n1(px)+','+n1(py)+')">'+
-     '<rect x="'+n1(px-bw/2)+'" y="'+n1(py-bh)+'" width="'+bw+'" height="'+bh+'" rx="3" class="fbox"/></g>';
-  s+=G.dimv(x0-14, top, yg, o.hlab);
-  s+=G.t(x0+dx*0.72, top+dy*0.72-8, o.Llab, 10,'fdt');
-  s+=G.t(FW/2, h-6, o.note||'h คือความสูงในแนวดิ่ง ไม่ใช่ความยาวทางลาด', 9.4,'fts');
-  return G.svg(FW,h,s);
+/* ทางลาด — ความชันมาจาก h/L จริง รถอยู่บนหน้าลาดและหมุนตามลาด */
+function rampFig(o) {
+  const ratio = Math.max(0.1, Math.min(0.72, o.ratio || 0.4));
+  const th = Math.round(Math.asin(ratio) * 180 / Math.PI * 10) / 10;
+  const base = Math.min(480, 250 / Math.tan(th * D2R));
+  const Loff = 190, h = 600;
+  return FIGC(h, function () {
+    const x0 = 60 + Loff * Math.sin(th * D2R), y0 = h - 150;
+    const Hh = base * Math.tan(th * D2R), slope = base / Math.cos(th * D2R);
+    floorL(30, FIGW - 30, y0);
+    incline(x0, y0, base, th, 1, false);
+    incBlock(x0, y0, th, slope * 0.78, 130, 76);
+    dimV(x0 + base + 90, y0 - Hh, y0, o.hlab, null, BL, 1, 1);
+    if (o.Llab) dimAlong([x0, y0], [x0 + base, y0 - Hh], o.Llab, Loff, TE);
+    cap(h, o.note || 'h คือความสูงในแนวดิ่ง ไม่ใช่ความยาวทางลาด');
+  });
 }
 
-/* ของตกจากที่สูง */
-function fallFig(o){
-  const h=170, yg=140, cx=FW/2;
-  let s='<line x1="40" y1="'+yg+'" x2="'+(FW-40)+'" y2="'+yg+'" class="fkl2"/>';
-  for(let x=46;x<FW-40;x+=11) s+='<line x1="'+x+'" y1="'+yg+'" x2="'+(x-7)+'" y2="'+(yg+7)+'" class="fh"/>';
-  s+='<circle cx="'+cx+'" cy="30" r="11" class="fbox"/>';
-  s+=G.t(cx+18, 34, o.ob||'', 10,'fbt','start');
-  s+='<line x1="'+cx+'" y1="46" x2="'+cx+'" y2="'+(yg-10)+'" class="fdl" stroke-dasharray="4 4"/>';
-  s+='<path d="M'+(cx-5)+','+(yg-16)+' L'+cx+','+(yg-6)+' L'+(cx+5)+','+(yg-16)+'" fill="none" class="fdl"/>';
-  s+=G.dimv(cx-26, 30, yg, o.hlab);
-  return G.svg(FW,h,s);
+/* ของตกจากที่สูง — เส้นประคือแนวตก h วัดจากพื้นถึงจุดเริ่ม */
+function fallFig(o) {
+  const W0 = 660, h = 560;
+  return FIGC(h, function () {
+    const yg = 430, cx = W0 / 2 + 10, top = 110;
+    floorL(50, W0 - 50, yg);
+    blk(cx, top, 150, 96, '#CFE0F0', obLab(o.ob, cx + 91, top, 1));
+    ln(cx, top + 60, cx, yg - 24, { c: MUTE, w: 3, dash: [12, 10] });
+    arrow(cx, yg - 90, cx, yg - 18, { c: MUTE, w: 3, head: 20 });
+    dimV(cx - 110, top, yg, o.hlab, null, BL, 1, -1);
+    cap(h, 'ปล่อยนิ่ง ๆ · พลังงานศักย์ตอนต้น = พลังงานจลน์ตอนถึงพื้น', W0);
+  }, W0);
 }
 
 const FIGS = {
-  '2a':e=>pushFig({ob:e.ob, flab:'F = '+e.F+' N', slab:'s = '+e.s+' m', px:Math.min(150, 26+e.s*14)}),
-  '2c':e=>pushFig({ob:e.ob, flab:'F = ?', slab:'s = '+e.s+' m', px:Math.min(150, 26+e.s*14)}),
-  '2d':e=>pushFig({ob:e.ob, flab:'F = '+e.F+' N', slab:'s = ?', px:120}),
+  '2a':e=>pushFig({ob:e.ob, flab:'F = '+e.F+' N', slab:'s = '+e.s+' m', px:Math.min(420, 110+e.s*34)}),
+  '2c':e=>pushFig({ob:e.ob, flab:'F = ?', slab:'s = '+e.s+' m', px:Math.min(420, 110+e.s*34)}),
+  '2d':e=>pushFig({ob:e.ob, flab:'F = '+e.F+' N', slab:'s = ?', px:300}),
   '2b':e=>liftFig({ob:e.ob, flab:'F = ?', hlab:'h = '+e.h+' m'}),
   '2e':e=>liftFig({ob:e.ob, flab:'F = ?', hlab:'h = '+e.h+' m'}),
   '3a':e=>pushFig({ob:e.ob, flab:'F = '+e.F+' N', fric:'f = '+e.f2+' N',
-                   slab:'s = '+e.s+' m', px:Math.min(150, 26+e.s*14), note:'แรงเสียดทานสวนทางกับการเคลื่อนที่'}),
+                   slab:'s = '+e.s+' m', px:Math.min(420, 110+e.s*34), note:'แรงเสียดทานสวนทางกับการเคลื่อนที่'}),
   '3b':e=>pushFig({ob:e.ob, flab:'F = '+e.F+' N', fric:'f = '+e.f2+' N',
-                   slab:'s = '+e.s+' m', px:Math.min(150, 26+e.s*14), note:'หาแรงลัพธ์ก่อน แล้วค่อยคูณระยะ'}),
+                   slab:'s = '+e.s+' m', px:Math.min(420, 110+e.s*34), note:'หาแรงลัพธ์ก่อน แล้วค่อยคูณระยะ'}),
   '3c':e=>pushFig({ob:e.ob, flab:'F = ?', fric:'f = '+e.f2+' N',
-                   slab:'s = '+e.s+' m', px:Math.min(150, 26+e.s*14), note:'ความเร็วคงที่ → แรงลัพธ์เป็นศูนย์'}),
+                   slab:'s = '+e.s+' m', px:Math.min(420, 110+e.s*34), note:'ความเร็วคงที่ → แรงลัพธ์เป็นศูนย์'}),
   '4a':e=>graphFig({pts:[[0,e.F],[e.s,e.F]], smax:e.s*1.15, fmax:e.F*1.25,
                     xt:[e.s], yt:[e.F]}),
   '4b':e=>graphFig({pts:[[0,0],[e.s,e.F]], smax:e.s*1.15, fmax:e.F*1.25,
@@ -946,7 +960,7 @@ const FIGS = {
   '4e':e=>graphFig({pts:[[0,e.F],[e.s,e.F]], smax:e.s*1.15, fmax:e.F*1.25,
                     xt:[e.s], yt:[e.F]}),
   '7a':e=>fallFig({ob:e.ob, hlab:'h = '+e.h+' m'}),
-  '7c':e=>rampFig({hlab:'h = '+e.h+' m', Llab:'ยาว '+e.L+' m'}),
+  '7c':e=>rampFig({ratio:e.h/e.L, hlab:'h = '+e.h+' m', Llab:'ยาว '+e.L+' m'}),
   '8d':e=>fallFig({ob:e.ob, hlab:'h = '+e.h+' m'}),
 };
 
