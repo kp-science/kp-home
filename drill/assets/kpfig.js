@@ -229,7 +229,10 @@ function stillFig(w, h, k, fn) {
    ตัวตรวจ figCheck ยังทำงานเหมือนเดิม ผลลัพธ์เก็บไว้ให้เครื่องมือทดสอบอ่าน */
 window.KPFIG = (function () {
   const pending = [];
-  let seq = 0;
+  /* จำงานวาดไว้ด้วย เพราะรอบแรกฟอนต์ไทยอาจยังโหลดไม่เสร็จ ตัวอักษรจะถูกวัดความกว้างด้วย
+     ฟอนต์สำรองซึ่งกว้างกว่า ข้อความยาว ๆ เลยล้นออกนอกกรอบ พอฟอนต์พร้อมจึงวาดซ้ำให้ครั้งหนึ่ง */
+  const drawn = new Map();
+  let seq = 0, fontHook = false;
   /* เรียกจากไฟล์หัวข้อ: คืน HTML ของ canvas แล้วจดงานวาดไว้ก่อน เพราะ element ยังไม่อยู่ในหน้า */
   function fig(w, h, fn) {
     const id = 'kpf' + (++seq);
@@ -238,12 +241,14 @@ window.KPFIG = (function () {
            '" style="aspect-ratio:' + w + '/' + h + '"></canvas>';
   }
   /* เรียกหลังใส่ HTML ลงหน้าแล้ว — วาดทุกงานที่ค้างอยู่ */
-  function flush() {
+  function flush(redo) {
     const out = [];
-    while (pending.length) {
-      const job = pending.shift();
+    const jobs = redo || pending;
+    while (jobs.length) {
+      const job = jobs.shift();
       const el = document.getElementById(job.id);
       if (!el) continue;
+      if (!redo) drawn.set(job.id, job);
       const k = Math.min(3, Math.max(2, (window.devicePixelRatio || 1) * 1.5));
       cv = el; cv.width = job.w * k; cv.height = job.h * k; ctx = cv.getContext('2d');
       FIG = { solids: [], labels: [], segs: [], errs: [] };
@@ -256,6 +261,18 @@ window.KPFIG = (function () {
       if (errs.length) out.push({ id: job.id, errs });
     }
     window.KPFIG_ERRS = out;
+    /* ต้องสั่งโหลดฟอนต์ตรง ๆ ก่อน เพราะเบราว์เซอร์จะโหลดเว็บฟอนต์ก็ต่อเมื่อมี DOM ใช้มันจริง
+       ตัวหนังสือบน canvas ไม่นับ ถ้าไม่สั่ง ตัวอักษรจะถูกวาดด้วยฟอนต์สำรองที่กว้างกว่าและล้นกรอบ */
+    if (!redo && !fontHook && document.fonts && document.fonts.load) {
+      fontHook = true;
+      Promise.all(['400 38px Mali', '700 38px Mali', '400 38px Sarabun']
+        .map(function (f) { return document.fonts.load(f); }))
+        .then(function () {
+          const again = [];
+          drawn.forEach(function (j, id) { if (document.getElementById(id)) again.push(j); });
+          if (again.length) flush(again);
+        }).catch(function () {});
+    }
     return out;
   }
   /* รูปหลายเหลี่ยมทั่วไป (ลิ่ม ฯลฯ) — kit ของคลิปมีแต่สี่เหลี่ยมกับพื้นเอียง

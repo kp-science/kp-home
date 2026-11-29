@@ -6,7 +6,10 @@
 let LEVELS = [], T = [], FIGS = {};
 
 const U = {N:'N', NM:'N·m', M:'m', CM:'cm', KG:'kg', X:'เท่า',
-           J:'J', WATT:'W', MS:'m/s', S:'s', PCT:'%'};
+           J:'J', WATT:'W', MS:'m/s', S:'s', PCT:'%',
+           /* สัมประสิทธิ์ความเสียดทานกับ tan θ ไม่มีหน่วย แต่ช่องคำตอบบังคับให้เลือกหน่วยเสมอ
+              จึงต้องมีปุ่มนี้ไว้ ไม่งั้นเด็กตอบเลขถูกแล้วยังผ่านไม่ได้ */
+           NONE:'ไม่มีหน่วย'};
 /* ปุ่มหน่วยที่ให้เลือกท้ายช่องคำตอบ — แต่ละหัวข้อขอชุดของตัวเองได้ผ่าน topic.units
    ไม่งั้นหัวข้อโมเมนต์จะมีปุ่มจูลกับวัตต์โผล่มาให้เลือกทั้งที่ไม่มีวันใช้ */
 const UNITS_DEFAULT = ['N','N·m','m','cm','kg','เท่า'];
@@ -59,7 +62,7 @@ const G={
    const tx=x+dx, ty=y+dy, w=String(lab).length*5.9;
    let lx=tx+(dx<0?-8:8), ly=ty+4, an=dx<0?'end':'start';
    if(dy===0){ ly=ty-10; }
-   if(an==='start' && lx+w>FW-4){ lx=tx-7; ly=ty-7; an='end'; }
+   if(an==='start' && lx+w>FW-4){ lx=tx-7; ly=ty+(dy>0?16:-7); an='end'; }
    if(an==='end'   && lx-w<4)   { lx=tx+7; ly=ty-7; an='start'; }
    return q(()=>{ arrow(x*FS,y*FS,tx*FS,ty*FS,{c:C_F,w:6,head:22});
      W(String(lab), lx*FS, ly*FS, {size:10.5*FS, wt:700, c:C_F, align:an==='end'?'right':'left'}); });
@@ -145,12 +148,13 @@ function beamFig(o){
   items.forEach(it=>{ const x=X(it[0]), k=it[1], lab=it[2];
     if(k==='hang') s+=G.hang(x,yb+th,lab);
     else if(k==='down') s+=G.force(x,yb+th,yb+th+36,lab);
-    else if(k==='downtop') s+=G.force(x,yb-34,yb,lab,'l');
-    else if(k==='up') s+=G.force(x,yb,yb-36,lab);
+    else if(k==='downtop') s+=G.force(x,yb-34,yb,lab,it[3]||'l');
+    else if(k==='up') s+=G.force(x,yb,yb-36,lab,it[3]);
     else if(k==='person') s+=G.person(x,yb)+(lab?G.t(x,yb-46,lab,9.2,'fts'):'');
     else if(k==='dot') s+=G.dot(x,yb+th/2,lab,(o.wall!==undefined&&it[0]===0)?20:0);
     else if(k==='tick') s+=G.tick(x,yb+th+4,lab,
-        items.some(it=>['hang','down'].indexOf(it[1])>=0 && Math.abs(X(it[0])-x)<70)?56:20);
+        (items.some(it=>['hang','down'].indexOf(it[1])>=0 && Math.abs(X(it[0])-x)<70)
+         || (o.support && Math.abs(X(o.support[0])-x)<70)) ? 56 : 20);
     else if(k==='tlabel') s+=G.t(x+(it[0]===0?17:-17),yb-40,lab,10.5,'ff2',it[0]===0?'start':'end','700');
     else if(k==='ang') s+=G.ang(x,yb+th/2,it[3],it[4],lab);
   });
@@ -335,9 +339,14 @@ const rnd=(a,b,s)=>{const n=Math.round((b-a)/s); return +(a+s*Math.floor(Math.ra
 const nice=v=>Number.isFinite(v)&&v>=0&&Math.abs(v*100-Math.round(v*100))<1e-6&&v<=20000;
 const fmt=v=>{if(typeof v!=='number')return v; const r=Math.round(v*100)/100; return String(r);};
 
+/* x เป็นจำนวนเท่าของ s ไหม — ต้องมีตัวช่วย เพราะในจาวาสคริปต์ 0.25 % 0.05 ไม่ได้ศูนย์
+   (ทศนิยมฐานสองปัดไม่ลงตัว) เงื่อนไข ok ที่เขียนด้วย % กับเลขทศนิยมจึงเคยทำให้
+   โจทย์บางแบบสุ่มไม่ออกเลยสักข้อ ใช้ STEP(ค่า, ขั้น) แทนทุกครั้งที่ขั้นไม่ใช่จำนวนเต็ม */
+const STEP=(x,s)=>Number.isFinite(x) && Math.abs(x/s-Math.round(x/s))<1e-9;
+
 function evalIn(expr,env){
   const k=Object.keys(env);
-  try{ return Function(...k,'CCW','CW','"use strict";return ('+expr+')')(...k.map(x=>env[x]),CCW,CW); }
+  try{ return Function(...k,'CCW','CW','STEP','"use strict";return ('+expr+')')(...k.map(x=>env[x]),CCW,CW,STEP); }
   catch(e){ return NaN; }
 }
 
@@ -1225,6 +1234,8 @@ function sample(topic, per){
   return {levels: LEVELS, items: out};
 }
 
-window.DRILL = Object.assign(window.DRILL||{}, {start, sample, U, UNITS, CCW, CW, RULE,
+/* build เปิดไว้ให้เครื่องมือตรวจเรียกได้ จะได้ดูพารามิเตอร์ที่สุ่มกับคำตอบคู่กัน
+   ตอนไล่ตรวจว่าสูตรในไฟล์หัวข้อถูกจริงไหม */
+window.DRILL = Object.assign(window.DRILL||{}, {start, sample, build, U, UNITS, CCW, CW, RULE,
   fig:{G, beamFig, armFig, lFig, angleFig, FW, FX0, FX1}});
 })();

@@ -903,7 +903,7 @@ header .sub{font-size:.8rem; line-height:1.4}
 /* รูปกินที่แนวตั้งมากที่สุดในการ์ด จำกัดความสูงไว้ ภาพยังคงสัดส่วนเดิมเพราะมี viewBox */
 .fig{margin:.8rem 0 .3rem; padding:.5rem .4rem .3rem}
 .figsvg{max-height:170px}
-canvas.kpfig{max-height:300px;width:auto}
+canvas.kpfig{max-height:300px;width:auto;max-width:100%}
 .qtext{line-height:1.8}
 .fields{gap:.7rem; margin-top:.9rem}
 .f{padding-top:.6rem}
@@ -915,7 +915,7 @@ canvas.kpfig{max-height:300px;width:auto}
 header .t{font-size:1.3rem}
 header{padding-block:.6rem .5rem}
 .figsvg{max-height:150px}
-canvas.kpfig{max-height:260px;width:auto}
+canvas.kpfig{max-height:260px;width:auto;max-width:100%}
 .qtext{line-height:1.75}
 /* โจทย์สองตอนกินแนวตั้งเป็นสองเท่า บนจอกว้างมีที่เหลือด้านข้างอยู่แล้ว
    วางสองช่องเรียงข้างกันแทน โจทย์ทั้งข้อจึงอยู่ในจอเดียวได้แม้โน้ตบุ๊กจอเตี้ย */
