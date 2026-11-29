@@ -5,8 +5,12 @@
 "use strict";
 let LEVELS = [], T = [], FIGS = {};
 
-const U = {N:'N', NM:'N·m', M:'m', CM:'cm', KG:'kg', X:'เท่า'};
-const UNITS = ['N','N·m','m','cm','kg','เท่า'];
+const U = {N:'N', NM:'N·m', M:'m', CM:'cm', KG:'kg', X:'เท่า',
+           J:'J', WATT:'W', MS:'m/s', S:'s', PCT:'%'};
+/* ปุ่มหน่วยที่ให้เลือกท้ายช่องคำตอบ — แต่ละหัวข้อขอชุดของตัวเองได้ผ่าน topic.units
+   ไม่งั้นหัวข้อโมเมนต์จะมีปุ่มจูลกับวัตต์โผล่มาให้เลือกทั้งที่ไม่มีวันใช้ */
+const UNITS_DEFAULT = ['N','N·m','m','cm','kg','เท่า'];
+let UNITS = UNITS_DEFAULT;
 const CCW = 'ทวนเข็มนาฬิกา', CW = 'ตามเข็มนาฬิกา';
 
 
@@ -909,6 +913,7 @@ function gateUI(){
 /* ---------- เริ่มเกมของหัวข้อหนึ่ง ---------- */
 function start(topic){
   LEVELS = topic.levels; T = topic.templates; FIGS = topic.figs || {};
+  UNITS = topic.units || UNITS_DEFAULT;
   CARDS = topic.cards || [];
   TOPIC_ID = topic.id;
   KEY = 'kp-drill:' + topic.id;
@@ -969,6 +974,7 @@ function start(topic){
    ใช้เส้นทางเดียวกับที่เด็กเห็นจริง ๆ (build + fill + figFor) เอกสารจึงตรงกับเกมเสมอ */
 function sample(topic, per){
   LEVELS = topic.levels; T = topic.templates; FIGS = topic.figs || {};
+  UNITS = topic.units || UNITS_DEFAULT;
   const out = [];
   for(const tpl of T){
     const draws = [];
