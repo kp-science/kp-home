@@ -275,6 +275,11 @@ window.KPFIG = (function () {
     FIG.solids.push({ name: 'จุด', c: [x, y], r: r });
   }
   window.dot = dot;
+  /* หมุนทั้งกลุ่ม (เช่น คานที่เอียง) — ของที่จดไว้ให้ตัวตรวจเป็นพิกัดก่อนหมุน
+     ใช้กับมุมเล็ก ๆ เท่านั้น ตัวตรวจจึงยังเชื่อถือได้ */
+  function rotStart(deg, cx, cy) { ctx.save(); ctx.translate(cx, cy); ctx.rotate(deg * D2R); ctx.translate(-cx, -cy); }
+  function rotEnd() { ctx.restore(); }
+  window.rotStart = rotStart; window.rotEnd = rotEnd;
   return { fig, flush, poly, dot, api: { W, ln, arrow, path, blk, floorL, ceilL, farrow, b8F, dimV, dimAlong,
     angArc, incline, onInc, incBlock, pulley, ropeOver, screwJack, screwHandle,
     INK, RED, OR, TE, BL, GOLD, MUTE, D2R } };

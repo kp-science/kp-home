@@ -1084,19 +1084,22 @@ function toolFig(o){
 
   /* ชิ้นส่วนเฉพาะของเครื่องมือ ให้รู้ว่ากำลังพูดถึงอะไรในชีวิตจริง */
   if(o.kind==='barrow'){
-    s+='<circle cx="'+X(o.pivot)+'" cy="'+(yb+th+14)+'" r="14" class="fful"/>'+
-       '<circle cx="'+X(o.pivot)+'" cy="'+(yb+th+14)+'" r="4" class="fdot"/>'+
-       '<line x1="'+X(o.pivot)+'" y1="'+(yb+th)+'" x2="'+X(o.pivot)+'" y2="'+(yb+th+14)+'" class="fkl"/>'+
-       G.t(X(o.pivot),yb+th+42,'ล้อ = จุดหมุน',9,'fts');
+    s+=G.rope(X(o.pivot),yb+th,yb+th+14)+
+       G.circle(X(o.pivot),yb+th+14,14)+G.circle(X(o.pivot),yb+th+14,4,'#22201C')+
+       G.t(X(o.pivot),yb+th+46,'ล้อ = จุดหมุน',9,'fts');
   } else if(o.kind==='hammer'){
-    s+='<path d="M'+(X(o.pivot)-16)+','+(yb+th)+' q16,22 32,0 z" class="fful"/>'+
-       '<line x1="'+X(o.load)+'" y1="'+(yb+th)+'" x2="'+X(o.load)+'" y2="'+(yb+th+20)+'" class="fkl2"/>'+
+    /* หัวค้อนเป็นส่วนโค้ง วาดด้วยจุดบนเส้นโค้งกำลังสอง ไม่ใช้คำสั่ง path ของ SVG แล้ว */
+    const pv=X(o.pivot), ht=[];
+    for(let i=0;i<=8;i++){ const t=i/8, u=1-t;
+      ht.push([u*u*(pv-16)+2*t*u*pv+t*t*(pv+16), u*u*(yb+th)+2*t*u*(yb+th+22)+t*t*(yb+th)]); }
+    s+=G.shape(ht,'#D6CCB6','หัวค้อน')+
+       G.rope(X(o.load),yb+th,yb+th+20)+
        G.t(X(o.load),yb+th+34,'ตะปู',9,'fts')+
-       G.t(X(o.pivot),yb+th+34,'จุดหมุน',9,'fts');
+       G.t(pv,yb+th+46,'จุดหมุน',9,'fts');
   } else {   /* tong — ที่คีบ บานพับอยู่ปลายข้างหนึ่ง */
-    s+='<circle cx="'+X(o.pivot)+'" cy="'+(yb+th/2)+'" r="5" class="fdot"/>'+
-       G.t(X(o.pivot),yb+th+26,'บานพับ',9,'fts')+
-       '<path d="M'+(X(o.load)-4)+','+(yb+th)+' l8,0 l-4,13 z" class="fbeam"/>';
+    s+=G.circle(X(o.pivot),yb+th/2,5,'#22201C')+
+       G.t(X(o.pivot),yb+th+30,'บานพับ',9,'fts')+
+       G.shape([[X(o.load)-4,yb+th],[X(o.load)+4,yb+th],[X(o.load),yb+th+13]],'#E6DECB','ปลายคีบ');
   }
 
   (o.items||[]).forEach(it=>{ const x=X(it[0]);
@@ -1116,19 +1119,18 @@ function levelFig(o){
   const tilt=o.tilt||0;
   let s='';
   (o.dims||[]).forEach(d=>{ s+=G.dim(X(d[0]),X(d[1]),d[3]!==undefined?d[3]:yb-30,d[2]); });
-  s+='<g transform="rotate('+tilt+' '+X(o.support)+' '+(yb+th/2)+')">';
+  s+=G.rot(tilt, X(o.support), yb+th/2);
   s+=G.beam(FX0,yb,FX1-FX0,th);
   /* หลอดระดับน้ำวางบนคาน */
   const lx=X(o.support)-30;
-  s+='<rect x="'+lx+'" y="'+(yb-13)+'" width="60" height="11" rx="5" class="fbox"/>'+
-     '<line x1="'+(lx+24)+'" y1="'+(yb-13)+'" x2="'+(lx+24)+'" y2="'+(yb-2)+'" class="fkl"/>'+
-     '<line x1="'+(lx+36)+'" y1="'+(yb-13)+'" x2="'+(lx+36)+'" y2="'+(yb-2)+'" class="fkl"/>'+
-     '<circle cx="'+(lx+30+(tilt?(tilt<0?-13:13):0))+'" cy="'+(yb-7.5)+'" r="4" class="fdot"/>';
+  s+=G.beam(lx,yb-13,60,11)+
+     G.rope(lx+24,yb-13,yb-2)+G.rope(lx+36,yb-13,yb-2)+
+     G.circle(lx+30+(tilt?(tilt<0?-13:13):0), yb-7.5, 4, '#22201C');
   (o.items||[]).forEach(it=>{ const x=X(it[0]);
     if(it[1]==='hang') s+=G.hang(x,yb+th,it[2]);
     else if(it[1]==='down') s+=G.force(x,yb+th,yb+th+34,it[2]);
   });
-  s+='</g>';
+  s+=G.unrot();
   s+=G.ful(X(o.support),yb+th+2);
   if(o.note) s+=G.t(FW/2,h-8,o.note,9.4,'fts');
   return G.svg(FW,h,s);
@@ -1180,7 +1182,7 @@ const FIGS={
  '6a':e=>beamFig({L:e.L,items:[[0,'up','N(A)'],[e.a,'down',wlab(e,e.W)],[e.L,'up','N(B)']],
       dims:[[0,e.a,e.a+' m'],[0,e.L,e.L+' m',34]],h:190,ybeam:100}),
  '6b':e=>beamFig({L:e.L,items:[[0,'up','N(ซ้าย)'],[e.a,'down',wlab(e,e.W)],[e.L/2,'downtop','คาน '+e.Wb+' N'],[e.L,'up','N(ขวา)']],
-      dims:[[0,e.a,e.a+' m',24],[0,e.L/2,(e.L/2)+' m',10]],h:195,ybeam:104}),
+      dims:[[0,e.a,e.a+' m',52],[0,e.L/2,(e.L/2)+' m',26]],h:195,ybeam:104}),
  '6c':e=>beamFig({L:e.L,items:[[0,'up','คนแรก'],[e.L/2,'down',(e.bm||'ไม้')+' '+e.m+' kg'],[e.L-e.b,'up','คนที่สอง']],
       dims:[[0,e.L/2,(e.L/2)+' m'],[e.L-e.b,e.L,e.b+' m',34]],h:195,ybeam:104}),
  '6d':e=>beamFig({L:e.L,ropes:[0,e.L],items:[[0,'tlabel','T(ซ้าย)'],[e.a,'down',e.W+' N'],[e.L/2,'tick','กึ่งกลาง คาน '+e.Wb+' N'],[e.L,'tlabel','T(ขวา)']],
@@ -1204,7 +1206,7 @@ const FIGS={
  '8a':e=>beamFig({L:e.L,items:[[e.a,'dot','ลิ่ม A'],[e.L/2,'downtop','คาน '+e.Wb+' N'],[e.b,'dot','ลิ่ม B'],[e.b+0.4,'person','เด็ก '+wlab(e,e.W)]],
       dims:[[e.a,e.b,(e.b-e.a)+' m',44],[e.L/2,e.b,(e.b-e.L/2)+' m',28]],h:205,ybeam:116}),
  '8b':e=>beamFig({L:e.L,support:[e.L/2,'ลิ่ม'],items:[[0,'hang',wlab(e,e.W)],[e.L*0.68,'downtop','คาน '+e.Wb+' N'],[e.L*0.68,'tick','c.g. = ?']],
-      dims:[[0,e.L/2,(e.L/2)+' m',30],[e.L/2,e.L*0.68,'d = ?',14]],h:190,ybeam:92}),
+      dims:[[0,e.L/2,(e.L/2)+' m',52],[e.L/2,e.L*0.68,'d = ?',26]],h:190,ybeam:92}),
  '8c':e=>lFig({h:e.h,b:e.b,hlab:e.h+' m',blab:e.b+' m',flab:e.F+' N',wlab:'W = ?'}),
  '8d':e=>lFig({h:e.h,b:e.b,hlab:e.h+' m',blab:e.b+' m',flab:'F = ?',wlab:wlab(e,e.W)}),
  '8e':e=>beamFig({L:e.L,ceil:e.L/2,items:[[0,'tick','A'],[e.a,'up','T = '+e.T1+' N'],[e.L-e.a,'up','T = '+e.T2+' N'],[e.L,'tick','B']],
@@ -1213,22 +1215,23 @@ const FIGS={
  's1':e=>{const P=e.d1+1;
       return beamFig({L:P*2, support:[P,'ลิ่ม'],
       items:[[P-e.d1,'person','น้องเอ '+e.W1+' N'],[P+e.d1*0.8,'person','น้องบี '+e.W2+' N']],
-      dims:[[P-e.d1,P,e.d1+' m'],[P,P+e.d1*0.8,'? m',52]],h:195,ybeam:100});},
+      /* ยกคานลงมาหน่อย แล้ววางเส้นบอกระยะสองแถวไว้เหนือหัวคน ป้ายจะได้ไม่ชนชื่อเด็ก */
+      dims:[[P-e.d1,P,e.d1+' m',52],[P,P+e.d1*0.8,'? m',30]],h:210,ybeam:112});},
  's2':e=>beamFig({L:e.L, ropes:[0,e.L],
       items:[[e.a,'hang',e.W1+' N'],[e.L/2,'downtop','คาน '+e.Wb+' N'],
              [0,'tlabel','T ซ้าย = ?'],[e.L,'tlabel','T ขวา = ?']],
-      dims:[[0,e.a,e.a+' m',92]],h:205,ybeam:110}),
+      dims:[[0,e.a,e.a+' m',184]],h:205,ybeam:110}),
  's3':e=>toolFig({kind:'hammer', L:e.a+e.b, pivot:e.b, load:0,
       items:[[0,'up','แรงที่ดึงตะปู = ?'],[e.a+e.b,'down','F = '+e.F+' N']],
-      dims:[[0,e.b,e.b+' cm',40],[e.b,e.a+e.b,e.a+' cm',20]],
+      dims:[[0,e.b,e.b+' cm',48],[e.b,e.a+e.b,e.a+' cm',26]],
       note:'คานอันดับ 1 · จุดหมุนอยู่ระหว่างแรงที่ออกกับแรงต้าน'}),
  's4':e=>toolFig({kind:'barrow', L:e.a, pivot:0, load:e.b,
       items:[[e.b,'hang',e.W+' N'],[e.a,'up','F = ?']],
-      dims:[[0,e.b,e.b+' m',40],[0,e.a,e.a+' m',18]],
+      dims:[[0,e.b,e.b+' m',48],[0,e.a,e.a+' m',26]],
       note:'คานอันดับ 2 · น้ำหนักอยู่ระหว่างจุดหมุนกับแรงที่ออก'}),
  's6':e=>toolFig({kind:'tong', L:e.b, pivot:0, load:e.b,
       items:[[e.a,'down','F = ?'],[e.b,'up',e.W+' N']],
-      dims:[[0,e.a,e.a+' cm',40],[0,e.b,e.b+' cm',18]],
+      dims:[[0,e.a,e.a+' cm',48],[0,e.b,e.b+' cm',26]],
       note:'คานอันดับ 3 · แรงที่ออกอยู่ระหว่างจุดหมุนกับน้ำหนัก'}),
  's5':e=>{const P=e.d1+1;
       return levelFig({L:P*2, support:P, tilt:-5,

@@ -30,7 +30,9 @@ const C_INK='#22201C', C_MUTE='#8A8173', C_DIM='#0F766E', C_F='#D9480F';
 const COL={ft:C_INK, fts:C_MUTE, fdt:C_DIM, ff2:C_F, fbt:C_INK};
 let FQ=[];                        /* คิวคำสั่งวาดของรูปที่กำลังประกอบอยู่ */
 const q=fn=>{ FQ.push(fn); return ''; };
-const AL=a=>(!a||a==='middle')?'center':a;
+/* ชื่อการจัดวางของ SVG (start/middle/end) ไม่ตรงกับของ canvas (left/center/right)
+   ถ้าไม่แปลง ป้ายที่ตั้งใจชิดขวาจะกางไปทางขวาแล้วไปทับเชือกกับเส้นระยะ */
+const AL=a=>a==='end'?'right':a==='start'?'left':'center';
 
 const G={
  svg:(w,h)=>{ const job=FQ; FQ=[]; return window.KPFIG.fig(w*FS, h*FS, ()=>{ for(const f of job) f(); }); },
@@ -56,6 +58,7 @@ const G={
  ang:(x,y,dx,dy,lab)=>{
    const tx=x+dx, ty=y+dy, w=String(lab).length*5.9;
    let lx=tx+(dx<0?-8:8), ly=ty+4, an=dx<0?'end':'start';
+   if(dy===0){ ly=ty-10; }
    if(an==='start' && lx+w>FW-4){ lx=tx-7; ly=ty-7; an='end'; }
    if(an==='end'   && lx-w<4)   { lx=tx+7; ly=ty-7; an='start'; }
    return q(()=>{ arrow(x*FS,y*FS,tx*FS,ty*FS,{c:C_F,w:6,head:22});
@@ -66,7 +69,7 @@ const G={
    ln(x1*FS,Y-5*FS,x1*FS,Y+5*FS,{c:C_DIM,w:2.5}); ln(x2*FS,Y-5*FS,x2*FS,Y+5*FS,{c:C_DIM,w:2.5});
    arrow(m,Y,x1*FS,Y,{c:C_DIM,w:2.5,head:11}); arrow(m,Y,x2*FS,Y,{c:C_DIM,w:2.5,head:11});
    /* ป้ายระยะอยู่เหนือเส้นเสมอ แต่ไม่ให้ขึ้นไปเกินขอบบนจนโดนตัด */
-   W(String(lab), m, Math.max(12,y-7)*FS, {size:10*FS, wt:700, c:C_DIM, align:'center'});
+   W(String(lab), m, Math.max(13,y-10)*FS, {size:10*FS, wt:700, c:C_DIM, align:'center'});
  }),
  dimv:(x,y1,y2,lab)=>q(()=>{
    const X=x*FS, m=(y1+y2)/2*FS;
@@ -78,13 +81,18 @@ const G={
  wall:(x,y1,y2)=>q(()=>{ ln(x*FS,y1*FS,x*FS,y2*FS,{w:5});
    for(let y=y1;y<=y2;y+=9) ln(x*FS,y*FS,(x-7)*FS,(y+7)*FS,{c:C_MUTE,w:2}); }),
  rope:(x,y1,y2)=>q(()=>ln(x*FS,y1*FS,x*FS,y2*FS,{w:4})),
- dot:(x,y,lab)=>{ q(()=>dot(x*FS,y*FS,3.4*FS)); return lab?G.t(x,y+17,lab,9.5,'ft'):''; },
- tick:(x,y,lab)=>{ q(()=>ln(x*FS,(y-4)*FS,x*FS,(y+4)*FS,{w:4})); return G.t(x,y+15,lab,9,'fts'); },
+ dot:(x,y,lab,ldx)=>{ q(()=>dot(x*FS,y*FS,3.4*FS));
+   return lab?G.t(x+(ldx||0),y+17,lab,9.5,'ft',ldx?(ldx<0?'end':'start'):'middle'):''; },
+ tick:(x,y,lab,dy)=>{ q(()=>ln(x*FS,(y-4)*FS,x*FS,(y+4)*FS,{w:4})); return G.t(x,y+(dy||56),lab,9,'fts'); },
  arm:(x1,y1,x2,y2)=>q(()=>{
    const m=[(x1+x2)/2*FS,(y1+y2)/2*FS];
    arrow(m[0],m[1],x1*FS,y1*FS,{c:C_DIM,w:2.5,head:11});
    arrow(m[0],m[1],x2*FS,y2*FS,{c:C_DIM,w:2.5,head:11});
  }),
+ circle:(x,y,r,fill)=>q(()=>dot(x*FS,y*FS,r*FS,fill||'#D6CCB6')),
+ shape:(pts,fill,name)=>q(()=>poly(pts.map(p=>[p[0]*FS,p[1]*FS]), fill||'#D6CCB6', name||'ชิ้นส่วน')),
+ rot:(deg,cx,cy)=>q(()=>rotStart(deg,cx*FS,cy*FS)),
+ unrot:()=>q(()=>rotEnd()),
  dash:(x1,y1,x2,y2)=>q(()=>ln(x1*FS,y1*FS,x2*FS,y2*FS,{c:C_MUTE,w:2.5,dash:[11,9]})),
  /* หุ่นเส้นคน — หัวกลม ลำตัว ขาสองข้าง แขนหนึ่งเส้น */
  person:(cx,feet)=>q(()=>{
@@ -97,26 +105,52 @@ const G={
  }),
 };
 
-/* คานแนวนอน — items: [ตำแหน่ง(m), ชนิด, ป้าย] ชนิด: hang down up person dot tick ang */
+/* คานแนวนอน — items: [ตำแหน่ง(m), ชนิด, ป้าย] ชนิด: hang down up person dot tick ang
+   ความสูงของแถบต่าง ๆ คิดเองจากของที่มีจริงในรูป ไม่ต้องกะ y ของเส้นบอกระยะทีละรูปอีก
+   เส้นบอกระยะเรียงแบบงานเขียนแบบ: ช่วงสั้นอยู่ใกล้คาน ช่วงยาวอยู่นอกสุด จึงไม่มีวันซ้อนกัน */
 function beamFig(o){
-  const L=o.L, h=o.h||170, yb=o.ybeam||78, th=12, sc=(FX1-FX0)/L, X=p=>FX0+p*sc;
+  const L=o.L, th=12, sc=(FX1-FX0)/L, X=p=>FX0+p*sc;
+  const items=o.items||[], has=k=>items.some(it=>it[1]===k);
+  const dims=(o.dims||[]).slice().sort((a,b)=>Math.abs(a[1]-a[0])-Math.abs(b[1]-b[0]));
+  /* เว้นที่เหนือคานให้ของที่สูงที่สุดในรูปก่อน แล้วค่อยวางเส้นบอกระยะไล่ขึ้นไป */
+  let base=26;
+  if(has('up')||has('downtop')||has('tlabel')) base=56;
+  if(o.ropes||(o.ceil!==undefined&&o.ceil!==null)) base=Math.max(base,76);
+  if(has('person')) base=74;
+  const yb=Math.max(o.ybeam||78, base + Math.max(0,dims.length-1)*24 + 24);
+  const bottom=yb+th+ (has('hang')?62:48) + (o.support&&o.support[1]!=='ลิ่ม'?22:0);
+  const h=Math.max(o.h||170, bottom + 24);
   let s='';
-  (o.dims||[]).forEach(d=>{ s+=G.dim(X(d[0]),X(d[1]),d[3]!==undefined?d[3]:yb-30,d[2]); });
+  dims.forEach((d,i)=>{ s+=G.dim(X(d[0]),X(d[1]),yb-base-i*24,d[2]); });
   if(o.ceil!==undefined && o.ceil!==null){ s+=G.ceil(X(o.ceil)-34,X(o.ceil)+34,yb-46)+G.rope(X(o.ceil),yb-46,yb); }
   if(o.ropes){ s+=G.ceil(FX0-6,FX1+6,yb-48); o.ropes.forEach(p=>{ s+=G.rope(X(p),yb-48,yb); }); }
   if(o.wall!==undefined) s+=G.wall(FX0-2,yb-26,yb+34);
   s+=G.beam(FX0,yb,FX1-FX0,th);
   if(o.support){ const sp=X(o.support[0]);
-    if(o.support[1]==='ลิ่ม') s+=G.ful(sp,yb+th)+G.t(sp,yb+th+32,'จุดหมุน',8.8,'fts');
-    else s+=G.dot(sp,yb+th/2,'จุดหมุน'); }
-  (o.items||[]).forEach(it=>{ const x=X(it[0]), k=it[1], lab=it[2];
+    /* คำว่าจุดหมุนใต้ลิ่ม ถ้าตรงนั้นมีของแขวนหรือลูกศรอยู่ด้วย ต้องหย่อนลงไปใต้ของนั้น */
+    if(o.support[1]==='ลิ่ม') s+=G.ful(sp,yb+th)+
+      G.t(sp, yb+th+(items.some(it=>['hang','down'].indexOf(it[1])>=0 && Math.abs(X(it[0])-sp)<46)?62:32),
+          'จุดหมุน',8.8,'fts');
+    /* ป้ายจุดหมุนหลบไปด้านที่ว่าง ถ้ามีของแขวนหรือลูกศรคร่อมอยู่ทั้งสองข้าง ก็ลงไปอยู่ใต้ของนั่น */
+    else {
+      /* ป้ายกว้างราว 30 กล่องของแขวนกว้าง 50 จึงต้องว่างราว 84 ถึงจะวางป้ายข้างนั้นได้
+         ไม่ว่างทั้งสองข้างก็ลงไปอยู่ใต้ของที่แขวนอยู่ */
+      const obs=items.filter(it=>['hang','down','up','downtop'].indexOf(it[1])>=0).map(it=>X(it[0]));
+      const freeL = sp-FX0>46 && !obs.some(x=>x<sp && sp-x<95);
+      const freeR = FX1-sp>46 && !obs.some(x=>x>sp && x-sp<95);
+      s+= freeL ? G.dot(sp,yb+th/2,'จุดหมุน',-30)
+        : freeR ? G.dot(sp,yb+th/2,'จุดหมุน',30)
+        : G.dot(sp,yb+th/2,'')+G.t(sp,yb+th+58,'จุดหมุน',9.5,'ft');
+    } }
+  items.forEach(it=>{ const x=X(it[0]), k=it[1], lab=it[2];
     if(k==='hang') s+=G.hang(x,yb+th,lab);
     else if(k==='down') s+=G.force(x,yb+th,yb+th+36,lab);
     else if(k==='downtop') s+=G.force(x,yb-34,yb,lab,'l');
     else if(k==='up') s+=G.force(x,yb,yb-36,lab);
     else if(k==='person') s+=G.person(x,yb)+(lab?G.t(x,yb-46,lab,9.2,'fts'):'');
-    else if(k==='dot') s+=G.dot(x,yb+th/2,lab);
-    else if(k==='tick') s+=G.tick(x,yb+th+4,lab);
+    else if(k==='dot') s+=G.dot(x,yb+th/2,lab,(o.wall!==undefined&&it[0]===0)?20:0);
+    else if(k==='tick') s+=G.tick(x,yb+th+4,lab,
+        items.some(it=>['hang','down'].indexOf(it[1])>=0 && Math.abs(X(it[0])-x)<70)?56:20);
     else if(k==='tlabel') s+=G.t(x+(it[0]===0?17:-17),yb-40,lab,10.5,'ff2',it[0]===0?'start':'end','700');
     else if(k==='ang') s+=G.ang(x,yb+th/2,it[3],it[4],lab);
   });
@@ -124,13 +158,18 @@ function beamFig(o){
   return G.svg(FW,h,s);
 }
 
-/* แขนหมุนเดี่ยว — ประตู ประแจ หรือคานที่สนใจแค่จุดหมุนกับแรงเดียว */
+/* แขนหมุนเดี่ยว — ประตู ประแจ หรือคานที่สนใจแค่จุดหมุนกับแรงเดียว
+   เส้นบอกระยะเรียงจากช่วงสั้นไปยาวเหนือลูกศรแรง แล้วค่อยคิดความสูงของภาพจากนั้น */
 function armFig(o){
-  const h=o.h||118, y=58, x0=FX0, x1=FX1, L=o.L, sc=(x1-x0)/L, X=p=>x0+p*sc;
-  let s=G.dim(X(0),X(o.at),o.dimy||30,o.dim);
-  if(o.full) s+=G.dim(X(0),X(L),o.dimy2||14,o.full);
+  const x0=FX0, x1=FX1, L=o.L, sc=(x1-x0)/L, X=p=>x0+p*sc;
+  const rows=[[0,o.at,o.dim]]; if(o.full) rows.push([0,L,o.full]);
+  rows.sort((a,b)=>(a[1]-a[0])-(b[1]-b[0]));
+  const y=52 + (rows.length-1)*24 + 24;
+  const h=Math.max(o.h||118, y+9+ (o.hangAt!==undefined?62:40) + (o.extra?42:0));
+  let s='';
+  rows.forEach((d,i)=>{ s+=G.dim(X(d[0]),X(d[1]),y-52-i*24,d[2]); });
   s+=G.beam(x0,y,x1-x0,9);
-  s+=G.dot(x0,y+4.5,o.pivot||'จุดหมุน');
+  s+=G.dot(x0,y+4.5,'')+G.t(x0+14,y-14,o.pivot||'จุดหมุน',9.5,'ft','start');
   if(o.ang) s+=G.ang(X(o.at),y+4.5,o.ang[0],o.ang[1],o.force);
   else s+=G.force(X(o.at),y,y-34,o.force);
   if(o.hangAt!==undefined) s+=G.hang(X(o.hangAt),y+9,o.hangLab);
@@ -143,7 +182,7 @@ function lFig(o){
   const h=175, cx=120, cy=130, ph=o.h*110, pb=o.b*110;
   const hh=Math.min(ph,84), bb=Math.min(pb,150);
   let s=G.beam(cx-5,cy-hh,10,hh+10)+G.beam(cx-5,cy,bb+5,10);
-  s+=G.dot(cx,cy+5,'จุดหมุน');
+  s+=G.dot(cx,cy+5,'จุดหมุน',-14);
   s+=G.dimv(cx-16,cy-hh,cy,o.hlab);
   s+=G.dim(cx,cx+bb,cy+34,o.blab);
   s+=G.ang(cx,cy-hh+4,46,0,o.flab);
@@ -160,10 +199,12 @@ function angleFig(e){
   let s=G.dim(FX0,FX1,28,'คานยาว '+e.L+' m');
   s+=G.beam(FX0,yb,FX1-FX0,th);
   s+=G.dash(Ft[0]-14*ux,Ft[1]-14*uy,P[0]+46*ux,P[1]+46*uy);
-  s+=G.dot(O[0],ybm,'จุดหมุน');
+  s+=G.dot(O[0],ybm,'จุดหมุน',-14);
   s+=G.ang(P[0],ybm,40*ux,40*uy,'F = '+e.F+' N');
   s+=G.arm(O[0],O[1],Ft[0],Ft[1]);
-  s+=G.t((O[0]+Ft[0])/2-6,(O[1]+Ft[1])/2+14,'อาร์มจริง '+e.d+' m',10,'fdt','start');
+  /* ป้ายอาร์มวางใต้ปลายล่างของเส้นอาร์ม ที่นั่นเป็นที่ว่างแน่ ๆ
+     ข้าง ๆ เส้นอาร์มมีทั้งคานและเส้นประแนวแรงขนาบอยู่ ขยับไปทางไหนก็ชน */
+  s+=G.t(Ft[0]+6, Math.min(Ft[1]+28, h-34),'อาร์มจริง '+e.d+' m',10,'fdt','start');
   s+=G.t(FW/2,h-8,'ระยะอาร์มวัดตั้งฉากจากจุดหมุนถึงแนวแรง ไม่ใช่ความยาวคาน',9.4,'fts');
   return G.svg(FW,h,s);
 }
@@ -220,7 +261,7 @@ function fresh(){
   const m={}; LEVELS.forEach(l=>m[l.n]=0);
   /* lv = เลเวลตัวละคร (ด่านสูงสุดที่เปิดแล้ว) · map = ด่านที่กำลังเล่นอยู่ */
   return {m, tries:{}, lv:1, map:1, score:0, best:0, streak:0, wrong:0, since:0, lastSeen:{}, mode:'normal',
-          quest:null, cards:{}, days:[], gold:0, hp:RULE.hp, downs:0};
+          quest:null, cards:{}, days:[], gold:0, hp:RULE.hp, downs:0, gen:0};
 }
 function load(){
   try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&o.m) return Object.assign(fresh(),o);}}catch(e){}
@@ -234,10 +275,38 @@ function save(){
   if(window.KPAUTH && CLOUDOK && ACCT && KPAUTH.uid && KPAUTH.uid()===ACCT) KPAUTH.pushLater(TOPIC_ID, S);
 }
 
+/* ---------- รุ่นของความคืบหน้า (gen) ----------
+   เอา "มากกว่า" อย่างเดียวไม่พอ เพราะการกดล้างความคืบหน้าคือการตั้งใจให้ค่าลดลง
+   เครื่องอื่นที่ยังมีของเก่าจะรวมแบบเอามากกว่าแล้วดันค่าเดิมกลับขึ้นคลาวด์
+   จึงนับรุ่นไว้: กดล้างทีหนึ่ง gen เพิ่มหนึ่ง · ฝั่งที่ gen สูงกว่าคือคนที่สั่งทีหลัง ให้ถือของฝั่งนั้นทั้งก้อน
+   gen เท่ากันจึงกลับไปรวมแบบเอามากกว่าเหมือนเดิม · ข้อมูลเก่าที่ยังไม่มี gen นับเป็น 0 */
+const genOf = o => Math.max(0, Math.round(Number(o && o.gen) || 0));
+
+/* เอาของคลาวด์ทั้งก้อน ใช้เมื่อเครื่องอื่นกดล้างทีหลังเรา */
+function takeCloud(c){
+  for(const l of LEVELS){
+    S.m[l.n] = Math.round(Number((c.m||{})[l.n]) || 0);
+    S.tries[l.n] = Math.round(Number((c.tries||{})[l.n]) || 0);
+  }
+  S.lv = Math.max(1, Math.min(LEVELS.length, Math.round(Number(c.lv) || 1)));
+  S.score = Math.max(0, Math.round(Number(c.points) || 0));
+  S.best = Math.max(0, Math.round(Number(c.points) || 0));
+  S.downs = Math.max(0, Math.round(Number(c.downs) || 0));
+  S.hp = Number.isFinite(Number(c.hp)) ? Math.max(0, Math.round(Number(c.hp))) : RULE.hp;
+  S.streak = 0; S.since = 0;
+  S.gen = genOf(c);
+  S.map = S.lv;
+  return true;
+}
+
 /* รวมความคืบหน้าของเครื่องนี้กับของคลาวด์ โดยเอา "มากกว่า" ของแต่ละอย่าง
-   เพราะเด็กอาจเล่นค้างไว้ทั้งสองที่ และการลดความคืบหน้าของใครลงคือสิ่งที่ยอมไม่ได้ */
+   เพราะเด็กอาจเล่นค้างไว้ทั้งสองที่ และการลดความคืบหน้าของใครลงคือสิ่งที่ยอมไม่ได้
+   ยกเว้นกรณีที่อีกฝั่งกดล้างทีหลัง ซึ่งดูจาก gen */
 function mergeCloud(c){
   if(!c) return false;
+  const mine=genOf(S), theirs=genOf(c);
+  if(theirs > mine) return takeCloud(c);   /* อีกเครื่องกดล้างทีหลัง ของเราเป็นรุ่นเก่า */
+  if(theirs < mine) return false;          /* เราล้างทีหลัง ไม่เอาของรุ่นเก่ากลับมา */
   let changed=false;
   const bump=(a,b)=>{ const v=Math.max(Number(a)||0, Number(b)||0); return v; };
   for(const l of LEVELS){
@@ -1078,7 +1147,16 @@ function start(topic){
   if(topic.title) document.title = topic.title + ' · KP Science';
   const rb=$('reset');
   if(rb) rb.onclick=()=>{
-    if(rb.dataset.c){ S=fresh(); save(); next({}); rb.textContent='ล้างความคืบหน้า'; delete rb.dataset.c; }
+    if(rb.dataset.c){
+      /* รุ่นใหม่ทุกครั้งที่ล้าง เครื่องอื่นที่ยังมีของเก่าจะได้รู้ว่าของตัวเองเป็นรุ่นก่อน
+         และส่งขึ้นทันทีไม่รอคิว เพราะเด็กมักปิดหน้าต่อจากกดล้างเลย */
+      const g = genOf(S) + 1;
+      S = fresh(); S.gen = g;
+      save();
+      if(window.KPAUTH && CLOUDOK) { try{ KPAUTH.flush(); }catch(e){} }
+      head(); questUI(); cardsUI(); next({});
+      rb.textContent='ล้างความคืบหน้า'; delete rb.dataset.c;
+    }
     else { rb.dataset.c=1; rb.textContent='กดอีกครั้งเพื่อยืนยันการล้าง'; }
   };
   /* นับวันที่เข้ามาทำ สะสมอย่างเดียว ขาดวันไม่รีเซ็ต จะได้ไม่กลายเป็นภาระ

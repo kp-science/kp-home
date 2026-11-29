@@ -129,6 +129,9 @@ async function push(topic, S, forUid){
     points: Math.max(0, Math.min(1000000, Math.round(S.score||0))),
     hp: Math.max(0, Math.min(1000, Math.round(S.hp||0))),
     downs: Math.max(0, Math.min(10000, Math.round(S.downs||0))),
+    /* รุ่นของความคืบหน้า เพิ่มขึ้นทุกครั้งที่เด็กกดล้าง ทำให้การล้างถาวรข้ามเครื่อง
+       เครื่องที่ถือรุ่นเก่ากว่าจะยอมรับของรุ่นใหม่แทนการดันค่าเดิมกลับขึ้นมา */
+    gen: Math.max(0, Math.min(100000, Math.round(S.gen||0))),
     updatedAt: fb.firestore.FieldValue.serverTimestamp(),
   };
   try{ await db.collection(COL).doc(idOf(topic, uid)).set(data); return true; }
