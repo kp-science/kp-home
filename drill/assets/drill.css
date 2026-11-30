@@ -320,6 +320,22 @@ canvas.kpfig{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;
 }
 .card-link:hover{border-color:var(--g,var(--accent));transform:translateY(-2px);box-shadow:var(--shadow)}
 .card-link h3{margin:0 0 .25rem;font-size:1.05rem;line-height:1.35}
+/* ป้าย "ฟรี" บนการ์ดหัวข้อ คู่กับการ์ดคอร์สที่เสียเงินด้านล่าง เด็กจะได้เห็นตั้งแต่ยังไม่กด
+   ไฟกระพริบจังหวะช้า ๆ พอให้สะดุดตา แต่ไม่วูบวาบจนอ่านชื่อหัวข้อไม่ได้
+   ใครตั้งเครื่องให้ลดการเคลื่อนไหวจะได้ป้ายนิ่ง ๆ แทน */
+.card-link{position:relative}
+.card-link h3{padding-right:3.6rem}
+.free{position:absolute;top:.7rem;right:.75rem;z-index:1;
+  display:inline-flex;align-items:center;gap:.32rem;
+  font-family:var(--font-d);font-weight:700;font-size:.78rem;color:#fff;
+  background:linear-gradient(120deg,var(--g,var(--accent)),color-mix(in srgb,var(--g,var(--accent)) 50%,#ffffff));
+  border-radius:99px;padding:.14rem .58rem .14rem .46rem;box-shadow:0 1px 5px rgba(0,0,0,.2)}
+.free i{width:.45rem;height:.45rem;border-radius:50%;background:#fff;animation:freeblink 1.5s ease-in-out infinite}
+@keyframes freeblink{
+  0%,100%{opacity:1;   box-shadow:0 0 0 0 rgba(255,255,255,.7)}
+  55%    {opacity:.3;  box-shadow:0 0 0 .32rem rgba(255,255,255,0)}
+}
+@media (prefers-reduced-motion:reduce){.free i{animation:none}}
 .card-link p{margin:0;font-size:.88rem;color:var(--ink-soft);line-height:1.6;flex:1}
 .card-link .go{display:inline-block;margin-top:.7rem;font-family:var(--font-d);font-weight:700;
   font-size:.86rem;color:var(--g,var(--accent))}
