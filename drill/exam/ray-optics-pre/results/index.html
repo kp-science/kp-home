@@ -81,12 +81,14 @@ tr.dup td{background:var(--accent-bg)}
   <h2>รายงานผลรายบุคคล</h2>
   <label>วันที่สอบ <input id="date" type="text" style="width:11rem"></label>
   <label>รหัสเฉลย 30 หลัก <input id="key" type="text" inputmode="numeric" autocomplete="off" style="width:19rem"></label>
-  <div><button class="primary" id="rep" disabled>สร้างรายงานรายบุคคล</button> <span class="warn" id="kmsg"></span></div>
+  <div><button class="primary" id="rep" disabled>สร้างรายงานรายบุคคล</button> <button id="rel" disabled>ดาวน์โหลดไฟล์เผยแพร่ผล</button> <span class="warn" id="kmsg"></span></div>
   <p class="note">รหัสเฉลยอยู่หน้าแรกของข้อสอบฉบับครู กรอกครั้งเดียว เครื่องนี้จะจำไว้ · รายงานเปิดในแท็บใหม่ คนละ 4 หน้า เลือกห้องหรือรายคนได้ แล้วกดพิมพ์หรือบันทึกเป็น PDF · คะแนนและอันดับคิดจากรายการที่อยู่ในตารางด้านล่างตอนกดปุ่ม</p>
+  <p class="note"><b>ให้นักเรียนดูรายงานของตัวเอง:</b> กด ดาวน์โหลดไฟล์เผยแพร่ผล จะได้ไฟล์ release.json ซึ่งมีเฉลยและค่าสถิติรวมของทั้งระดับชั้น ไม่มีคะแนนรายคน เมื่อนำไฟล์นี้ขึ้นเว็บแล้ว นักเรียนเข้าสู่ระบบที่หน้า <a href="../my/">รายงานของฉัน</a> จะเห็นรายงานของตัวเอง · เผยแพร่หลังทุกคนสอบเสร็จเท่านั้น เพราะไฟล์นี้มีเฉลย</p>
 </div>
 <div id="out"></div>
 </div>
 <script src="../../../assets/auth.js?v=1t5chfl"></script>
+<script src="../report/report.js"></script>
 <script>
 (function(){
 "use strict";
@@ -116,7 +118,7 @@ function draw(){
     Array.from({length:N},(_,i)=>'<th>'+(i+1)+'</th>').join('')+'</tr>'+list.map(r=>
     '<tr'+(cnt[kof(r)]>1?' class="dup"':'')+'><td>'+esc(r.room)+'</td><td>'+(r.no||'')+'</td><td class="l">'+esc(r.name)+'</td><td class="l">'+esc(r.acct)+'</td><td>'+
     r.a.filter(Boolean).length+'</td><td>'+r.min+'</td>'+r.a.map(v=>'<td>'+(v||'')+'</td>').join('')+'</tr>').join('')+'</table>';
-  $('csv').disabled=!rows.length; $('rep').disabled=!rows.length;
+  $('csv').disabled=!rows.length; $('rep').disabled=!rows.length; $('rel').disabled=!rows.length;
   $('msg').textContent=rows.length?('ได้ '+rows.length+' รายการ · ไม่ซ้ำ '+latest().length+' คน'):'';
 }
 $('pull').onclick=async()=>{
@@ -142,11 +144,26 @@ $('csv').onclick=()=>{
 const KH="99a8021e5121c7dca8c616584e23247caa0efd8a7cceda299d56ea8f170458cd", KKEY='kp-exam-key:'+TOPIC;
 try{ $('key').value=localStorage.getItem(KKEY)||''; }catch(e){}
 $('date').value=new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'});
-$('rep').onclick=async()=>{
+async function goodKey(){
   const k=$('key').value.replace(/[^1-4]/g,''), msg=$('kmsg'); msg.textContent='';
-  if(k.length!==N){ msg.textContent='รหัสเฉลยต้องเป็นเลข 1 ถึง 4 จำนวน '+N+' หลัก ตอนนี้มี '+k.length+' หลัก'; return; }
+  if(k.length!==N){ msg.textContent='รหัสเฉลยต้องเป็นเลข 1 ถึง 4 จำนวน '+N+' หลัก ตอนนี้มี '+k.length+' หลัก'; return ''; }
   const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(TOPIC+':'+k)))].map(b=>b.toString(16).padStart(2,'0')).join('');
-  if(h!==KH){ msg.textContent='รหัสเฉลยไม่ตรงกับข้อสอบชุดนี้ ตรวจตัวเลขอีกครั้ง'; return; }
+  if(h!==KH){ msg.textContent='รหัสเฉลยไม่ตรงกับข้อสอบชุดนี้ ตรวจตัวเลขอีกครั้ง'; return ''; }
+  try{ localStorage.setItem(KKEY, k); }catch(e){}
+  return k;
+}
+$('rel').onclick=async()=>{
+  const k=await goodKey(); if(!k) return;
+  if(!confirm('ไฟล์นี้มีเฉลย เผยแพร่หลังทุกคนสอบเสร็จแล้วเท่านั้น ดาวน์โหลดเลยหรือไม่')) return;
+  const rs=latest().map(r=>({room:r.room||'ไม่ระบุ', no:r.no, name:r.name||r.acct, a:r.a}));
+  const rel=KPREP.makeRelease(rs, k.split('').map(Number), $('date').value);
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(rel)],{type:'application/json'}));
+  a.download='release.json'; a.click();
+  $('kmsg').textContent='ได้ไฟล์ release.json ของผู้เข้าสอบ '+rel.n+' คน นำขึ้นเว็บเพื่อให้นักเรียนเห็นรายงาน';
+};
+$('rep').onclick=async()=>{
+  const k=await goodKey(), msg=$('kmsg'); if(!k) return;
   try{
     localStorage.setItem(KKEY, k);
     localStorage.setItem('kp-exam-report:'+TOPIC, JSON.stringify({key:k, date:$('date').value,
