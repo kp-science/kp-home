@@ -79,7 +79,7 @@ tr.dup td{background:var(--accent-bg)}
     <label>เลขที่ <input id="no" type="number" inputmode="numeric" min="1" max="60"></label>
     <div><button class="primary" id="start">เริ่มทำแบบทดสอบ</button> <button id="skip">ข้าม ไม่กรอก</button></div>
     <div class="warn" id="gwarn"></div>
-    <p class="note">ถ้ากด ข้าม ครูจะรู้ว่าเป็นใครจากชื่อบัญชีที่เข้าสู่ระบบ · เลือกคำตอบที่ถูกที่สุดข้อละ 1 ตัวเลือก กดเลขข้อด้านขวาเพื่อข้ามไปข้อที่ต้องการ ข้อที่ตอบแล้วมีเครื่องหมายถูก คำตอบถูกจำไว้ในเครื่องนี้ระหว่างทำ ทำครบแล้วกด ส่งคำตอบ ส่งได้ครั้งเดียว</p>
+    <p class="note">ถ้ากด ข้าม ครูจะรู้ว่าเป็นใครจากชื่อบัญชีที่เข้าสู่ระบบ · เลือกคำตอบที่ถูกที่สุดข้อละ 1 ตัวเลือก กดเลขข้อด้านขวาเพื่อข้ามไปข้อที่ต้องการ ข้อที่ตอบแล้วมีเครื่องหมายถูก คำตอบถูกจำไว้ในเครื่องนี้ระหว่างทำ ทำครบแล้วกด ส่งคำตอบ จะเห็นคะแนน เฉลย และรายงานของตัวเองทันที ทำซ้ำได้</p>
   </div>
 </div>
 
@@ -101,13 +101,13 @@ tr.dup td{background:var(--accent-bg)}
 <div class="box done" id="done" hidden>
   <h2>ส่งคำตอบแล้ว</h2>
   <div id="dinfo"></div>
-  <p class="note">เมื่อครูเผยแพร่ผลแล้ว ดูรายงานผลรายบุคคลของตัวเองได้ที่ <a href="my/">รายงานของฉัน</a> โดยเข้าสู่ระบบด้วยบัญชีเดิม ตอนนี้ปิดหน้านี้ได้</p>
+  <div class="step" style="justify-content:center"><button class="primary" id="seerep">ดูรายงานและเฉลยของฉัน</button><button id="redo">ทำอีกครั้ง</button></div>
+  <p class="note">ทำซ้ำได้ไม่จำกัดครั้ง ครูเห็นทั้งคะแนนครั้งแรกและครั้งล่าสุด</p>
 </div>
 
 <div class="box" id="fail" hidden>
   <h2>ส่งคำตอบไม่สำเร็จ</h2>
-  <p>ตรวจอินเทอร์เน็ตแล้วกดส่งอีกครั้ง ถ้ายังไม่ได้ ให้ถ่ายภาพรหัสคำตอบด้านล่างส่งให้ครู</p>
-  <div class="code" id="fcode"></div>
+  <p>คำตอบยังอยู่ในเครื่องนี้ ตรวจอินเทอร์เน็ตแล้วกดส่งอีกครั้ง</p>
   <div class="step"><button class="primary" id="resend">ส่งอีกครั้ง</button><button id="back">กลับไปดูข้อสอบ</button></div>
 </div>
 </div>
@@ -122,7 +122,6 @@ const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function load(){ try{ return JSON.parse(localStorage.getItem(key())||'null'); }catch(e){ return null; } }
 function save(){ try{ localStorage.setItem(key(), JSON.stringify(st)); }catch(e){} }
 const nAns=()=>st.a.filter(Boolean).length;
-const code=()=>'KPX1|'+st.room+'|'+st.no+'|'+st.a.map(v=>v||0).join('')+'|'+(st.name||'');
 const who=()=>[st.name, st.room?'ห้อง ม.'+st.room:'', st.no?'เลขที่ '+st.no:''].filter(Boolean).join(' ') || KPAUTH.name();
 
 function show(which){ ['gate','exam','done','fail'].forEach(k=>{ $(k).hidden = k!==which; }); }
@@ -155,19 +154,31 @@ function finished(){
   clearInterval(tick); show('done');
   $('dinfo').textContent=who()+' · ตอบ '+nAns()+' จาก '+N+' ข้อ';
 }
+/* คำตอบครั้งแรกเก็บย่อเป็นเลข 2 ตัว ตัวละ 15 ข้อ ไม่ถูกเขียนทับเมื่อทำซ้ำ */
+function pack(a, from){ let v=0; for(let i=14;i>=0;i--) v=v*5+(a[from+i]||0); return v+1; }
 async function submit(){
   const b=$('send'), r=$('resend'); b.disabled=r.disabled=true; $('swarn').textContent='กำลังส่ง...';
-  const tries={};
-  if(st.room){ const p=st.room.split('/'); tries.grade=+p[0]; tries.room=+p[1]; }
-  if(st.no) tries.no=+st.no;
-  if(st.name) tries['n:'+st.name]=1;
-  st.a.forEach((v,i)=>{ if(v) tries[i+1]=v; });
-  const S={lv:1, m:{}, tries, score:nAns(), hp:Math.min(999, Math.round((Date.now()-st.t0)/60000)), downs:0, gen:0};
   let ok=false;
-  try{ ok = await KPAUTH.push(TOPIC, S, uid); }catch(e){ ok=false; }
+  try{
+    const old=await KPAUTH.pull(TOPIC);
+    if(old.ok){
+      const ot=(old.data && old.data.tries) || {};
+      const tries={};
+      if(st.room){ const p=st.room.split('/'); tries.grade=+p[0]; tries.room=+p[1]; }
+      if(st.no) tries.no=+st.no;
+      if(st.name) tries['n:'+st.name]=1;
+      st.a.forEach((v,i)=>{ if(v) tries[i+1]=v; });
+      const had = old.data && Object.keys(ot).some(k=>/^\d+$/.test(k) || k==='f1');
+      tries.f1 = ot.f1 || (had ? pack(Array.from({length:N},(_,i)=>+ot[i+1]||0),0) : pack(st.a,0));
+      tries.f2 = ot.f2 || (had ? pack(Array.from({length:N},(_,i)=>+ot[i+1]||0),15) : pack(st.a,15));
+      const S={lv:1, m:{}, tries, score:nAns(), hp:Math.min(999, Math.round((Date.now()-st.t0)/60000)), downs:0,
+               gen:((old.data && old.data.gen)||0)+1};
+      ok = await KPAUTH.push(TOPIC, S, uid);
+    }
+  }catch(e){ ok=false; }
   b.disabled=r.disabled=false; $('swarn').textContent='';
-  if(ok){ st.sent=Date.now(); save(); finished(); }
-  else { $('fcode').textContent=code(); show('fail'); }
+  if(ok){ st.sent=Date.now(); save(); location.href='my/'; }
+  else show('fail');
 }
 function roomOf(t){
   let m=/(\d+)\D+(\d+)/.exec(t); if(m) return (+m[1])+'/'+(+m[2]);
@@ -190,11 +201,15 @@ $('next').onclick=()=>go(st.cur+1);
 $('send').onclick=()=>{
   const left=N-nAns();
   if(left && !confirm('ยังไม่ได้ตอบ '+left+' ข้อ ต้องการส่งเลยหรือไม่')) return;
-  if(!left && !confirm('ส่งคำตอบแล้วแก้ไม่ได้ ยืนยันการส่ง')) return;
+  if(!left && !confirm('ยืนยันการส่งคำตอบ')) return;
   submit();
 };
 $('resend').onclick=submit;
 $('back').onclick=()=>begin();
+$('seerep').onclick=()=>{ location.href='my/'; };
+function redo(){ st=fresh({name:st.name, room:st.room, no:st.no}); save(); begin(); }
+$('redo').onclick=redo;
+const AGAIN=/[?&]again=1/.test(location.search);
 
 KPAUTH.mount($('acct'));
 KPAUTH.onChange(u=>{
@@ -203,7 +218,8 @@ KPAUTH.onChange(u=>{
   $('needlogin').hidden=!!u; $('who').hidden=!u;
   if(!u){ st=null; show('gate'); return; }
   st=load();
-  if(st && st.sent) finished(); else if(st) begin(); else show('gate');
+  if(st && st.sent && AGAIN){ history.replaceState(null,'',location.pathname); redo(); }
+  else if(st && st.sent) finished(); else if(st) begin(); else show('gate');
 });
 })();
 </script>

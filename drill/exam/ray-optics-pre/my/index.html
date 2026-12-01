@@ -16,36 +16,52 @@
 </head>
 <body>
 <div class="tool"><b>รายงานของฉัน</b><span id="info"></span><span class="sp"></span>
+<a class="btn" id="again" href="../?again=1" hidden>ทำอีกครั้ง</a>
 <button id="print" hidden>พิมพ์ หรือบันทึกเป็น PDF</button><div class="acct" id="acct"></div></div>
-<div id="out"><div class="empty" id="msg">กำลังตรวจสอบการเข้าสู่ระบบ</div></div>
+<div id="out"><div class="empty">กำลังตรวจสอบการเข้าสู่ระบบ</div></div>
 <script src="../../../assets/auth.js?v=1t5chfl"></script>
 <script src="../report/report.js"></script>
 <script>
 (function(){
 "use strict";
-const {D,N,one,fromRelease}=KPREP, $=id=>document.getElementById(id);
-const say=t=>{ $('out').innerHTML='<div class="empty"></div>'; $('out').firstChild.textContent=t; $('print').hidden=true; $('info').textContent=''; };
+const {D,N,one,mark,dist,place,unpack}=KPREP, $=id=>document.getElementById(id);
+function say(html){ $('out').innerHTML='<div class="empty">'+html+'</div>'; $('print').hidden=true; $('again').hidden=true; $('info').textContent=''; }
+/* คะแนนครั้งแรกแบบไม่ระบุชื่อ ใช้คิดอันดับและค่าเฉลี่ยให้เพื่อนเห็น ไม่มีชื่อ ไม่มีคำตอบ */
+async function board(uid, room, firstScore){
+  try{
+    const fb=window.firebase, db=fb.firestore();
+    await db.collection('drill_rank').doc(uid+'_'+D.topic).set({uid, name:'นักเรียน', topicId:D.topic,
+      lv:Math.max(0,Math.min(50,room||0)), points:firstScore, updatedAt:fb.firestore.FieldValue.serverTimestamp()});
+  }catch(e){ console.warn('บันทึกคะแนนสำหรับเปรียบเทียบไม่ได้', e); }
+  try{
+    const list=await KPAUTH.rankList(D.topic);
+    if(list && list.length) return dist(list.map(d=>({score:+d.points||0, room:d.lv?'5/'+d.lv:'ไม่ระบุ'})));
+  }catch(e){}
+  return null;
+}
 let turn=0;
 async function show(u){
   const my=++turn;
   if(!u){ say('กดปุ่ม เข้าสู่ระบบ ที่มุมขวาบน ด้วยบัญชีเดียวกับที่ใช้ทำแบบทดสอบ'); return; }
   say('กำลังโหลดผลของคุณ');
-  let rel=null;
-  try{ const res=await fetch('../release.json?t='+Date.now(), {cache:'no-store'}); if(res.ok) rel=await res.json(); }catch(e){}
-  if(my!==turn) return;
-  if(!rel || rel.topic!==D.topic || !/^[1-4]+$/.test(rel.key||'') || rel.key.length!==N || !Array.isArray(rel.hist)){
-    say('ครูยังไม่ได้เผยแพร่ผล กลับมาดูอีกครั้งเมื่อครูแจ้ง'); return; }
   const got=await KPAUTH.pull(D.topic);
   if(my!==turn) return;
   if(!got.ok){ say('อ่านคำตอบของคุณไม่ได้ ตรวจอินเทอร์เน็ตแล้วโหลดหน้านี้ใหม่'); return; }
   const t=got.data && got.data.tries;
-  if(!t){ say('ยังไม่พบคำตอบของบัญชีนี้ ตรวจว่าเข้าสู่ระบบด้วยบัญชีเดียวกับตอนทำแบบทดสอบ'); return; }
+  if(!t){ say('ยังไม่พบคำตอบของบัญชีนี้ <a href="../">ไปทำแบบทดสอบ</a>'); return; }
   const nk=Object.keys(t).find(k=>k.indexOf('n:')===0);
-  const me={room:t.room?((t.grade||5)+'/'+t.room):'', no:+t.no||0, name:nk?nk.slice(2):KPAUTH.name(), a:Array.from({length:N},(_,i)=>+t[i+1]||0)};
-  const x=fromRelease(rel, me);
-  $('out').innerHTML=one(x.r, x.st, rel.date||'', x.key);
-  $('info').textContent='คะแนน '+x.r.score+' / '+N; $('print').hidden=false;
-  window.__my=x;
+  const base={room:t.room?((t.grade||5)+'/'+t.room):'ไม่ระบุ', no:+t.no||0, name:nk?nk.slice(2):KPAUTH.name()};
+  const r=mark(Object.assign({a:Array.from({length:N},(_,i)=>+t[i+1]||0)}, base));
+  const first=t.f1 ? mark({a:unpack(t.f1,t.f2)}) : r;
+  const st=await board(got.uid, +t.room||0, first.score);
+  if(my!==turn) return;
+  place(r, st);
+  const n=got.data.gen||1, ts=got.data.updatedAt&&got.data.updatedAt.toDate?got.data.updatedAt.toDate():new Date();
+  const date=ts.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+(n>1?' · ทำครั้งที่ '+n+' (ครั้งแรกได้ '+first.score+')':'');
+  $('out').innerHTML=one(r, st, date, {explain:true, cmp:'ค่าเฉลี่ยของเพื่อน',
+    cmpNote:'อันดับและค่าเฉลี่ยเทียบกับคะแนนครั้งแรกของเพื่อนที่ส่งแล้ว '+(st?st.n:0)+' คน ตัวเลขเปลี่ยนได้เมื่อมีคนส่งเพิ่ม'});
+  $('info').textContent='คะแนน '+r.score+' / '+N; $('print').hidden=false; $('again').hidden=false;
+  window.__my={r, st, first};
 }
 $('print').onclick=()=>window.print();
 KPAUTH.mount($('acct'));

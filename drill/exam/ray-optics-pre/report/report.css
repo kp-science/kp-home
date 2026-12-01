@@ -81,9 +81,13 @@ table.it tr.sec td{padding:.5mm 1.5mm;background:#f5ebe0;text-align:left;font-we
 .plan ol{margin:1mm 0 0;padding-left:6mm}
 
 .tool{position:sticky;top:0;z-index:9;background:#14532d;color:#fff;padding:8px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:16pt}
-.tool select,.tool button{font:inherit;padding:2px 12px;border-radius:6px;border:0}
-.tool button{background:#e8892b;color:#fff;font-weight:bold;cursor:pointer}
+.tool select,.tool button,.tool a.btn{font:inherit;padding:2px 12px;border-radius:6px;border:0;text-decoration:none}
+.tool button,.tool a.btn{background:#e8892b;color:#fff;font-weight:bold;cursor:pointer}
 .tool .sp{flex:1}
 .empty{padding:30px;font-size:18pt}
+.empty a{color:#14532d;font-weight:bold}
+.cmpnote{font-size:13pt;color:#6b7b73;margin-top:3mm}
+.ex{border:1px solid #dfe5e2;border-radius:3mm;padding:1.5mm 4mm 2mm;margin-top:2.5mm;font-size:13.5pt;background:#fff;line-height:1.12}
+.ex b{color:#14532d}.ex .w{color:#c0392b;font-weight:bold}.ex .k{color:#157a43;font-weight:bold}
 @media screen{body{background:#d9dee2}.page{margin:10px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}}
 @media print{.tool{display:none}#out{zoom:1!important}}
