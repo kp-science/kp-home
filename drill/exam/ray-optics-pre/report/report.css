@@ -80,6 +80,23 @@ table.it tr.sec td{padding:.5mm 1.5mm;background:#f5ebe0;text-align:left;font-we
 .plan{border:1px solid #f0d9bf;background:#fff8ef;border-radius:4mm;padding:2mm 5mm;margin-top:3mm;font-size:13.5pt}
 .plan ol{margin:1mm 0 0;padding-left:6mm}
 
+
+.sol{color:#111}
+.sol .hd{color:#14532d;font-weight:bold}
+.sol .ans{font-weight:bold}
+table.eq{border-collapse:collapse;width:100%;margin:1pt 0;font-size:inherit}
+table.eq td{border:0;padding:1.2pt 0;text-align:left;vertical-align:middle;line-height:1.15}
+table.eq td.l{text-align:right;white-space:nowrap;padding-left:10pt}
+table.eq td.o{padding:0 5pt;white-space:nowrap}
+table.eq td.r{white-space:nowrap}
+table.eq td.nt{width:99%;padding-left:16pt;color:#454d49;font-size:.9em}
+table.eq td.p{padding:2pt 0 1pt}
+.fr{font-size:.9em;display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.02;margin:0 .14em}
+.fr>span:first-child{border-bottom:.8pt solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.sol .gk{font-family:'Times New Roman',serif;font-size:.7em}
+.sol sub,.sol sup{font-size:.68em;line-height:0}
+
 .tool{position:sticky;top:0;z-index:9;background:#14532d;color:#fff;padding:8px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:16pt}
 .tool select,.tool button,.tool a.btn{font:inherit;padding:2px 12px;border-radius:6px;border:0;text-decoration:none}
 .tool button,.tool a.btn{background:#e8892b;color:#fff;font-weight:bold;cursor:pointer}
@@ -88,6 +105,6 @@ table.it tr.sec td{padding:.5mm 1.5mm;background:#f5ebe0;text-align:left;font-we
 .empty a{color:#14532d;font-weight:bold}
 .cmpnote{font-size:13pt;color:#6b7b73;margin-top:3mm}
 .ex{border:1px solid #dfe5e2;border-radius:3mm;padding:1.5mm 4mm 2mm;margin-top:2.5mm;font-size:13.5pt;background:#fff;line-height:1.12}
-.ex b{color:#14532d}.ex .w{color:#c0392b;font-weight:bold}.ex .k{color:#157a43;font-weight:bold}
+.ex>b{color:#14532d}.foot i{font-style:normal}.ex .sol{margin-top:.6mm}.ex .w{color:#c0392b;font-weight:bold}.ex .k{color:#157a43;font-weight:bold}
 @media screen{body{background:#d9dee2}.page{margin:10px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.25)}}
 @media print{.tool{display:none}#out{zoom:1!important}}
