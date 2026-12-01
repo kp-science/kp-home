@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แบบทดสอบก่อนสอบกลางภาค เรื่อง แสงเชิงรังสี · KP Science</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fffcf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1917" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../../assets/drill.css?v=1t5chfl">
+<style>
+.ex-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding-block:1rem .4rem}
+.ex-top h1{margin:0;font-size:1.5rem;line-height:1.2}
+.ex-top p{margin:.2rem 0 0;color:var(--ink-soft);font-size:.92rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem;margin-top:.9rem;box-shadow:var(--shadow)}
+.box h2{margin:0 0 .5rem;font-size:1.1rem}
+.box label{display:inline-flex;align-items:center;gap:.4rem;margin:.3rem 1rem .3rem 0}
+.box select,.box input{font:inherit;padding:.35rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.box input{width:5.5rem}
+.warn{color:var(--bad);font-size:.92rem;margin-top:.5rem;min-height:1.2em}
+.note{color:var(--ink-soft);font-size:.9rem}
+.bar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line);padding:.5rem 0;display:flex;gap:.8rem;align-items:center;font-family:var(--font-d);font-weight:600;font-size:.92rem}
+.bar .sp{flex:1}
+.dots{display:flex;flex-wrap:wrap;gap:3px;max-width:60%}
+.dots a{width:1.45rem;height:1.45rem;border-radius:5px;border:1px solid var(--line);font-size:.68rem;display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink-soft);background:var(--card)}
+.dots a.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:.9rem 1rem;margin-top:.8rem;scroll-margin-top:4.5rem}
+.q .t{display:flex;gap:.6rem;font-size:1.03rem;line-height:1.55}
+.q .n{font-family:var(--font-d);font-weight:700;color:var(--accent);min-width:1.7rem}
+.ch{display:grid;gap:.45rem;margin:.7rem 0 0}
+.ch.row{grid-template-columns:repeat(4,1fr)}
+@media(max-width:520px){.ch.row{grid-template-columns:repeat(2,1fr)}}
+.ch label{display:flex;gap:.55rem;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:.5rem .7rem;cursor:pointer;line-height:1.45;background:var(--paper)}
+.ch input{position:absolute;opacity:0;pointer-events:none}
+.ch label b{font-family:var(--font-d);color:var(--ink-soft);min-width:1.1rem}
+.ch label.sel{border-color:var(--accent);background:var(--accent-bg)}
+.ch label.sel b{color:var(--accent)}
+.send{margin:1.2rem 0 .4rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.send button{font-size:1.05rem;padding:.6rem 1.6rem}
+.done{text-align:center;padding:2rem 1rem}
+.done h2{font-size:1.5rem;color:var(--ok);margin:0 0 .4rem}
+.code{font-family:ui-monospace,Menlo,monospace;word-break:break-all;background:var(--sunk);border:1px dashed var(--line);border-radius:8px;padding:.5rem .7rem;margin-top:.6rem;font-size:.95rem;user-select:all}
+table.rs{border-collapse:collapse;width:100%;font-size:.84rem;margin-top:.8rem}
+table.rs th,table.rs td{border:1px solid var(--line);padding:.2rem .35rem;text-align:center;white-space:nowrap}
+table.rs td.l{text-align:left}
+tr.dup td{background:var(--accent-bg)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="crumb"><a href="../../">ฝึกทำโจทย์</a><span aria-hidden="true">›</span><span>แบบทดสอบ</span></div>
+<div class="ex-top"><div><h1>แบบทดสอบก่อนสอบกลางภาค เรื่อง แสงเชิงรังสี</h1>
+<p>ฟิสิกส์ ม.5 · 30 ข้อ · เวลา 45 นาที · ผลใช้วิเคราะห์จุดที่ควรทบทวนก่อนสอบกลางภาค ไม่นำไปคิดคะแนนเก็บ</p></div>
+<div class="acct" id="acct"></div></div>
+
+<div class="box" id="gate">
+  <h2>ก่อนเริ่มทำ</h2>
+  <div id="needlogin" class="note">กดปุ่ม เข้าสู่ระบบ ที่มุมขวาบนก่อน ใช้บัญชีเดียวกับเว็บคอร์ส หรือบัญชี Google</div>
+  <div id="who" hidden>
+    <label>ห้อง <select id="room"><option value="">เลือก</option><option>5/7</option><option>5/8</option></select></label>
+    <label>เลขที่ <input id="no" type="number" inputmode="numeric" min="1" max="60"></label>
+    <div><button class="primary" id="start">เริ่มทำแบบทดสอบ</button></div>
+    <div class="warn" id="gwarn"></div>
+    <p class="note">เลือกคำตอบที่ถูกที่สุดข้อละ 1 ตัวเลือก คำตอบถูกจำไว้ในเครื่องนี้ระหว่างทำ ทำครบแล้วกด ส่งคำตอบ ที่ท้ายหน้า ส่งได้ครั้งเดียว</p>
+  </div>
+</div>
+
+<div id="exam" hidden>
+  <div class="bar"><span id="cnt">ตอบแล้ว 0/30</span><span id="clock"></span><span class="sp"></span><div class="dots" id="dots"></div></div>
+  <div id="qs"></div>
+  <div class="send"><button class="primary" id="send">ส่งคำตอบ</button><span class="warn" id="swarn"></span></div>
+</div>
+
+<div class="box done" id="done" hidden>
+  <h2>ส่งคำตอบแล้ว</h2>
+  <div id="dinfo"></div>
+  <p class="note">ครูจะแจกรายงานผลรายบุคคลให้ภายหลัง ปิดหน้านี้ได้</p>
+</div>
+
+<div class="box" id="fail" hidden>
+  <h2>ส่งคำตอบไม่สำเร็จ</h2>
+  <p>ตรวจอินเทอร์เน็ตแล้วกดส่งอีกครั้ง ถ้ายังไม่ได้ ให้ถ่ายภาพรหัสคำตอบด้านล่างส่งให้ครู</p>
+  <div class="code" id="fcode"></div>
+  <div class="send"><button class="primary" id="resend">ส่งอีกครั้ง</button></div>
+</div>
+</div>
+<script src="../../assets/auth.js?v=1t5chfl"></script>
+<script>
+(function(){
+"use strict";
+const TOPIC="exam-ray-optics-pre", QS=[{"q": "รังสีของแสงตกกระทบกระจกเงาราบโดยทำมุม 30° กับผิวกระจก มุมสะท้อนมีค่าเท่าใด", "c": ["30°", "60°", "90°", "120°"]}, {"q": "ข้อใดบอกลักษณะของภาพที่เกิดจากกระจกเงาราบได้ถูกต้อง", "c": ["ภาพจริง หัวตั้ง ขนาดเท่าวัตถุ", "ภาพเสมือน หัวตั้ง ขนาดเล็กลงเมื่อวัตถุอยู่ไกลกระจกมากขึ้น", "ภาพเสมือน หัวตั้ง เกิดอยู่บนผิวกระจก", "ภาพเสมือน หัวตั้ง ขนาดเท่าวัตถุ อยู่หลังกระจกเป็นระยะเท่ากับระยะวัตถุ"]}, {"q": "นักเรียนยืนห่างจากกระจกเงาราบ 2.0 m แล้วเดินเข้าหากระจกเป็นระยะ 0.5 m ขณะนั้นนักเรียนอยู่ห่างจากภาพของตนเองกี่เมตร", "c": ["1.5", "2.0", "3.0", "4.0"]}, {"q": "กระจกเงาราบสองบานวางทำมุม 60° ต่อกัน วางวัตถุเล็ก ๆ ไว้ระหว่างกระจกทั้งสอง จะเห็นภาพทั้งหมดกี่ภาพ", "c": ["3", "5", "6", "7"]}, {"q": "นักเรียนสูง 160 cm ยืนห่างจากกระจกเงาราบแนวดิ่ง 1 m ต้องใช้กระจกสูงอย่างน้อย 80 cm จึงเห็นภาพตนเองเต็มตัว ถ้าถอยไปยืนห่างกระจก 3 m จะต้องใช้กระจกสูงอย่างน้อยกี่เซนติเมตร", "c": ["27", "40", "80", "160"]}, {"q": "รังสีของแสงตกกระทบกระจกเงาราบ ถ้าหมุนกระจกไปเป็นมุม 15° โดยรังสีตกกระทบอยู่ในแนวเดิม รังสีสะท้อนจะเบนไปจากแนวเดิมเป็นมุมเท่าใด", "c": ["15°", "30°", "45°", "60°"]}, {"q": "กระจกเว้าบานหนึ่งมีรัศมีความโค้ง 40 cm ความยาวโฟกัสของกระจกบานนี้เป็นกี่เซนติเมตร", "c": ["20", "40", "80", "160"]}, {"q": "วางวัตถุหน้ากระจกเว้าที่ตำแหน่งระหว่างโฟกัสกับกระจก ภาพที่เกิดขึ้นเป็นอย่างไร", "c": ["ภาพจริง หัวกลับ ขนาดใหญ่กว่าวัตถุ", "ภาพจริง หัวกลับ ขนาดเล็กกว่าวัตถุ", "ภาพเสมือน หัวตั้ง ขนาดเล็กกว่าวัตถุ", "ภาพเสมือน หัวตั้ง ขนาดใหญ่กว่าวัตถุ"]}, {"q": "วางวัตถุหน้ากระจกเว้าความยาวโฟกัส 20 cm ห่างจากกระจก 30 cm ภาพที่เกิดขึ้นเป็นไปตามข้อใด", "c": ["ภาพจริง ห่างจากกระจก 12 cm", "ภาพเสมือน ห่างจากกระจก 12 cm", "ภาพจริง ห่างจากกระจก 60 cm", "ภาพเสมือน ห่างจากกระจก 60 cm"]}, {"q": "วางวัตถุหน้ากระจกนูนความยาวโฟกัส 30 cm ห่างจากกระจก 60 cm ภาพที่เกิดขึ้นมีขนาดเป็นกี่เท่าของวัตถุ", "c": ["1/3", "1/2", "1", "3"]}, {"q": "กระจกมองข้างรถยนต์และกระจกโค้งตามทางแยกเป็นกระจกนูน เหตุผลหลักคือข้อใด", "c": ["กระจกนูนให้ภาพขนาดใหญ่กว่าวัตถุ จึงเห็นรถคันหลังชัด", "กระจกนูนให้ภาพเสมือนหัวตั้งขนาดเล็กกว่าวัตถุ จึงมองเห็นบริเวณได้กว้าง", "กระจกนูนให้ภาพจริง จึงบอกระยะของรถคันหลังได้ตรงตามจริง", "กระจกนูนให้ภาพที่อยู่ห่างกระจกเท่ากับระยะวัตถุเสมอ"]}, {"q": "ทันตแพทย์ใช้กระจกเว้าความยาวโฟกัส 6 cm ส่องฟัน ต้องการเห็นภาพฟันหัวตั้งขนาด 2 เท่าของฟันจริง ต้องถือกระจกห่างจากฟันกี่เซนติเมตร", "c": ["3", "4", "9", "12"]}, {"q": "เมื่อแสงสีเดียวเดินทางจากอากาศเข้าสู่แก้ว ปริมาณใดของแสงมีค่าคงเดิม", "c": ["อัตราเร็ว", "ความยาวคลื่น", "ความถี่", "ทั้งอัตราเร็วและความยาวคลื่น"]}, {"q": "แสงเดินทางจากอากาศไปตกกระทบผิวของเหลวชนิดหนึ่งด้วยมุมตกกระทบ 53° แล้วหักเหเข้าไปในของเหลวด้วยมุมหักเห 37° ดรรชนีหักเหของของเหลวมีค่าเท่าใด (sin 37° = 0.6 และ sin 53° = 0.8)", "c": ["0.75", "1.33", "1.43", "1.67"]}, {"q": "การสะท้อนกลับหมดเกิดขึ้นได้เมื่อเป็นไปตามข้อใด", "c": ["แสงเดินทางจากตัวกลางที่มีดรรชนีหักเหน้อยไปมาก และมุมตกกระทบมากกว่ามุมวิกฤต", "แสงเดินทางจากตัวกลางที่มีดรรชนีหักเหน้อยไปมาก และมุมตกกระทบน้อยกว่ามุมวิกฤต", "แสงเดินทางจากตัวกลางที่มีดรรชนีหักเหมากไปน้อย และมุมตกกระทบน้อยกว่ามุมวิกฤต", "แสงเดินทางจากตัวกลางที่มีดรรชนีหักเหมากไปน้อย และมุมตกกระทบมากกว่ามุมวิกฤต"]}, {"q": "แก้วชนิดหนึ่งมีดรรชนีหักเห 2.0 มุมวิกฤตของแสงที่เดินทางจากแก้วนี้ออกสู่อากาศมีค่าเท่าใด", "c": ["30°", "45°", "60°", "90°"]}, {"q": "ปลาตัวหนึ่งอยู่ลึกจากผิวน้ำ 120 cm คนที่มองลงมาตรง ๆ จากอากาศเหนือผิวน้ำจะเห็นปลาอยู่ลึกจากผิวน้ำกี่เซนติเมตร (ดรรชนีหักเหของน้ำเท่ากับ 4/3)", "c": ["80", "90", "120", "160"]}, {"q": "หลอดไฟดวงเล็กอยู่ลึก 40 cm ในของเหลวที่มีดรรชนีหักเห 5/3 แสงจากหลอดไฟออกสู่อากาศได้เฉพาะภายในวงกลมบนผิวของเหลว วงกลมนี้มีรัศมีกี่เซนติเมตร", "c": ["20", "24", "30", "50"]}, {"q": "รังสีของแสงที่ขนานกับแกนมุขสำคัญ เมื่อผ่านเลนส์เว้าแล้วจะเป็นอย่างไร", "c": ["กระจายออก โดยแนวรังสีเสมือนออกมาจากโฟกัสของเลนส์", "ไปรวมกันที่โฟกัสอีกด้านหนึ่งของเลนส์", "ผ่านไปในแนวเดิมโดยไม่เบน", "สะท้อนกลับทางเดิม"]}, {"q": "วางวัตถุหน้าเลนส์นูนห่างจากเลนส์มากกว่าสองเท่าของความยาวโฟกัส ภาพที่เกิดขึ้นเป็นอย่างไร", "c": ["ภาพจริง หัวกลับ ขนาดใหญ่กว่าวัตถุ", "ภาพจริง หัวกลับ ขนาดเล็กกว่าวัตถุ", "ภาพเสมือน หัวตั้ง ขนาดเล็กกว่าวัตถุ", "ภาพเสมือน หัวตั้ง ขนาดใหญ่กว่าวัตถุ"]}, {"q": "วางวัตถุห่างจากเลนส์นูนความยาวโฟกัส 10 cm เป็นระยะ 15 cm ภาพเกิดห่างจากเลนส์กี่เซนติเมตร", "c": ["6", "20", "30", "60"]}, {"q": "วัตถุสูง 6 cm วางห่างจากเลนส์เว้าความยาวโฟกัส 20 cm เป็นระยะ 20 cm ภาพที่เกิดขึ้นสูงกี่เซนติเมตร", "c": ["1.5", "2", "3", "6"]}, {"q": "ใช้เลนส์นูนทำให้เกิดภาพจริงของเทียนไขบนฉาก ถ้าใช้กระดาษทึบปิดครึ่งบนของเลนส์ ภาพบนฉากจะเป็นอย่างไร", "c": ["เห็นเฉพาะครึ่งบนของภาพ", "เห็นเฉพาะครึ่งล่างของภาพ", "ไม่เกิดภาพบนฉาก", "เห็นครบทั้งภาพ แต่สว่างน้อยลง"]}, {"q": "เครื่องฉายภาพใช้เลนส์นูน วางแผ่นสไลด์ห่างจากเลนส์ 20 cm ได้ภาพชัดบนฉากมีขนาด 3 เท่าของสไลด์ เลนส์นี้มีความยาวโฟกัสกี่เซนติเมตร", "c": ["10", "15", "30", "60"]}, {"q": "แสงสีปฐมภูมิประกอบด้วยแสงสีใด", "c": ["แดง เขียว น้ำเงิน", "แดง เหลือง น้ำเงิน", "เหลือง แดงม่วง น้ำเงินเขียว", "แดง เขียว เหลือง"]}, {"q": "ฉายแสงสีแดงและแสงสีเขียวที่มีความเข้มเท่ากันไปซ้อนทับกันบนฉากสีขาว บริเวณที่ซ้อนทับกันเห็นเป็นสีใด", "c": ["เหลือง", "แดงม่วง", "น้ำเงินเขียว", "ขาว"]}, {"q": "เสื้อตัวหนึ่งมีสารสีที่สะท้อนเฉพาะแสงสีแดง ถ้านำไปไว้ในห้องมืดที่มีเฉพาะแสงสีเขียว จะเห็นเสื้อเป็นสีใด", "c": ["แดง", "เขียว", "เหลือง", "ดำ"]}, {"q": "แสงขาวเมื่อผ่านปริซึมแล้วกระจายออกเป็นแถบสีต่าง ๆ เพราะเหตุใด", "c": ["ปริซึมเติมสีให้กับแสงขาว", "ความถี่ของแสงแต่ละสีเปลี่ยนไปไม่เท่ากันเมื่อเข้าสู่ปริซึม", "ดรรชนีหักเหของปริซึมสำหรับแสงแต่ละสีไม่เท่ากัน แสงแต่ละสีจึงหักเหด้วยมุมต่างกัน", "แสงแต่ละสีสะท้อนที่ผิวปริซึมด้วยมุมต่างกัน"]}, {"q": "รุ้งปฐมภูมิเกิดจากแสงอาทิตย์ที่เดินทางผ่านหยดน้ำในลักษณะใด", "c": ["สะท้อนที่ผิวนอกของหยดน้ำ 1 ครั้ง", "หักเห 1 ครั้ง โดยไม่มีการสะท้อน", "หักเห 2 ครั้ง และสะท้อนภายในหยดน้ำ 2 ครั้ง", "หักเห 2 ครั้ง และสะท้อนภายในหยดน้ำ 1 ครั้ง"]}, {"q": "ขณะดวงอาทิตย์ใกล้ตกดิน เราเห็นดวงอาทิตย์และท้องฟ้าบริเวณนั้นเป็นสีแดงส้ม เพราะเหตุใด", "c": ["ตอนเย็นดวงอาทิตย์ปล่อยแสงสีแดงออกมามากกว่าตอนกลางวัน", "แสงสีแดงกระเจิงในบรรยากาศได้ดีกว่าแสงสีน้ำเงิน จึงกระจายเต็มท้องฟ้า", "แสงสีแดงหักเหในบรรยากาศมากกว่าแสงสีอื่น จึงเบนมาเข้าตา", "แสงเดินทางผ่านบรรยากาศเป็นระยะทางไกลขึ้น แสงสีน้ำเงินกระเจิงออกไปมาก เหลือแสงสีแดงส้มมาถึงตา"]}], N=QS.length, $=id=>document.getElementById(id);
+let st=null, uid=null, tick=null;
+const key=()=> 'kp-exam:'+TOPIC+':'+uid;
+const esc=x=>String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function load(){ try{ return JSON.parse(localStorage.getItem(key())||'null'); }catch(e){ return null; } }
+function save(){ try{ localStorage.setItem(key(), JSON.stringify(st)); }catch(e){} }
+const nAns=()=>st.a.filter(Boolean).length;
+const code=()=>'KPX1|'+st.room+'|'+st.no+'|'+st.a.map(v=>v||0).join('');
+
+function show(which){ ['gate','exam','done','fail'].forEach(k=>{ $(k).hidden = k!==which; }); }
+
+function drawQs(){
+  $('qs').innerHTML=QS.map((q,i)=>{
+    const short=q.c.every(c=>c.length<=6);
+    return '<div class="q" id="q'+(i+1)+'"><div class="t"><span class="n">'+(i+1)+'.</span><span>'+esc(q.q)+'</span></div>'+
+      '<div class="ch'+(short?' row':'')+'" role="radiogroup" aria-label="ข้อ '+(i+1)+'">'+q.c.map((c,k)=>
+      '<label><input type="radio" name="q'+i+'" value="'+(k+1)+'"><b>'+(k+1)+'.</b><span>'+esc(c)+'</span></label>').join('')+'</div></div>';
+  }).join('');
+  $('dots').innerHTML=QS.map((q,i)=>'<a href="#q'+(i+1)+'">'+(i+1)+'</a>').join('');
+  $('qs').onchange=e=>{
+    const m=/^q(\d+)$/.exec(e.target.name||''); if(!m) return;
+    st.a[+m[1]]=+e.target.value; save(); paint();
+  };
+  st.a.forEach((v,i)=>{ if(v){ const r=document.querySelector('input[name="q'+i+'"][value="'+v+'"]'); if(r) r.checked=true; } });
+  paint();
+}
+function paint(){
+  $('cnt').textContent='ตอบแล้ว '+nAns()+'/'+N;
+  document.querySelectorAll('.ch label').forEach(l=>l.classList.toggle('sel', l.querySelector('input').checked));
+  [...$('dots').children].forEach((d,i)=>d.classList.toggle('on', !!st.a[i]));
+}
+function clock(){
+  const m=Math.floor((Date.now()-st.t0)/60000);
+  $('clock').textContent='ใช้ไป '+m+' นาที';
+}
+function begin(){ show('exam'); drawQs(); clock(); clearInterval(tick); tick=setInterval(clock,20000); }
+function finished(){
+  clearInterval(tick); show('done');
+  $('dinfo').textContent='ห้อง ม.'+st.room+' เลขที่ '+st.no+' · ตอบ '+nAns()+' จาก '+N+' ข้อ';
+}
+async function submit(){
+  const b=$('send'), r=$('resend'); b.disabled=r.disabled=true; $('swarn').textContent='กำลังส่ง...';
+  const tries={room:+st.room.split('/')[1], no:+st.no};
+  st.a.forEach((v,i)=>{ if(v) tries[i+1]=v; });
+  const S={lv:1, m:{}, tries, score:nAns(), hp:Math.min(999, Math.round((Date.now()-st.t0)/60000)), downs:0, gen:0};
+  let ok=false;
+  try{ ok = await KPAUTH.push(TOPIC, S, uid); }catch(e){ ok=false; }
+  b.disabled=r.disabled=false; $('swarn').textContent='';
+  if(ok){ st.sent=Date.now(); save(); finished(); }
+  else { $('fcode').textContent=code(); show('fail'); }
+}
+
+$('start').onclick=()=>{
+  const room=$('room').value, no=parseInt($('no').value,10);
+  if(!room || !(no>=1 && no<=60)){ $('gwarn').textContent='เลือกห้องและกรอกเลขที่ให้ถูกก่อน'; return; }
+  st={room, no, a:new Array(N).fill(0), t0:Date.now(), sent:0}; save(); begin();
+};
+$('send').onclick=()=>{
+  const left=N-nAns();
+  if(left && !confirm('ยังไม่ได้ตอบ '+left+' ข้อ ต้องการส่งเลยหรือไม่')) return;
+  if(!left && !confirm('ส่งคำตอบแล้วแก้ไม่ได้ ยืนยันการส่ง')) return;
+  submit();
+};
+$('resend').onclick=submit;
+
+KPAUTH.mount($('acct'));
+KPAUTH.onChange(u=>{
+  clearInterval(tick);
+  uid = u ? u.uid : null;
+  $('needlogin').hidden=!!u; $('who').hidden=!u;
+  if(!u){ st=null; show('gate'); return; }
+  st=load();
+  if(st && st.sent) finished(); else if(st) begin(); else show('gate');
+});
+})();
+</script>
+</body>
+</html>
