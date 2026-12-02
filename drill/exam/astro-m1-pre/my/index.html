@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายงานของฉัน · KP Science</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../report/report.css?v=astro1">
+<style>
+.acct{position:relative;font-size:15pt}
+.acct button,.acct input{font:inherit;padding:2px 12px;border-radius:6px;border:0;margin:2px}
+.acct-pop{position:absolute;right:0;top:110%;background:#fff;color:#1c2b24;border-radius:8px;padding:12px;width:270px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:grid;gap:6px;z-index:20}
+.acct-pop input{border:1px solid #bbb;width:100%}.acct-pop button{background:#14532d;color:#fff}
+.acct-err{color:#c0392b}.acct-note,.acct-or,.acct-h{font-size:13pt}
+</style>
+</head>
+<body>
+<div class="tool"><b>รายงานของฉัน</b><span id="info"></span><span class="sp"></span>
+<a class="btn" id="again" href="../?again=1" hidden>ทำอีกครั้ง</a>
+<button id="print" hidden>พิมพ์ หรือบันทึกเป็น PDF</button><div class="acct" id="acct"></div></div>
+<div id="out"><div class="empty">กำลังตรวจสอบการเข้าสู่ระบบ</div></div>
+<script src="../../../assets/auth.js?v=astro1"></script>
+<script src="../report/report.js?v=astro1"></script>
+<script>
+(function(){
+"use strict";
+const {D,N,one,mark,dist,place,unpack}=KPREP, $=id=>document.getElementById(id);
+function say(html){ $('out').innerHTML='<div class="empty">'+html+'</div>'; $('print').hidden=true; $('again').hidden=true; $('info').textContent=''; }
+/* คะแนนครั้งแรกแบบไม่ระบุชื่อ ใช้คิดอันดับและค่าเฉลี่ยให้เพื่อนเห็น ไม่มีชื่อ ไม่มีคำตอบ */
+async function board(uid, room, firstScore){
+  try{
+    const fb=window.firebase, db=fb.firestore();
+    await db.collection('drill_rank').doc(uid+'_'+D.topic).set({uid, name:'นักเรียน', topicId:D.topic,
+      lv:Math.max(0,Math.min(50,room||0)), points:firstScore, updatedAt:fb.firestore.FieldValue.serverTimestamp()});
+  }catch(e){ console.warn('บันทึกคะแนนสำหรับเปรียบเทียบไม่ได้', e); }
+  try{
+    const list=await KPAUTH.rankList(D.topic);
+    if(list && list.length) return dist(list.map(d=>({score:+d.points||0, room:d.lv?'1/'+d.lv:'ไม่ระบุ'})));
+  }catch(e){}
+  return null;
+}
+let turn=0;
+async function show(u){
+  const my=++turn;
+  if(!u){ say('กดปุ่ม เข้าสู่ระบบ ที่มุมขวาบน ด้วยบัญชีเดียวกับที่ใช้ทำแบบทดสอบ'); return; }
+  say('กำลังโหลดผลของคุณ');
+  const got=await KPAUTH.pull(D.topic);
+  if(my!==turn) return;
+  if(!got.ok){ say('อ่านคำตอบของคุณไม่ได้ ตรวจอินเทอร์เน็ตแล้วโหลดหน้านี้ใหม่'); return; }
+  const t=got.data && got.data.tries;
+  if(!t){ say('ยังไม่พบคำตอบของบัญชีนี้ <a href="../">ไปทำแบบทดสอบ</a>'); return; }
+  const nk=Object.keys(t).find(k=>k.indexOf('n:')===0);
+  const base={room:t.room?((t.grade||1)+'/'+t.room):'ไม่ระบุ', no:+t.no||0, name:nk?nk.slice(2):KPAUTH.name()};
+  const r=mark(Object.assign({a:Array.from({length:N},(_,i)=>+t[i+1]||0)}, base));
+  const first=t.f1 ? mark({a:unpack(t.f1,t.f2)}) : r;
+  const st=await board(got.uid, +t.room||0, first.score);
+  if(my!==turn) return;
+  place(r, st);
+  const n=got.data.gen||1, ts=got.data.updatedAt&&got.data.updatedAt.toDate?got.data.updatedAt.toDate():new Date();
+  const date=ts.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'})+(n>1?' · ทำครั้งที่ '+n+' (ครั้งแรกได้ '+first.score+')':'');
+  $('out').innerHTML=one(r, st, date, {explain:true, cmp:'ค่าเฉลี่ยของเพื่อน',
+    cmpNote:'อันดับและค่าเฉลี่ยเทียบกับคะแนนครั้งแรกของเพื่อนที่ส่งแล้ว '+(st?st.n:0)+' คน ตัวเลขเปลี่ยนได้เมื่อมีคนส่งเพิ่ม'});
+  KPREP.flow($('out'));
+  $('info').textContent='คะแนน '+r.score+' / '+N; $('print').hidden=false; $('again').hidden=false;
+  window.__my={r, st, first};
+}
+$('print').onclick=()=>window.print();
+KPAUTH.mount($('acct'));
+KPAUTH.onChange(show);
+})();
+</script>
+</body>
+</html>
