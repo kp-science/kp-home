@@ -943,3 +943,23 @@ canvas.kpfig{max-height:260px;width:auto;max-width:100%}
 .card{padding:.95rem 1.1rem .9rem}
 .acts{margin-top:.8rem}
 .fig{margin:.7rem 0 .25rem}
+
+/* เฉลยละเอียด: ตารางสมการ เครื่องหมายเท่ากับตรงกันทั้งข้อ (ใช้กับหัวข้อที่มี sol.js) */
+table.eqs{border-collapse:collapse;width:100%;margin:.75rem 0 0;font-size:.97rem;line-height:1.5}
+table.eqs td{border:0;padding:.14rem 0;vertical-align:middle;text-align:left;background:none}
+table.eqs td.ep{padding:.3rem 0 .15rem;line-height:1.7}
+table.eqs td.eh{padding:.55rem 0 .1rem;font-family:var(--font-d);font-weight:700;color:var(--accent)}
+table.eqs td.el{text-align:right;white-space:nowrap;padding-left:.4rem;min-width:8.5em}
+table.eqs td.eo{padding:0 .4rem;white-space:nowrap}
+table.eqs td.er{white-space:nowrap}
+table.eqs td.en{width:99%;padding-left:1rem;color:var(--ink-soft);font-size:.88em;line-height:1.45}
+table.eqs .en2{display:none;white-space:normal;color:var(--ink-soft);font-size:.86em;line-height:1.4}
+.efr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.05;margin:0 .14em;font-size:.92em}
+.efr>span:first-child{border-bottom:1px solid currentColor;padding:0 .2em}
+.efr>span:last-child{padding:0 .2em}
+@media(max-width:640px){
+  table.eqs td.en{display:none}
+  table.eqs .en2{display:block}
+  table.eqs td.el{min-width:0;white-space:normal;max-width:9.5em}
+  table.eqs td.er{white-space:normal}
+}

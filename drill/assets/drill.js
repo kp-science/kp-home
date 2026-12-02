@@ -822,6 +822,26 @@ function statline(ok){
     '<span class="st-left">เหลือ '+Math.round(lastLeft)+' / '+RULE.hp+'</span></div>';
 }
 
+/* วิธีทำเมื่อตอบผิด มีสองรูปแบบ
+   แบบเดิม: รายการข้อความล้วน แสดงเป็นขั้นเรียงเลข
+   แบบเฉลยละเอียด (หัวข้อที่มีไฟล์ sol.js): รายการปนกันระหว่าง ข้อความ = ย่อหน้า · ข้อความขึ้นต้นด้วย # = หัวข้อย่อย ·
+   [ซ้าย, ขวา, ที่มา, เครื่องหมาย] = บรรทัดสมการ ทั้งข้ออยู่ในตารางเดียว เครื่องหมายเท่ากับจึงตรงกันทุกบรรทัด · [บน|ล่าง] คือเศษส่วน */
+function stepsHtml(steps, env){
+  if(steps.every(x=>typeof x==='string' && x[0]!=='#'))
+    return '<ol class="steps">'+steps.map(x=>'<li>'+fill(x,env)+'</li>').join('')+'</ol>';
+  const fr=t=>{ for(let i=0;i<2;i++) t=t.replace(/\[([^\[\]|]+)\|([^\[\]|]+)\]/g,'<span class="efr"><span>$1</span><span>$2</span></span>'); return t; };
+  const F=t=>fr(fill(t==null?'':t,env));
+  return '<table class="eqs">'+steps.map(x=>{
+    if(typeof x==='string'){
+      if(x[0]==='#') return '<tr><td class="eh" colspan="4">'+F(x.slice(1))+'</td></tr>';
+      const m=/^แนวคิด:\s*/.exec(x);
+      return '<tr><td class="ep" colspan="4">'+(m?'<b>แนวคิด</b> '+F(x.slice(m[0].length)):F(x))+'</td></tr>';
+    }
+    const note=F(x[2]);
+    return '<tr><td class="el">'+F(x[0])+'</td><td class="eo">'+(x[3]||'=')+'</td><td class="er">'+F(x[1])+(note?'<div class="en2">'+note+'</div>':'')+'</td><td class="en">'+note+'</td></tr>';
+  }).join('')+'</table>';
+}
+
 function showFb(ok, fields, want, notes, noScore){
   const tpl=Q.tpl, env=Q.env;
   const isMC = !!(tpl.mc && !subMode);
@@ -851,7 +871,7 @@ function showFb(ok, fields, want, notes, noScore){
       stats+
       (notes.length?'<div>'+notes.join(' · ')+'</div>':'')+
       '<div>คำตอบที่ถูกคือ '+ansLine+'</div>'+why+
-      (steps?'<ol class="steps">'+steps.map(x=>'<li>'+fill(x,env)+'</li>').join('')+'</ol>':'')+
+      (steps?stepsHtml(steps,env):'')+
       '</div>';
   }
   $('fb').innerHTML=html;
