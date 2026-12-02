@@ -86,7 +86,8 @@ table.it tr.sec td{padding:.5mm 1.5mm;background:#f5ebe0;text-align:left;font-we
 .sol .ans{font-weight:bold}
 table.eq{border-collapse:collapse;width:100%;margin:1pt 0;font-size:inherit}
 table.eq td{border:0;padding:1.2pt 0;text-align:left;vertical-align:middle;line-height:1.15}
-table.eq td.l{text-align:right;white-space:nowrap;padding-left:10pt}
+table.eq td.l{text-align:right;white-space:nowrap;padding-left:10pt;min-width:10.5em}
+table.eq td.p.h{font-weight:bold;color:#14532d;padding-top:3pt}
 table.eq td.o{padding:0 5pt;white-space:nowrap}
 table.eq td.r{white-space:nowrap}
 table.eq td.nt{width:99%;padding-left:16pt;color:#454d49;font-size:.9em}
