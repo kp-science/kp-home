@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../../../assets/drill.css?v=1t5sol4">
+<link rel="stylesheet" href="../../../assets/drill.css?v=1t6var1">
 <style>
 .ex-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding-block:1rem .4rem}
 .ex-top h1{margin:0;font-size:1.5rem;line-height:1.2}
@@ -98,11 +98,11 @@ table.sm tr.low td{background:var(--accent-bg)}
   <label>คิดจาก <select id="basis"><option value="first">การทำครั้งแรก</option><option value="last">การทำครั้งล่าสุด</option></select></label>
   <label>ห้อง <select id="froom"><option value="*">ทุกห้อง</option></select></label>
   <span class="note" id="msg"></span>
-  <p class="note">นักเรียนเห็นคะแนน เฉลย และรายงานของตัวเองทันทีหลังส่ง และทำซ้ำได้ หน้านี้จึงตั้งต้นที่การทำครั้งแรก ซึ่งยังไม่เห็นเฉลย</p>
+  <p class="note">นักเรียนเห็นคะแนน เฉลย และรายงานของตัวเองทันทีหลังส่ง และทำซ้ำได้ หน้านี้จึงตั้งต้นที่การทำครั้งแรก ซึ่งยังไม่เห็นเฉลย และทุกคนได้ข้อสอบชุดเดียวกัน ตั้งแต่ครั้งที่สองเป็นชุดสุ่มตัวเลข คะแนนครั้งล่าสุดจึงเทียบกันได้ระดับเรื่อง ไม่ใช่ข้อเดียวกัน</p>
 </div>
 <div id="out"></div>
 </div>
-<script src="../../../assets/auth.js?v=1t5sol4"></script>
+<script src="../../../assets/auth.js?v=1t6var1"></script>
 <script src="../report/report.js"></script>
 <script>
 (function(){
@@ -112,12 +112,13 @@ let people=[];
 function parse(d){
   const t=d.tries||{}, last=Array.from({length:N},(_,i)=>+t[i+1]||0), first=t.f1?unpack(t.f1,t.f2):last;
   const acct=d.name||(d.email||'').split('@')[0]||'', nk=Object.keys(t).find(k=>k.indexOf('n:')===0);
-  return {room:t.room?((t.grade||5)+'/'+t.room):'ไม่ระบุ', no:+t.no||0, name:nk?nk.slice(2):acct, acct, first, last,
-    s1:mark({a:first}).score, s2:mark({a:last}).score, gen:d.gen||1, min:d.hp||0};
+  const rd=+t.rd||0, vkey=rd>0 ? KPREP.keyOf(+t.sd||0, rd) : null;                 /* ครั้งล่าสุดเป็นชุดสุ่ม ต้องตรวจด้วยเฉลยของชุดนั้น */
+  return {room:t.room?((t.grade||5)+'/'+t.room):'ไม่ระบุ', no:+t.no||0, name:nk?nk.slice(2):acct, acct, first, last, rd, vkey,
+    s1:mark({a:first}).score, s2:mark({a:last, key:vkey}).score, gen:d.gen||1, min:d.hp||0};
 }
 function rowsNow(){
   const b=$('basis').value, rm=$('froom').value;
-  return people.filter(p=>rm==='*'||p.room===rm).map(p=>({room:p.room, no:p.no, name:p.name, a:p[b], p}))
+  return people.filter(p=>rm==='*'||p.room===rm).map(p=>({room:p.room, no:p.no, name:p.name, a:p[b], key:b==='last'?p.vkey:null, p}))
     .sort((x,y)=>x.room.localeCompare(y.room)||x.no-y.no||x.name.localeCompare(y.name,'th'));
 }
 function draw(){
@@ -139,19 +140,20 @@ function draw(){
   const bars=(defs,avg,full)=>Object.keys(defs).map(k=>'<div class="sm-bar"><div>'+E(defs[k][0])+'</div><div class="t"><i style="width:'+f1(pct(avg[k],full[k]))+'%;background:'+defs[k][2]+'"></i></div><span>'+f1(avg[k])+' / '+full[k]+' ('+pct(avg[k],full[k]).toFixed(0)+'%)</span></div>').join('');
   o+='<div class="sm-two"><div class="box"><h2>เฉลี่ยรายหัวข้อ</h2>'+bars(D.strands,st.strand,FULLS)+'</div><div class="box"><h2>เฉลี่ยรายทักษะ</h2>'+bars(D.skills,st.skill,FULL)+'</div></div>';
   // รายข้อ
-  o+='<div class="box"><h2>วิเคราะห์รายข้อ</h2><p class="note">แถวสีคือข้อที่ตอบถูกน้อยกว่า 30% · ตัวลวงยอดนิยมคือตัวเลือกผิดที่มีคนเลือกมากที่สุด</p><table class="sm"><tr><th>ข้อ</th><th>หัวข้อ</th><th>เนื้อหา</th><th>เฉลย</th><th>ตอบถูก</th><th>ตัวลวงยอดนิยม</th><th>ไม่ตอบ</th></tr>'+
+  o+='<div class="box"><h2>วิเคราะห์รายข้อ</h2><p class="note">แถวสีคือข้อที่ตอบถูกน้อยกว่า 30% · ตัวลวงยอดนิยมคือตัวเลือกผิดที่มีคนเลือกมากที่สุด'+(st.nPick<st.n?' · มี '+(st.n-st.nPick)+' คนที่ครั้งล่าสุดเป็นชุดสุ่มตัวเลข ร้อยละตอบถูกนับทุกคนโดยถือว่าเป็นข้อเรื่องเดียวกัน ส่วนเฉลย ตัวลวงยอดนิยม และไม่ตอบ คิดเฉพาะ '+st.nPick+' คนที่ทำชุดแรก เพราะลำดับตัวเลือกของชุดสุ่มไม่เหมือนกัน':'')+'</p><table class="sm"><tr><th>ข้อ</th><th>หัวข้อ</th><th>เนื้อหา</th><th>เฉลย</th><th>ตอบถูก</th><th>ตัวลวงยอดนิยม</th><th>ไม่ตอบ</th></tr>'+
     IT.map((t,i)=>{ const pk=st.pick[i]; let w=0; [1,2,3,4].forEach(c=>{ if(c!==KEY[i] && pk[c]>(w?pk[w]:0)) w=c; });
       return '<tr'+(st.item[i]<30?' class="low"':'')+'><td>'+(i+1)+'</td><td><span class="sm-chip" style="background:'+D.strands[t.s][2]+'">'+E(D.strands[t.s][1])+'</span></td><td class="l">'+E(t.t)+'</td><td>'+KEY[i]+'</td>'+
-        '<td><span class="sm-mini"><i style="width:'+st.item[i].toFixed(0)+'%"></i></span>'+st.item[i].toFixed(0)+'%</td><td>'+(w?'ตัวเลือก '+w+' ('+pct(pk[w],st.n).toFixed(0)+'%)':'–')+'</td><td>'+pct(pk[0],st.n).toFixed(0)+'%</td></tr>'; }).join('')+'</table></div>';
+        '<td><span class="sm-mini"><i style="width:'+st.item[i].toFixed(0)+'%"></i></span>'+st.item[i].toFixed(0)+'%</td><td>'+(w?'ตัวเลือก '+w+' ('+pct(pk[w],st.nPick).toFixed(0)+'%)':'–')+'</td><td>'+(st.nPick?pct(pk[0],st.nPick).toFixed(0)+'%':'–')+'</td></tr>'; }).join('')+'</table></div>';
   // รายคน
-  o+='<div class="box"><h2>คะแนนรายคน</h2><table class="sm"><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ</th><th>บัญชี</th><th>ครั้งแรก</th><th>ล่าสุด</th><th>ทำกี่ครั้ง</th><th>นาที (ครั้งล่าสุด)</th></tr>'+
-    rows.map(r=>'<tr><td>'+E(r.room)+'</td><td>'+(r.no||'')+'</td><td class="l">'+E(r.name)+'</td><td class="l">'+E(r.p.acct)+'</td><td>'+r.p.s1+'</td><td>'+r.p.s2+'</td><td>'+r.p.gen+'</td><td>'+r.p.min+'</td></tr>').join('')+
+  o+='<div class="box"><h2>คะแนนรายคน</h2><table class="sm"><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ</th><th>บัญชี</th><th>ครั้งแรก</th><th>ล่าสุด</th><th>ทำกี่ครั้ง</th><th>ชุดของครั้งล่าสุด</th><th>นาที (ครั้งล่าสุด)</th></tr>'+
+    rows.map(r=>'<tr><td>'+E(r.room)+'</td><td>'+(r.no||'')+'</td><td class="l">'+E(r.name)+'</td><td class="l">'+E(r.p.acct)+'</td><td>'+r.p.s1+'</td><td>'+r.p.s2+'</td><td>'+r.p.gen+'</td><td>'+(r.p.rd?'สุ่ม รอบ '+r.p.rd:'ชุดแรก')+'</td><td>'+r.p.min+'</td></tr>').join('')+
     '</table><div class="sm-act"><button id="csv">ดาวน์โหลดคำตอบเป็น CSV</button><button id="rep">เปิดรายงานรายบุคคลทุกคน</button></div></div>';
   out.innerHTML=o;
   $('csv').onclick=()=>{
     const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
-    const lines=[['ห้อง','เลขที่','ชื่อ'].concat(Array.from({length:N},(_,i)=>'ข้อ'+(i+1))).join(',')]
-      .concat(rows.map(r=>[q(r.room),r.no,q(r.name)].concat(r.a.map(v=>v||'')).join(',')));
+    /* ชุดสุ่ม: เลขตัวเลือกเทียบข้ามคนไม่ได้ จึงแนบคอลัมน์ ชุด คะแนน และ ถูกผิดรายข้อ (1 ถูก 0 ผิด) ไว้ด้วย */
+    const lines=[['ห้อง','เลขที่','ชื่อ','ชุด','คะแนน'].concat(Array.from({length:N},(_,i)=>'ข้อ'+(i+1)), Array.from({length:N},(_,i)=>'ถูก'+(i+1))).join(',')]
+      .concat(rows.map(r=>[q(r.room),r.no,q(r.name),q(r.key?'สุ่ม รอบ '+r.p.rd:'ชุดแรก'),r.score].concat(r.a.map(v=>v||''), r.ok).join(',')));
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));
     a.download='คำตอบ-ก่อนสอบกลางภาค-แสงเชิงรังสี.csv'; a.click();
@@ -159,7 +161,7 @@ function draw(){
   $('rep').onclick=()=>{
     try{ localStorage.setItem('kp-exam-report:'+D.topic, JSON.stringify({basis:basisName,
       date:new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}),
-      rows:rows.map(r=>({room:r.room, no:r.no, name:r.name, a:r.a}))})); }catch(e){ $('msg').textContent='เครื่องนี้เก็บข้อมูลชั่วคราวไม่ได้'; return; }
+      rows:rows.map(r=>({room:r.room, no:r.no, name:r.name, a:r.a, key:r.key||null}))})); }catch(e){ $('msg').textContent='เครื่องนี้เก็บข้อมูลชั่วคราวไม่ได้'; return; }
     window.open('../report/', '_blank');
   };
   window.__sum={st, rows};
