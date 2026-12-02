@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="../../assets/drill.css?v=1t6var1">
+<link rel="stylesheet" href="../../assets/drill.css?v=1t7fig1">
 <style>
 .ex-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding-block:1rem .4rem}
 .ex-top h1{margin:0;font-size:1.5rem;line-height:1.2}
@@ -111,7 +111,7 @@ tr.dup td{background:var(--accent-bg)}
   <div class="step"><button class="primary" id="resend">ส่งอีกครั้ง</button><button id="back">กลับไปดูข้อสอบ</button></div>
 </div>
 </div>
-<script src="../../assets/auth.js?v=1t6var1"></script>
+<script src="../../assets/auth.js?v=1t7fig1"></script>
 <script>
 (function(){
 "use strict";
@@ -158,7 +158,7 @@ function begin(){
 }
 function loadBank(){
   if(BANK) return Promise.resolve(BANK);
-  return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='bank.js?v=1t6var1';
+  return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='bank.js?v=1t7fig1';
     s.onload=()=>{ BANK=window.KPBANK; BANK ? res(BANK) : rej(new Error('bank')); }; s.onerror=()=>rej(new Error('bank')); document.head.appendChild(s); });
 }
 /* ทำซ้ำ (rd > 0) ใช้ชุดสุ่มตัวเลข ข้อ i หยิบข้อคู่ขนานตามลำดับสุ่มประจำตัว (sd) ตัวที่ rd · โหลดชุดสุ่มไม่ได้ให้กลับไปใช้ชุดแรก */

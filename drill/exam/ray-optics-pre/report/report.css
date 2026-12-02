@@ -91,6 +91,10 @@ table.eq td.o{padding:0 5pt;white-space:nowrap}
 table.eq td.r{white-space:nowrap}
 table.eq td.nt{width:99%;padding-left:16pt;color:#454d49;font-size:.9em}
 table.eq td.p{padding:2pt 0 1pt}
+table.eq td.f{text-align:center;padding:3pt 0 2pt}
+table.eq td.f .fig{max-width:66%;max-height:60mm;height:auto;color:#222}
+table.eq td.f .cap{font-size:.9em;color:#454d49}
+table.eq td.f .fig text{font:20px 'TH Sarabun New','Sarabun',sans-serif}
 .fr{font-size:.9em;display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.02;margin:0 .14em}
 .fr>span:first-child{border-bottom:.8pt solid currentColor;padding:0 .18em}
 .fr>span:last-child{padding:0 .18em}
