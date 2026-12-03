@@ -295,6 +295,16 @@ canvas.kpfig{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;
 .g-prathom{--g:#16a34a}.g-m-ton{--g:#ff5a36}.g-m-plai{--g:#7a3fae}
 .tcard{display:flex;flex-direction:column;gap:.45rem;min-width:0}
 /* การ์ดโจทย์ คอร์ส และแบบทดสอบของหัวข้อเดียวกันอยู่บนพื้นสีเดียวกัน (ครูสั่ง 3 ธ.ค. 2569) */
+/* แต่ละหัวข้อมีสีของตัวเอง ใช้สีเดียวกันทุกหน้าที่การ์ดนั้นไปปรากฏ (ครูสั่ง 3 ธ.ค. 2569) */
+.tcard:has([data-topic="m-ton.moment"]){--g:#e8590c}
+.tcard:has([data-topic="m-ton.work-energy"]){--g:#0c8599}
+.tcard:has([data-topic="m-ton.machines"]){--g:#5c940d}
+.tcard:has([data-topic="m-plai.rotational-equilibrium"]){--g:#7048e8}
+.tcard:has([data-topic="m-plai.circular-motion"]){--g:#1c7ed6}
+.tcard:has([data-topic="m-plai.ray-optics"]){--g:#d6336c}
+/* ในกรอบเดียวกัน การ์ดเกมเป็นสีของหัวข้อ การ์ดคอร์สเป็นสีครีม การ์ดแบบทดสอบเป็นสีส้มตามเดิม */
+.tcard .card-link{background:color-mix(in srgb,var(--g) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--g) 45%,transparent)}
+.tcard .course-mini:not(.exam-mini){background:color-mix(in srgb,#e0a83c 13%,var(--card));border-color:color-mix(in srgb,#e0a83c 45%,transparent)}
 .tcard{background:color-mix(in srgb,var(--g,var(--accent)) 16%,var(--card));border:1px solid color-mix(in srgb,var(--g,var(--accent)) 30%,transparent);border-radius:16px;padding:.55rem}
 .tcard .card-link{flex:1}
 .course-mini{display:flex;align-items:center;gap:.6rem;min-width:0;padding:.5rem .75rem .5rem .5rem;
