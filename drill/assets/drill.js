@@ -513,7 +513,7 @@ function cardsUI(open){
       const on=!!(S.cards&&S.cards[i+1]);
       const art = (window.KPART && KPART.card) ? KPART.card(i) : '';
       return '<div class="cd'+(on?' on':'')+'"><b>'+(i+1)+'</b>'+art+
-        (on ? '<h4>'+c.t+'</h4><p>'+c.d+'</p>'
+        (on ? '<h4>'+c.t+'</h4><p>'+(c.d||c.b||'')+'</p>'
             : '<h4>ยังไม่ได้</h4><p>ผ่านระดับ '+(i+1)+' แล้วบัตรใบนี้จะเปิด</p>')+'</div>';
     }).join('')+'</div></details>';
 }
@@ -896,7 +896,7 @@ function showFb(ok, fields, want, notes, noScore){
         const art=(window.KPART&&KPART.card)?KPART.card(passedLv-1):'';
         $('fb').insertAdjacentHTML('beforeend',
           '<div class="cardwon"><div class="cw-art">'+art+'</div><div><span>ได้บัตรความรู้ใบที่ '+passedLv+'</span>'+
-          '<h4>'+c.t+'</h4><p>'+c.d+'</p></div></div>');
+          '<h4>'+c.t+'</h4><p>'+(c.d||c.b||'')+'</p></div></div>');
       }
     }else if(!review && !noScore && S.m[S.lv]>=RULE.pass && S.lv===LEVELS.length && (S.tries[LEVELS.length]||0)>=RULE.minTries){
       $('fb').insertAdjacentHTML('beforeend','<div style="margin-top:.6rem;font-weight:600;color:var(--ok)">จบทั้ง 8 ระดับแล้ว ทำต่อเพื่อรักษาความชำนาญได้เลย</div>');

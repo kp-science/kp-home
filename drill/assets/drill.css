@@ -617,6 +617,9 @@ canvas.kpfig{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;
 .cdart{width:100%;height:auto;display:block;margin:.1rem 0 .4rem}
 .cd .cdart{opacity:.17}        /* ใบที่ยังไม่ได้ เห็นเงารูปราง ๆ ไว้ให้อยากเปิด */
 .cd.on .cdart{opacity:1}
+.cdart{color:var(--dim)}
+.cdart .cd-tile{fill:color-mix(in srgb,var(--dim) 12%,transparent);stroke:var(--dim);stroke-width:1.2}
+.cdart .cd-dot{fill:var(--dim);opacity:.45}
 
 .heroart{width:100%;max-width:440px;height:auto;display:block;margin:.9rem 0 .2rem}
 .h-grid{fill:var(--sunk)}

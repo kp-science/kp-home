@@ -80,9 +80,25 @@ const CARD = [
   '<circle class="fdot" cx="52" cy="31" r="6"/>' + txt(52,34.5,'G','ft',9) + arrDown(52,6,24),
 ];
 
+/* บัตรความรู้: ไอคอนกลาง ๆ ใช้ได้กับทุกเนื้อหา (ครูสั่ง 3 ธ.ค. 2569 เลิกใช้รูปคานกับทุกหัวข้อ)
+   วนตามลำดับบัตร: แนวคิด สูตร กุญแจ แว่นขยาย เป้า จิ๊กซอว์ ขั้นบันได ดาว
+   วาดบนตาราง 24 หน่วยแล้วขยาย ใช้ currentColor สีจึงตามธีมสว่างและมืด */
+const CARD_ICON = [
+  '<path class="i-l" d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3z"/><path class="i-l" d="M9.5 20h5M10 17v-2.5M14 17v-2.5"/>',
+  '<rect class="i-l" x="5" y="3" width="14" height="18" rx="2"/><path class="i-l" d="M8.5 8h7M8.5 12h7M8.5 16h4"/>',
+  '<circle class="i-l" cx="8" cy="12" r="4"/><path class="i-l" d="M12 12h9M18 12v3M21 12v2"/>',
+  '<circle class="i-l" cx="10.5" cy="10.5" r="6"/><path class="i-l" d="M15 15l5.5 5.5"/>',
+  '<circle class="i-l" cx="12" cy="12" r="8.5"/><circle class="i-l" cx="12" cy="12" r="4.5"/><circle class="i-f" cx="12" cy="12" r="1.4"/>',
+  '<path class="i-l" d="M4 9h4a2 2 0 1 1 4 0h4v4a2 2 0 1 1 0 4v4H4v-4a2 2 0 1 0 0-4z"/>',
+  '<path class="i-l" d="M3 20h5v-5h5v-5h5V5h3"/>',
+  '<path class="i-l" d="M12 3.2l2.7 5.5 6 .9-4.35 4.25 1 6-5.35-2.8-5.35 2.8 1-6L3.3 9.6l6-.9z"/>',
+];
 function card(i){
-  const b = CARD[i|0];
-  return b ? svg(150,56, b, 'cdart') : '';
+  const k = (i|0) % CARD_ICON.length;
+  const tile = '<rect class="cd-tile" x="53" y="6" width="44" height="44" rx="12"/>';
+  const dots = '<circle class="cd-dot" cx="34" cy="28" r="2"/><circle class="cd-dot" cx="24" cy="28" r="1.4"/>' +
+               '<circle class="cd-dot" cx="116" cy="28" r="2"/><circle class="cd-dot" cx="126" cy="28" r="1.4"/>';
+  return svg(150,56, dots + tile + '<g transform="translate(60.6 13.6) scale(1.2)">'+CARD_ICON[k]+'</g>', 'cdart');
 }
 
 /* ---------- ไอคอนภารกิจ ---------- */
