@@ -304,7 +304,12 @@ canvas.kpfig{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;
 .tcard:has([data-topic="m-plai.ray-optics"]){--g:#d6336c}
 /* ในกรอบเดียวกัน การ์ดเกมเป็นสีของหัวข้อ การ์ดคอร์สเป็นสีครีม การ์ดแบบทดสอบเป็นสีส้มตามเดิม */
 .tcard .card-link{background:color-mix(in srgb,var(--g) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--g) 45%,transparent)}
-.card-link .kind{display:block;padding-right:3.6rem;margin-bottom:.1rem;font-size:.78rem;line-height:1.4;color:var(--ink-soft)}
+.card-link .kind{align-self:flex-start;display:inline-flex;align-items:center;gap:.4rem;margin:0 3.8rem .5rem 0;
+  padding:.22rem .75rem .22rem .5rem;border-radius:99px;background:var(--g,var(--accent));color:#fff;
+  font-family:var(--font-d);font-weight:700;font-size:.95rem;line-height:1.3;box-shadow:0 3px 10px -4px var(--g,var(--accent))}
+.card-link .kind::before{content:'';flex:none;width:1.15rem;height:1.15rem;background:#fff;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h10a5 5 0 0 1 0 10c-1.6 0-2.4-.8-3.2-1.8h-3.6C9.4 16.2 8.6 17 7 17A5 5 0 0 1 7 7zm0 3v1.2H5.8v1.6H7V14h1.6v-1.2h1.2v-1.6H8.6V10zm8.6.4a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zm2 2a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8z'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7h10a5 5 0 0 1 0 10c-1.6 0-2.4-.8-3.2-1.8h-3.6C9.4 16.2 8.6 17 7 17A5 5 0 0 1 7 7zm0 3v1.2H5.8v1.6H7V14h1.6v-1.2h1.2v-1.6H8.6V10zm8.6.4a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zm2 2a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8z'/%3E%3C/svg%3E") center/contain no-repeat}
 .tcard .course-mini:not(.exam-mini){background:color-mix(in srgb,#e0a83c 13%,var(--card));border-color:color-mix(in srgb,#e0a83c 45%,transparent)}
 .tcard{background:color-mix(in srgb,var(--g,var(--accent)) 16%,var(--card));border:1px solid color-mix(in srgb,var(--g,var(--accent)) 30%,transparent);border-radius:16px;padding:.55rem}
 .tcard .card-link{flex:1}
