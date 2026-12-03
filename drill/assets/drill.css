@@ -294,6 +294,8 @@ canvas.kpfig{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;
 /* หัวข้อหนึ่ง = การ์ดโจทย์ + การ์ดเล็กของคอร์สที่ตรงกัน (ถ้ามี) */
 .g-prathom{--g:#16a34a}.g-m-ton{--g:#ff5a36}.g-m-plai{--g:#7a3fae}
 .tcard{display:flex;flex-direction:column;gap:.45rem;min-width:0}
+/* การ์ดโจทย์ คอร์ส และแบบทดสอบของหัวข้อเดียวกันอยู่บนพื้นสีเดียวกัน (ครูสั่ง 3 ธ.ค. 2569) */
+.tcard{background:color-mix(in srgb,var(--g,var(--accent)) 16%,var(--card));border:1px solid color-mix(in srgb,var(--g,var(--accent)) 30%,transparent);border-radius:16px;padding:.55rem}
 .tcard .card-link{flex:1}
 .course-mini{display:flex;align-items:center;gap:.6rem;min-width:0;padding:.5rem .75rem .5rem .5rem;
   text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;
