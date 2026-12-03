@@ -304,6 +304,7 @@ canvas.kpfig{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;
 .tcard:has([data-topic="m-plai.ray-optics"]){--g:#d6336c}
 /* ในกรอบเดียวกัน การ์ดเกมเป็นสีของหัวข้อ การ์ดคอร์สเป็นสีครีม การ์ดแบบทดสอบเป็นสีส้มตามเดิม */
 .tcard .card-link{background:color-mix(in srgb,var(--g) 9%,var(--card));border:1.5px solid color-mix(in srgb,var(--g) 45%,transparent)}
+.card-link .kind{display:block;padding-right:3.6rem;margin-bottom:.1rem;font-size:.78rem;line-height:1.4;color:var(--ink-soft)}
 .tcard .course-mini:not(.exam-mini){background:color-mix(in srgb,#e0a83c 13%,var(--card));border-color:color-mix(in srgb,#e0a83c 45%,transparent)}
 .tcard{background:color-mix(in srgb,var(--g,var(--accent)) 16%,var(--card));border:1px solid color-mix(in srgb,var(--g,var(--accent)) 30%,transparent);border-radius:16px;padding:.55rem}
 .tcard .card-link{flex:1}
