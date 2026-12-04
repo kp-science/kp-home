@@ -20,7 +20,8 @@ main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .card h2{margin:0 0 10px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
 .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
-#padWrap{position:relative;border:2px dashed #c7d2fe;border-radius:12px;background:#fff;touch-action:none;height:260px}
+#padWrap{position:relative;border:2px dashed #c7d2fe;border-radius:12px;background:#fff;touch-action:none;height:260px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#drawCard{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pad{display:block;width:100%;height:100%;border-radius:12px;cursor:crosshair}
 #hint{position:absolute;inset:0;display:grid;place-items:center;color:#a5b4fc;font-size:20px;pointer-events:none}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -61,7 +62,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
 </header>
 
 <main>
-  <section class="card">
+  <section class="card" id="drawCard">
     <h2><span class="step">1</span>เขียนสมการด้วยลายมือ</h2>
     <div id="padWrap">
       <canvas id="pad"></canvas>
@@ -164,7 +165,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
 <script src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-svg.js" defer></script>
 
 <script type="module">
-import { pipeline, RawImage, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+const TJS='https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
 
 const $ = id => document.getElementById(id);
 const MODEL = 'strangelab/pix2text-mfr-1.5-onnx-cache';
@@ -174,7 +175,7 @@ let toastT; function toast(msg){ const t=$('toast'); t.textContent=msg; t.classL
 function setStatus(msg,cls=''){ const s=$('status'); s.textContent=msg; s.className='status '+cls; }
 
 // ---------- drawing pad ----------
-const pad=$('pad'), ctx=pad.getContext('2d');
+const pad=$('pad'), ctx=pad.getContext('2d',{desynchronized:true});
 let strokes=[], cur=null, dpr=1;
 function resize(){
   dpr=window.devicePixelRatio||1;
@@ -196,15 +197,41 @@ function drawStroke(c,s,ox,oy,k){
   for(let i=1;i<s.length;i++) c.lineTo((s[i][0]-ox)*k,(s[i][1]-oy)*k);
   c.stroke();
 }
-function pt(e){ const r=pad.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
-let autoT;
-pad.addEventListener('pointerdown',e=>{ e.preventDefault(); pad.setPointerCapture(e.pointerId); cur=[pt(e)]; strokes.push(cur); clearTimeout(autoT); redraw(); });
-pad.addEventListener('pointermove',e=>{ if(!cur) return; const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; for(const ev of evs) cur.push(pt(ev)); redraw(); });
-const end=()=>{ if(!cur) return; cur=null; scheduleAuto(); };
+// while writing, only the new piece of the line is drawn (redrawing everything per move lags on iPad)
+let padRect=null;
+function pt(e){ const r=padRect||pad.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
+let autoT, inkVer=0, curId=null, curType='';
+// palm rejection: once a pen (Apple Pencil) has touched the pad, fingers and the resting hand no longer draw
+let penMode=false;
+pad.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  if(e.pointerType==='pen' && !penMode){ penMode=true; }
+  if(penMode && e.pointerType==='touch') return;
+  if(cur){
+    // the hand landed first and started a line: drop it and let the pen write
+    if(e.pointerType==='pen' && curType!=='pen'){ strokes.pop(); cur=null; redraw(); }
+    else return;
+  }
+  pad.setPointerCapture(e.pointerId); curId=e.pointerId; curType=e.pointerType;
+  padRect=pad.getBoundingClientRect(); cur=[pt(e)]; strokes.push(cur); clearTimeout(autoT);
+  if(strokes.length===1) $('hint').style.display='none';
+  ctx.beginPath(); ctx.arc(cur[0][0],cur[0][1],ctx.lineWidth/2,0,Math.PI*2); ctx.fillStyle=ctx.strokeStyle; ctx.fill();
+});
+pad.addEventListener('pointermove',e=>{
+  if(!cur || e.pointerId!==curId) return;
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  const n=cur.length; for(const ev of (evs.length?evs:[e])) cur.push(pt(ev));
+  ctx.beginPath(); ctx.moveTo(cur[n-1][0],cur[n-1][1]);
+  for(let i=n;i<cur.length;i++) ctx.lineTo(cur[i][0],cur[i][1]);
+  ctx.stroke();
+});
+const end=e=>{ if(!cur || e.pointerId!==curId) return; cur=null; curId=null; padRect=null; inkVer++; scheduleAuto(); };
+// iPad: stop long-press text selection / magnifier from starting on the writing area
+for(const t of ['touchstart','touchmove']) $('padWrap').addEventListener(t,e=>e.preventDefault(),{passive:false});
 pad.addEventListener('pointerup',end); pad.addEventListener('pointercancel',end);
-function scheduleAuto(){ clearTimeout(autoT); if($('auto').checked && ocr) autoT=setTimeout(readInk,900); }
-$('btnUndo').onclick=()=>{ strokes.pop(); redraw(); scheduleAuto(); };
-$('btnClear').onclick=()=>{ strokes=[]; redraw(); };
+function scheduleAuto(){ clearTimeout(autoT); if($('auto').checked && ocr && strokes.length) autoT=setTimeout(readInk,900); }
+$('btnUndo').onclick=()=>{ strokes.pop(); inkVer++; redraw(); scheduleAuto(); };
+$('btnClear').onclick=()=>{ strokes=[]; inkVer++; redraw(); };
 addEventListener('resize',resize); resize();
 
 // ---------- crop strokes to an image for the model ----------
@@ -260,21 +287,61 @@ function cleanLatex(t){
 }
 
 // ---------- model ----------
+// The model runs in a background worker so the pad keeps following the pen while it reads.
+// (Falls back to the page itself if the browser can't start a module worker.)
+const WORKER_SRC=`
+import { pipeline, RawImage } from '${TJS}';
+let ocr;
+self.onmessage=async e=>{
+  const m=e.data;
+  if(m.type==='load'){
+    try{
+      ocr=await pipeline('image-to-text',m.model,{subfolder:'',dtype:'fp32',device:'wasm',
+        progress_callback:p=>self.postMessage({type:'progress',status:p.status,file:p.file,loaded:p.loaded,total:p.total})});
+      self.postMessage({type:'ready'});
+    }catch(err){ self.postMessage({type:'error',message:String(err&&err.message||err)}); }
+  }else if(m.type==='read'){
+    try{
+      const img=new RawImage(new Uint8ClampedArray(m.buf),m.w,m.h,4);
+      const out=await ocr(img,{max_new_tokens:256});
+      self.postMessage({type:'result',id:m.id,text:out[0].generated_text});
+    }catch(err){ self.postMessage({type:'result',id:m.id,error:String(err&&err.message||err)}); }
+  }
+};`;
+function workerEngine(onProgress){
+  return new Promise((resolve,reject)=>{
+    let w;
+    try{ w=new Worker(URL.createObjectURL(new Blob([WORKER_SRC],{type:'text/javascript'})),{type:'module'}); }catch(e){ return reject(e); }
+    const jobs=new Map(); let seq=0;
+    w.onmessage=e=>{ const m=e.data;
+      if(m.type==='progress') onProgress(m);
+      else if(m.type==='ready') resolve({ read:(buf,wd,ht)=>new Promise((ok,ng)=>{ const id=++seq; jobs.set(id,[ok,ng]); w.postMessage({type:'read',id,buf,w:wd,h:ht},[buf]); }) });
+      else if(m.type==='error') reject(new Error(m.message));
+      else if(m.type==='result'){ const j=jobs.get(m.id); jobs.delete(m.id); m.error?j[1](new Error(m.error)):j[0](m.text); }
+    };
+    w.onerror=e=>{ e.preventDefault?.(); reject(new Error(e.message||'worker failed')); };
+    w.postMessage({type:'load',model:MODEL});
+  });
+}
+async function pageEngine(onProgress){
+  const { pipeline, RawImage } = await import(TJS);
+  const p=await pipeline('image-to-text',MODEL,{subfolder:'',dtype:'fp32',device:'wasm',progress_callback:onProgress});
+  return { read:async(buf,wd,ht)=>(await p(new RawImage(new Uint8ClampedArray(buf),wd,ht,4),{max_new_tokens:256}))[0].generated_text };
+}
 let ocr=null, busy=false;
 async function loadModel(){
   const prog=$('prog'), bar=prog.firstElementChild; prog.style.display='block';
   const files={};
+  const onProgress=p=>{
+    if(p.status==='progress'&&p.total){ files[p.file]=[p.loaded,p.total];
+      let a=0,b=0; for(const v of Object.values(files)){a+=v[0];b+=v[1];}
+      bar.style.width=(100*a/b).toFixed(0)+'%';
+      setStatus(`กำลังโหลดระบบอ่านลายมือ ${(a/1e6).toFixed(0)}/${(b/1e6).toFixed(0)} MB (ครั้งแรกครั้งเดียว)`);
+    }
+  };
   try{
-    ocr=await pipeline('image-to-text',MODEL,{
-      subfolder:'', dtype:'fp32', device:'wasm',
-      progress_callback:p=>{
-        if(p.status==='progress'&&p.total){ files[p.file]=[p.loaded,p.total];
-          let a=0,b=0; for(const v of Object.values(files)){a+=v[0];b+=v[1];}
-          bar.style.width=(100*a/b).toFixed(0)+'%';
-          setStatus(`กำลังโหลดระบบอ่านลายมือ ${(a/1e6).toFixed(0)}/${(b/1e6).toFixed(0)} MB (ครั้งแรกครั้งเดียว)`);
-        }
-      }
-    });
+    try{ ocr=await workerEngine(onProgress); }
+    catch(e){ console.warn('worker unavailable, reading on the page instead:',e); ocr=await pageEngine(onProgress); }
     prog.style.display='none';
     $('btnRead').disabled=false;
     setStatus('พร้อมแล้ว · เขียนสมการได้เลย','ok');
@@ -283,20 +350,23 @@ async function loadModel(){
     console.error(e); setStatus('โหลดระบบอ่านลายมือไม่สำเร็จ: '+e.message+' · ยังพิมพ์ LaTeX เองได้','err');
   }
 }
+
 async function readInk(){
   if(!ocr||busy||!strokes.length) return;
   busy=true; $('btnRead').disabled=true; setStatus('กำลังอ่านลายมือ…');
-  const t0=performance.now();
+  const t0=performance.now(), ver=inkVer;
   try{
     const c=inkToCanvas();
-    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
-    const img=await RawImage.fromBlob(blob);
-    const out=await ocr(img,{max_new_tokens:256});
-    const tex=cleanLatex(out[0].generated_text);
-    $('latex').value=tex; render();
-    setStatus(`อ่านเสร็จ (${((performance.now()-t0)/1000).toFixed(1)} วินาที) · ถ้าผิดแก้ในช่องด้านล่างได้`,'ok');
+    const d=c.getContext('2d').getImageData(0,0,c.width,c.height);
+    const tex=cleanLatex(await ocr.read(d.data.buffer,c.width,c.height));
+    if(ver===inkVer){
+      $('latex').value=tex; render();
+      setStatus(`อ่านเสร็จ (${((performance.now()-t0)/1000).toFixed(1)} วินาที) · ถ้าผิดแก้ในช่องด้านล่างได้`,'ok');
+    }
   }catch(e){ console.error(e); setStatus('อ่านไม่สำเร็จ: '+e.message,'err'); }
   busy=false; $('btnRead').disabled=false;
+  // more ink arrived while reading: read again once the pen rests
+  if(ver!==inkVer && !cur) scheduleAuto();
 }
 $('btnRead').onclick=readInk;
 
