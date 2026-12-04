@@ -198,37 +198,67 @@ function drawStroke(c,s,ox,oy,k){
   c.stroke();
 }
 // while writing, only the new piece of the line is drawn (redrawing everything per move lags on iPad)
-let padRect=null;
-function pt(e){ const r=padRect||pad.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
-let autoT, inkVer=0, curId=null, curType='';
+// Input: on touch screens (iPad/phone) the pen and fingers are read from touch events, because iPadOS can
+// cancel pointer events part-way through an Apple Pencil stroke, which cut letters off mid-way.
+// The mouse (and pens on computers) use pointer events.
+let padRect=null, autoT, inkVer=0, curId=null, curType='';
 // palm rejection: once a pen (Apple Pencil) has touched the pad, fingers and the resting hand no longer draw
 let penMode=false;
-pad.addEventListener('pointerdown',e=>{
-  e.preventDefault();
-  if(e.pointerType==='pen' && !penMode){ penMode=true; }
-  if(penMode && e.pointerType==='touch') return;
+function xy(cx,cy){ const r=padRect||pad.getBoundingClientRect(); return [cx-r.left,cy-r.top]; }
+function startStroke(id,type,p){
+  if(type==='pen' && !penMode) penMode=true;
+  if(penMode && type==='touch') return false;
   if(cur){
     // the hand landed first and started a line: drop it and let the pen write
-    if(e.pointerType==='pen' && curType!=='pen'){ strokes.pop(); cur=null; redraw(); }
-    else return;
+    if(type==='pen' && curType!=='pen'){ strokes.pop(); cur=null; redraw(); }
+    else return false;
   }
-  pad.setPointerCapture(e.pointerId); curId=e.pointerId; curType=e.pointerType;
-  padRect=pad.getBoundingClientRect(); cur=[pt(e)]; strokes.push(cur); clearTimeout(autoT);
+  curId=id; curType=type;
+  padRect=pad.getBoundingClientRect(); cur=[xy(...p)]; strokes.push(cur); clearTimeout(autoT);
   if(strokes.length===1) $('hint').style.display='none';
   ctx.beginPath(); ctx.arc(cur[0][0],cur[0][1],ctx.lineWidth/2,0,Math.PI*2); ctx.fillStyle=ctx.strokeStyle; ctx.fill();
-});
-pad.addEventListener('pointermove',e=>{
-  if(!cur || e.pointerId!==curId) return;
-  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
-  const n=cur.length; for(const ev of (evs.length?evs:[e])) cur.push(pt(ev));
+  return true;
+}
+function extendStroke(pts){
+  const n=cur.length; for(const p of pts) cur.push(xy(...p));
+  if(cur.length===n) return;
   ctx.beginPath(); ctx.moveTo(cur[n-1][0],cur[n-1][1]);
   for(let i=n;i<cur.length;i++) ctx.lineTo(cur[i][0],cur[i][1]);
   ctx.stroke();
+}
+function endStroke(){ cur=null; curId=null; padRect=null; inkVer++; scheduleAuto(); }
+
+const TOUCH=('ontouchstart' in window);
+// pointer events: mouse always; pens/fingers only where there are no touch events
+const usePointer=e=>e.pointerType==='mouse' || !TOUCH;
+pad.addEventListener('pointerdown',e=>{
+  if(!usePointer(e)) return; e.preventDefault();
+  if(startStroke('p'+e.pointerId,e.pointerType,[e.clientX,e.clientY])) pad.setPointerCapture(e.pointerId);
 });
-const end=e=>{ if(!cur || e.pointerId!==curId) return; cur=null; curId=null; padRect=null; inkVer++; scheduleAuto(); };
-// iPad: stop long-press text selection / magnifier from starting on the writing area
-for(const t of ['touchstart','touchmove']) $('padWrap').addEventListener(t,e=>e.preventDefault(),{passive:false});
-pad.addEventListener('pointerup',end); pad.addEventListener('pointercancel',end);
+pad.addEventListener('pointermove',e=>{
+  if(!cur || curId!=='p'+e.pointerId) return;
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
+  extendStroke((evs.length?evs:[e]).map(ev=>[ev.clientX,ev.clientY]));
+});
+const pend=e=>{ if(cur && curId==='p'+e.pointerId) endStroke(); };
+pad.addEventListener('pointerup',pend); pad.addEventListener('pointercancel',pend);
+
+// touch events (iPad / phone). preventDefault also stops scrolling, long-press selection and the magnifier.
+const padWrap=$('padWrap');
+const ttype=t=>t.touchType==='stylus'?'pen':'touch';
+padWrap.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  for(const t of e.changedTouches) startStroke('t'+t.identifier,ttype(t),[t.clientX,t.clientY]);
+},{passive:false});
+padWrap.addEventListener('touchmove',e=>{
+  e.preventDefault(); if(!cur) return;
+  for(const t of e.changedTouches) if('t'+t.identifier===curId){
+    const co=t.getCoalescedTouches?.()||[];   // not in every browser
+    extendStroke((co.length?co:[t]).map(c=>[c.clientX,c.clientY]));
+  }
+},{passive:false});
+const tend=e=>{ if(!cur) return; for(const t of e.changedTouches) if('t'+t.identifier===curId){ extendStroke([[t.clientX,t.clientY]]); endStroke(); } };
+padWrap.addEventListener('touchend',tend); padWrap.addEventListener('touchcancel',tend);
 function scheduleAuto(){ clearTimeout(autoT); if($('auto').checked && ocr && strokes.length) autoT=setTimeout(readInk,900); }
 $('btnUndo').onclick=()=>{ strokes.pop(); inkVer++; redraw(); scheduleAuto(); };
 $('btnClear').onclick=()=>{ strokes=[]; inkVer++; redraw(); };
