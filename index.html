@@ -29,6 +29,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Mali&text=%E0%B8%AA%E0%B8%A7%E0%B8%B1%E0%B8%AA%E0%B8%94%E0%B8%B5%E0%B8%84%E0%B8%A3%E0%B8%B1%E0%B8%9A&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#1d1d1f;--ink2:#6e6e73;--bg:#f5f5f7;--blue:#0071e3;--link:#0066cc;--eyebrow:#bf4800;--line:#d2d2d7;--ease:cubic-bezier(.16,1,.3,1);--font:-apple-system,BlinkMacSystemFont,"IBM Plex Sans Thai","Segoe UI",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -105,6 +106,8 @@ h1{margin-top:8px;font:700 clamp(40px,5.6vw,72px)/1.3 var(--font)}
 .app:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .app-demo{display:flex;align-items:center;justify-content:center;gap:clamp(10px,2vw,22px);min-height:150px;padding:18px;border-radius:8px;background:#eef2ff;color:#1e1b4b;overflow:hidden}
 .app-demo .hand{font:400 clamp(22px,2.6vw,30px)/1.2 "Bradley Hand","Segoe Print","Comic Sans MS",cursive;transform:rotate(-3deg);white-space:nowrap}
+.app-demo .hand.th{font-family:"Mali",cursive;transform:rotate(-2deg)}
+.app-demo .typed.th{font:400 clamp(22px,2.6vw,30px)/1.2 var(--font);white-space:nowrap}
 .app-demo .arr{font-size:26px;color:#6366f1}
 .app-demo .typed{font:italic 400 clamp(22px,2.6vw,30px)/1.2 "Times New Roman",Times,serif;white-space:nowrap}
 .app h3{margin-top:0}
@@ -138,12 +141,12 @@ h1{margin-top:8px;font:700 clamp(40px,5.6vw,72px)/1.3 var(--font)}
     <div class="sec-h reveal"><div class="eyebrow">เครื่องมือฟรีสำหรับครูและนักเรียน</div><h2 id="appsT">แอปพลิเคชัน</h2><p>เปิดในเบราว์เซอร์ได้ทันที ไม่ต้องติดตั้ง ใช้ได้ทั้งคอม iPad และมือถือ</p></div>
     <div class="apps">
       <a class="app reveal" href="/apps/equation/"><div class="app-demo" aria-hidden="true"><span class="hand">v² = u² + 2as</span><span class="arr">→</span><span class="typed">v² = u² + 2as</span></div><div><span class="free">ฟรี</span><h3>เขียนสมการด้วยลายมือ</h3><p>เขียนสมการด้วยนิ้วหรือปากกา ได้สมการตัวพิมพ์สวย ๆ ขนาดพอดีกับตัวหนังสือ คัดลอกไปวางใน Word ได้ทันที และนำกลับมาแก้ทีหลังได้</p></div><span class="go">เปิดแอป</span></a>
-      <div class="app-soon reveal" style="--d:.1s">แอปอื่น ๆ กำลังตามมา</div>
+      <a class="app reveal" style="--d:.1s" href="/apps/handwriting/"><div class="app-demo" aria-hidden="true"><span class="hand th">สวัสดีครับ</span><span class="arr">→</span><span class="typed th">สวัสดีครับ</span></div><div><span class="free">ฟรี</span><h3>เขียนลายมือเป็นตัวพิมพ์</h3><p>เขียนภาษาไทยด้วยนิ้วหรือปากกา แล้วได้ข้อความตัวพิมพ์ที่แก้ไขต่อได้ เลือกฟอนต์และขนาดได้ คัดลอกไปวางใน Word พร้อมฟอนต์ได้ทันที</p></div><span class="go">เปิดแอป</span></a>
     </div>
   </div></section>
   <section class="closing"><img src="img/earth.jpg" alt="" loading="lazy"><div class="in reveal"><h2>เริ่มจากคำถามเดียวก็พอ</h2><div class="cta"><a class="btn" href="https://course.kpscience.com/">เริ่มเรียนฟรี</a><a class="btn ghost" href="/drill/">ฝึกทำโจทย์</a></div></div></section>
 </main>
-<footer class="foot"><div class="foot-in"><span>© <span id="yr"></span> KP Science</span><span class="foot-links"><a href="https://course.kpscience.com/">คอร์สออนไลน์</a><a href="https://lab.kpscience.com/">ซิมูเลชันทั้งหมด</a><a href="https://kids.kpscience.com/">ห้องเรียนเด็ก</a><a href="/drill/">ฝึกทำโจทย์</a><a href="/apps/equation/">เขียนสมการด้วยลายมือ</a><a href="https://course.kpscience.com/#/support">ติดต่อเรา</a></span><span class="credit">ภาพโลกเหนือขอบดวงจันทร์ โดย NASA (Apollo 8)</span></div></footer>
+<footer class="foot"><div class="foot-in"><span>© <span id="yr"></span> KP Science</span><span class="foot-links"><a href="https://course.kpscience.com/">คอร์สออนไลน์</a><a href="https://lab.kpscience.com/">ซิมูเลชันทั้งหมด</a><a href="https://kids.kpscience.com/">ห้องเรียนเด็ก</a><a href="/drill/">ฝึกทำโจทย์</a><a href="/apps/equation/">เขียนสมการด้วยลายมือ</a><a href="/apps/handwriting/">เขียนลายมือเป็นตัวพิมพ์</a><a href="https://course.kpscience.com/#/support">ติดต่อเรา</a></span><span class="credit">ภาพโลกเหนือขอบดวงจันทร์ โดย NASA (Apollo 8)</span></div></footer>
 <script>
 document.getElementById('yr').textContent = new Date().getFullYear();
 /* เลื่อนมาเห็นแล้วลอยขึ้น · กันพลาด 2.5 วิ แสดงทั้งหมด */
