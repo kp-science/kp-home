@@ -40,6 +40,7 @@ select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8
 #out{width:100%;min-height:220px;resize:vertical;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-family:'Sarabun';font-size:16pt;line-height:1.5;color:#000;background:#fff}
 #out:focus{outline:2px solid #c7d2fe}
 .edit button{min-width:44px}
+.tips{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#fffbeb;color:#92400e;font-size:14px;line-height:1.6}
 .fontwarn{font-size:13px;color:var(--warn)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
@@ -65,11 +66,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
       <button id="btnRead" class="primary">แปลงเป็นตัวพิมพ์</button>
       <label><input type="checkbox" id="auto" checked> แปลงอัตโนมัติเมื่อหยุดเขียน</label>
       <label>รอ
-        <select id="delay">
-          <option value="600">0.6 วินาที</option>
-          <option value="1000" selected>1 วินาที</option>
-          <option value="1500">1.5 วินาที</option>
-          <option value="2500">2.5 วินาที</option>
+        <select id="wait">
+          <option value="1000">1 วินาที</option>
+          <option value="2000" selected>2 วินาที</option>
+          <option value="3000">3 วินาที</option>
+          <option value="5000">5 วินาที</option>
         </select>
       </label>
       <label><input type="checkbox" id="autoSpace"> เว้นวรรคให้ทุกครั้งที่แปลง</label>
@@ -77,6 +78,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
     <div class="row">
       <span class="status" id="status">พร้อมใช้งาน (ต้องต่ออินเทอร์เน็ต)</span>
     </div>
+    <p class="tips">💡 อ่านแม่นขึ้นถ้า: เขียน<b>ตัวใหญ่เต็มช่อง</b> · <b>ทีละคำ</b> · เขียนหัวพยัญชนะให้ชัด · ใส่สระบน-ล่างและวรรณยุกต์ให้ครบก่อนหยุด · ใช้<b>ปากกาหรือนิ้วบนจอสัมผัส</b> (เขียนด้วยเมาส์/แทร็กแพดลายมือจะเพี้ยน อ่านผิดบ่อย)</p>
   </section>
 
   <section class="card">
@@ -158,12 +160,12 @@ const LS='kp-thai-ink-v1';
 const saved = JSON.parse(localStorage.getItem(LS)||'{}');
 const out=$('out');
 if(saved.text) out.value=saved.text;
-for(const k of ['font','size','delay']) if(saved[k]) $(k).value=saved[k];
+for(const k of ['font','size','wait']) if(saved[k]) $(k).value=saved[k];
 for(const k of ['auto','autoSpace']) if(k in saved) $(k).checked=saved[k];
 function save(){
-  localStorage.setItem(LS, JSON.stringify({text:out.value,font:$('font').value,size:$('size').value,delay:$('delay').value,auto:$('auto').checked,autoSpace:$('autoSpace').checked}));
+  localStorage.setItem(LS, JSON.stringify({text:out.value,font:$('font').value,size:$('size').value,wait:$('wait').value,auto:$('auto').checked,autoSpace:$('autoSpace').checked}));
 }
-for(const k of ['font','size','delay','auto','autoSpace']) $(k).addEventListener('change',()=>{ save(); applyFont(); });
+for(const k of ['font','size','wait','auto','autoSpace']) $(k).addEventListener('change',()=>{ save(); applyFont(); });
 out.addEventListener('input',()=>{ last=null; save(); });
 
 // ---------- font preview ----------
@@ -217,7 +219,7 @@ function pt(e){ const r=pad.getBoundingClientRect(); return [e.clientX-r.left, e
 pad.addEventListener('pointerdown',e=>{
   e.preventDefault(); pad.setPointerCapture(e.pointerId);
   if(!strokes.length) t0=performance.now();
-  cur=[pt(e)]; strokes.push(cur); clearTimeout(autoT); redraw();
+  cur=[pt(e)]; strokes.push(cur); clearTimeout(autoT); setStatus('กำลังเขียน…'); redraw();
 });
 pad.addEventListener('pointermove',e=>{
   if(!cur) return;
@@ -228,7 +230,7 @@ pad.addEventListener('pointermove',e=>{
 });
 function end(){ if(!cur) return; cur=null; scheduleAuto(); }
 pad.addEventListener('pointerup',end); pad.addEventListener('pointercancel',end);
-function scheduleAuto(){ clearTimeout(autoT); if($('auto').checked && strokes.length) autoT=setTimeout(recognize, +$('delay').value); }
+function scheduleAuto(){ clearTimeout(autoT); if($('auto').checked && strokes.length) { autoT=setTimeout(recognize, +$('wait').value); setStatus(`หยุดเขียนแล้ว · จะแปลงใน ${+$('wait').value/1000} วินาที (เขียนต่อได้ถ้ายังไม่จบคำ)`); } }
 $('btnUndo').onclick=()=>{ strokes.pop(); redraw(); scheduleAuto(); };
 $('btnClearPad').onclick=()=>{ strokes=[]; clearTimeout(autoT); redraw(); };
 $('btnRead').onclick=()=>{ clearTimeout(autoT); recognize(); };
@@ -241,7 +243,11 @@ async function recognize(){
   busy=true; setStatus('กำลังอ่านลายมือ…');
   const w=pad.width/dpr, h=pad.height/dpr;
   const ink=strokes.map(s=>[s.map(p=>Math.round(p[0])), s.map(p=>Math.round(p[1])), s.map(p=>p[2])]);
-  const body={options:'enable_pre_space', requests:[{writing_guide:{writing_area_width:Math.round(w),writing_area_height:Math.round(h)}, ink, language:'th'}]};
+  // the text before the cursor helps Google guess the right word
+  const pre=out.value.slice(Math.max(0,out.selectionStart-20), out.selectionStart);
+  const req={writing_guide:{writing_area_width:Math.round(w),writing_area_height:Math.round(h)}, ink, language:'th'};
+  if(pre.trim()) req.pre_context=pre;
+  const body={options:'enable_pre_space', requests:[req]};
   try{
     const res=await fetch('https://inputtools.google.com/request?ime=handwriting&app=kpscience&dbg=0&cs=1&oe=UTF-8',
       {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
