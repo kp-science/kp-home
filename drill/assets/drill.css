@@ -299,6 +299,7 @@ canvas.kpfig{width:100%;max-width:460px;height:auto;display:block;margin:0 auto;
 .tcard:has([data-topic="m-ton.moment"]){--g:#e8590c}
 .tcard:has([data-topic="m-ton.work-energy"]){--g:#0c8599}
 .tcard:has([data-topic="m-ton.machines"]){--g:#5c940d}
+.tcard:has([data-topic="m-ton.astronomy"]){--g:#3b5bdb}
 .tcard:has([data-topic="m-plai.rotational-equilibrium"]){--g:#7048e8}
 .tcard:has([data-topic="m-plai.circular-motion"]){--g:#1c7ed6}
 .tcard:has([data-topic="m-plai.ray-optics"]){--g:#d6336c}
