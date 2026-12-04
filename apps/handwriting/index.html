@@ -22,7 +22,7 @@ main>*{min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .card h2{margin:0 0 10px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
-#padWrap{position:relative;border:2px dashed #c7d2fe;border-radius:12px;background:#fff;touch-action:none;height:230px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#padWrap{position:relative;border:2px dashed #c7d2fe;border-radius:12px;background:#fff;touch-action:none;height:clamp(230px,38vh,380px);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pad{display:block;width:100%;height:100%;border-radius:12px;cursor:crosshair}
 #hint{position:absolute;inset:0;display:grid;place-items:center;color:#a5b4fc;font-size:20px;pointer-events:none;text-align:center;padding:0 16px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -41,6 +41,8 @@ select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8
 #out:focus{outline:2px solid #c7d2fe}
 .edit button{min-width:44px}
 .tips{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#fffbeb;color:#92400e;font-size:14px;line-height:1.6}
+.samples{border-top:1px dashed var(--line);padding-top:10px}
+.samples button{padding:4px 10px;font-size:14px}
 .fontwarn{font-size:13px;color:var(--warn)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.show{opacity:1}
@@ -145,6 +147,11 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
       <button id="btnCopyPlain">คัดลอกข้อความเปล่า</button>
     </div>
     <p class="status">“พร้อมฟอนต์” = วางใน Word แล้วได้ฟอนต์และขนาดที่เลือกทันที · “ข้อความเปล่า” = ใช้ฟอนต์ของ Word ตรงที่วาง · ข้อความถูกบันทึกในเครื่องนี้อัตโนมัติ</p>
+    <div class="row samples">
+      <span class="status">🧪 ตัวอย่างลายมือที่เก็บไว้ปรับปรุงการอ่าน: <b id="nSamples">0</b> ครั้ง</span>
+      <button id="btnSamples">⬇ ดาวน์โหลดตัวอย่าง</button>
+      <button id="btnSamplesClear">ล้างตัวอย่าง</button>
+    </div>
   </section>
 </main>
 <footer>© 2026 ครูโกเมน · KP Science · ห้ามแก้ไขขายต่อ</footer>
@@ -262,7 +269,12 @@ async function recognize(){
   busy=true; setStatus('กำลังอ่านลายมือ…');
   const w=pad.width/dpr, h=pad.height/dpr;
   const sent=strokes.filter(s=>s!==cur);
-  const ink=sent.map(s=>[s.map(p=>Math.round(p[0])), s.map(p=>Math.round(p[1])), s.map(p=>p[2])]);
+  // Apple Pencil sends ~240 points a second; keep a point only every ~2px so long writing isn't drowned in points
+  const ink=sent.map(s=>{
+    const k=[s[0]];
+    for(let i=1;i<s.length;i++){ const q=k[k.length-1]; if(Math.hypot(s[i][0]-q[0],s[i][1]-q[1])>=2 || i===s.length-1) k.push(s[i]); }
+    return [k.map(p=>Math.round(p[0])), k.map(p=>Math.round(p[1])), k.map(p=>p[2])];
+  });
   // the text before the cursor helps Google guess the right word
   const pre=out.value.slice(Math.max(0,out.selectionStart-20), out.selectionStart);
   const req={writing_guide:{writing_area_width:Math.round(w),writing_area_height:Math.round(h)}, ink, language:'th'};
@@ -276,6 +288,7 @@ async function recognize(){
     const cands=(data[1]&&data[1][0]&&data[1][0][1])||[];
     if(!cands.length){ setStatus('อ่านไม่ออก ลองเขียนใหม่ให้ใหญ่และชัดขึ้น','err'); busy=false; return; }
     insert(cands[0], cands);
+    keepSample({w:Math.round(w),h:Math.round(h),ink,pre,cands});
     strokes=strokes.filter(s=>!sent.includes(s)); redraw();
     setStatus('แปลงแล้ว ✓ เขียนต่อได้เลย','ok');
   }catch(err){
@@ -333,6 +346,25 @@ $('btnBack').onclick=()=>{
   out.setRangeText('', s, e, 'end'); out.focus(); last=null; save();
 };
 $('btnClearText').onclick=()=>{ if(!out.value || confirm('ล้างข้อความทั้งหมด?')){ out.value=''; last=null; showCands(); save(); } };
+
+// ---------- handwriting samples (kept on this device, downloaded by hand) ----------
+const SLS='kp-thai-ink-samples';
+function getSamples(){ try{ return JSON.parse(localStorage.getItem(SLS)||'[]'); }catch(e){ return []; } }
+function showSamples(){ $('nSamples').textContent=getSamples().length; }
+function keepSample(x){
+  const a=getSamples(); a.push({time:new Date().toISOString(), ...x}); while(a.length>80) a.shift();
+  try{ localStorage.setItem(SLS, JSON.stringify(a)); }catch(e){ a.splice(0,a.length/2); try{ localStorage.setItem(SLS, JSON.stringify(a)); }catch(_){} }
+  showSamples();
+}
+$('btnSamples').onclick=()=>{
+  const a=getSamples(); if(!a.length){ toast('ยังไม่มีตัวอย่าง'); return; }
+  const data={app:'kp-handwriting', ua:navigator.userAgent, finalText:out.value, samples:a};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  const link=document.createElement('a'); link.href=url; link.download='handwriting-samples-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';
+  document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),5000);
+};
+$('btnSamplesClear').onclick=()=>{ if(confirm('ล้างตัวอย่างลายมือที่เก็บไว้ทั้งหมด?')){ localStorage.removeItem(SLS); showSamples(); } };
+showSamples();
 
 // ---------- copy ----------
 function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
