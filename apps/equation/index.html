@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>เขียนสมการ · KP Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6f7fb; --card:#fff; --ink:#1e1b4b; --muted:#6b7280; --line:#e5e7eb;
+  --accent:#6366f1; --accent-soft:#eef2ff; --ok:#10b981; --warn:#f59e0b; --err:#ef4444;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Sarabun',system-ui,sans-serif;font-size:16px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:20px;font-weight:700}
+header .brand{color:var(--muted);font-size:14px;text-decoration:none}
+main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card h2{margin:0 0 10px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px}
+.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
+#padWrap{position:relative;border:2px dashed #c7d2fe;border-radius:12px;background:#fff;touch-action:none;height:260px}
+#pad{display:block;width:100%;height:100%;border-radius:12px;cursor:crosshair}
+#hint{position:absolute;inset:0;display:grid;place-items:center;color:#a5b4fc;font-size:20px;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button:disabled{opacity:.5;cursor:not-allowed}
+.status{font-size:14px;color:var(--muted)}
+.status.err{color:var(--err)} .status.ok{color:var(--ok)}
+#preview{min-height:110px;display:grid;place-items:center;border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px;overflow-x:auto}
+#preview svg{max-width:100%}
+.latex-row{display:flex;gap:8px;margin-top:10px}
+#latex{flex:1;font-family:ui-monospace,Menlo,monospace;font-size:15px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.keys button{padding:4px 10px;font-size:15px;min-width:38px}
+label{font-size:14px;color:var(--muted)}
+select,input[type=number],input[type=color]{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+main>*,.grid2>*{min-width:0}
+select{max-width:100%}
+.row label{max-width:100%}
+header{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:800px){.grid2{grid-template-columns:1fr}}
+#history{display:flex;flex-wrap:wrap;gap:8px}
+#history .h{border:1px solid var(--line);border-radius:10px;padding:6px 10px;background:#fff;cursor:pointer;max-width:100%;overflow:hidden}
+#history .h:hover{border-color:var(--accent)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:8px;display:none}
+.progress div{height:100%;width:0;background:var(--accent);transition:width .2s}
+</style>
+</head>
+<body>
+<header>
+  <h1>✍️ เขียนสมการ</h1>
+  <a class="brand" href="https://www.kpscience.com/#apps">KP Science · by ครูโกเมน</a>
+</header>
+
+<main>
+  <section class="card">
+    <h2><span class="step">1</span>เขียนสมการด้วยลายมือ</h2>
+    <div id="padWrap">
+      <canvas id="pad"></canvas>
+      <div id="hint">เขียนสมการตรงนี้ เช่น v² = u² + 2as</div>
+    </div>
+    <div class="row">
+      <button id="btnUndo">↶ ย้อน</button>
+      <button id="btnClear">🗑 ล้าง</button>
+      <button id="btnRead" class="primary" disabled>อ่านลายมือ</button>
+      <label><input type="checkbox" id="auto" checked> อ่านอัตโนมัติเมื่อหยุดเขียน</label>
+      <span id="status" class="status">กำลังโหลดระบบอ่านลายมือ…</span>
+    </div>
+    <div class="progress" id="prog"><div></div></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span>ตรวจสมการ (แก้ได้ถ้าอ่านผิด)</h2>
+    <div id="preview"><span class="status">สมการจะแสดงตรงนี้</span></div>
+    <div class="latex-row">
+      <input id="latex" type="text" spellcheck="false" placeholder="โค้ด LaTeX เช่น v^2=u^2+2as">
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="row">
+      <button id="btnPasteEdit">✏️ แก้สมการเดิมจาก Word</button>
+      <span class="status">คลิกรูปสมการใน Word → กด ⌘C → กลับมาหน้านี้แล้วกด ⌘V (หรือปุ่มนี้)</span>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section class="card">
+      <h2><span class="step">3</span>ตั้งขนาดและรูปแบบ</h2>
+      <div class="row">
+        <label>ขนาดตัวหนังสือในเอกสาร
+          <select id="docPt">
+            <option value="12">12 pt</option><option value="14">14 pt</option>
+            <option value="16" selected>16 pt</option><option value="18">18 pt</option><option value="20">20 pt</option>
+          </select>
+        </label>
+        <label>ฟอนต์ในเอกสารเป็น
+          <select id="docFont">
+            <option value="0.78" selected>ฟอนต์ไทยแบบ TH (TH Sarabun New ฯลฯ)</option>
+            <option value="1">Sarabun / ฟอนต์อังกฤษ</option>
+          </select>
+        </label>
+      </div>
+      <div class="row">
+        <label>ฟอนต์สมการ
+          <select id="mfont">
+            <option value="mathjax-fira">Fira (ไม่มีเชิง เข้ากับ Sarabun)</option>
+            <option value="mathjax-newcm">Computer Modern (แบบตำรา)</option>
+            <option value="mathjax-stix2">STIX (แบบ Times)</option>
+            <option value="mathjax-pagella">Pagella (แบบ Palatino)</option>
+          </select>
+        </label>
+        <label>สี <input type="color" id="color" value="#000000"></label>
+      </div>
+      <div class="row">
+        <label>ปรับละเอียด <input type="number" id="tweak" value="100" min="50" max="200" step="5" style="width:70px"> %</label>
+        <span class="status" id="sizeInfo"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="step">4</span>นำไปใช้</h2>
+      <div class="row">
+        <button id="btnCopyImg" class="primary">📋 คัดลอกเป็นรูป (วางใน Word)</button>
+      </div>
+      <div class="row">
+        <button id="btnPng">⬇ ดาวน์โหลด PNG</button>
+        <button id="btnSvg">⬇ ดาวน์โหลด SVG</button>
+        <button id="btnCopyTex">คัดลอก LaTeX</button>
+      </div>
+      <p class="status">วางใน Word แล้วรูปจะมีขนาดพอดีกับตัวหนังสือที่ตั้งไว้ · ถ้าวางแล้วขนาดไม่ตรง ใช้ "ดาวน์โหลด PNG" แล้วลากไฟล์ใส่ Word แทน</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>🕘 สมการที่เขียนล่าสุด (แตะเพื่อใช้ซ้ำ)</h2>
+    <div id="history"><span class="status">ยังไม่มี</span></div>
+  </section>
+</main>
+<footer>© 2026 ครูโกเมน · KP Science · ห้ามแก้ไขขายต่อ</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+// ---------- MathJax config (font chosen before load) ----------
+(function(){
+  const FONTS=['mathjax-fira','mathjax-newcm','mathjax-stix2','mathjax-pagella'];
+  let f='mathjax-fira';
+  try{ const s=localStorage.getItem('eqink-font'); if(FONTS.includes(s)) f=s; }catch(e){}
+  window.__mfont=f;
+  window.MathJax={
+    loader:{ paths:{ [f]: 'https://cdn.jsdelivr.net/npm/@mathjax/'+f+'-font@4.1.3' } },
+    output:{ font:f, fontCache:'local', linebreaks:{ inline:false, automatic:false } },
+    svg:{ fontCache:'local' },
+    startup:{ typeset:false, ready(){ MathJax.startup.defaultReady(); window.dispatchEvent(new Event('mj-ready')); } }
+  };
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@4.1.3/tex-svg.js" defer></script>
+
+<script type="module">
+import { pipeline, RawImage, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1';
+
+const $ = id => document.getElementById(id);
+const MODEL = 'strangelab/pix2text-mfr-1.5-onnx-cache';
+
+// ---------- toast ----------
+let toastT; function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),1800); }
+function setStatus(msg,cls=''){ const s=$('status'); s.textContent=msg; s.className='status '+cls; }
+
+// ---------- drawing pad ----------
+const pad=$('pad'), ctx=pad.getContext('2d');
+let strokes=[], cur=null, dpr=1;
+function resize(){
+  dpr=window.devicePixelRatio||1;
+  const r=pad.getBoundingClientRect();
+  pad.width=Math.round(r.width*dpr); pad.height=Math.round(r.height*dpr);
+  redraw();
+}
+function redraw(){
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,pad.width,pad.height);
+  ctx.lineCap='round'; ctx.lineJoin='round'; ctx.strokeStyle='#111'; ctx.lineWidth=3;
+  for(const s of strokes) drawStroke(ctx,s,0,0,1);
+  $('hint').style.display=strokes.length?'none':'grid';
+}
+function drawStroke(c,s,ox,oy,k){
+  c.beginPath();
+  if(s.length===1){ c.arc((s[0][0]-ox)*k,(s[0][1]-oy)*k,c.lineWidth/2,0,Math.PI*2); c.fillStyle=c.strokeStyle; c.fill(); return; }
+  c.moveTo((s[0][0]-ox)*k,(s[0][1]-oy)*k);
+  for(let i=1;i<s.length;i++) c.lineTo((s[i][0]-ox)*k,(s[i][1]-oy)*k);
+  c.stroke();
+}
+function pt(e){ const r=pad.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
+let autoT;
+pad.addEventListener('pointerdown',e=>{ e.preventDefault(); pad.setPointerCapture(e.pointerId); cur=[pt(e)]; strokes.push(cur); clearTimeout(autoT); redraw(); });
+pad.addEventListener('pointermove',e=>{ if(!cur) return; const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e]; for(const ev of evs) cur.push(pt(ev)); redraw(); });
+const end=()=>{ if(!cur) return; cur=null; scheduleAuto(); };
+pad.addEventListener('pointerup',end); pad.addEventListener('pointercancel',end);
+function scheduleAuto(){ clearTimeout(autoT); if($('auto').checked && ocr) autoT=setTimeout(readInk,900); }
+$('btnUndo').onclick=()=>{ strokes.pop(); redraw(); scheduleAuto(); };
+$('btnClear').onclick=()=>{ strokes=[]; redraw(); };
+addEventListener('resize',resize); resize();
+
+// ---------- crop strokes to an image for the model ----------
+// The model reads thin lines as printed symbols (v→∨, u→∪), so ink is
+// rescaled to a fixed height and drawn with a pen-like stroke weight.
+const INK={height:50, line:4, pad:8};
+function inkToCanvas(opt=INK){
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  for(const s of strokes) for(const [x,y] of s){ x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y); }
+  const w=Math.max(x1-x0,1), h=Math.max(y1-y0,1);
+  // a single line of writing is ~60–80 px tall on the pad; scale by line height, not by total height,
+  // so a tall fraction doesn't shrink its glyphs
+  const lineH=Math.max(h/Math.max(1,Math.round(h/90)),30);
+  const k=opt.height/lineH;
+  const pad_=opt.pad;
+  const c=document.createElement('canvas');
+  c.width=Math.ceil(w*k+pad_*2); c.height=Math.ceil(h*k+pad_*2);
+  const g=c.getContext('2d');
+  g.fillStyle='#fff'; g.fillRect(0,0,c.width,c.height);
+  g.lineCap='round'; g.lineJoin='round'; g.strokeStyle='#000'; g.lineWidth=opt.line;
+  g.translate(pad_,pad_);
+  for(const s of strokes) drawStroke(g,s,x0,y0,k);
+  return c;
+}
+
+// ---------- LaTeX clean-up of model output ----------
+function cleanLatex(t){
+  t=t.trim();
+  // join tokens; keep a space only where a control word is followed by a letter
+  const toks=t.split(/\s+/); let out='';
+  for(const tok of toks){
+    if(out && /\\[a-zA-Z]+$/.test(out) && /^[a-zA-Z]/.test(tok)) out+=' ';
+    out+=tok;
+  }
+  out=out.replace(/\\(?:mathrm|operatorname)\{([a-zA-Z]+)\}/g,(m,w)=>['sin','cos','tan','log','ln','exp'].includes(w)?'\\'+w+' ':m);
+  out=out.replace(/^\\\[|\\\]$/g,'').replace(/^\$+|\$+$/g,'');
+  // strip spacing commands and font wrappers the model sometimes adds
+  out=out.replace(/\\[!;:,>]/g,'').replace(/\\(?:quad|qquad)(?![a-zA-Z])/g,'');
+  // handwriting has no font style: unwrap font commands, keeping their content (innermost first)
+  for(let i=0;i<4;i++) out=out.replace(/\\(?:mathtt|mathsf|textsc|textrm|mathrm|mathit|mathbf|boldsymbol|textit|textbf|mathcal|mathscr)\{((?:[^{}]|\{[^{}]*\})*)\}/g,'$1');
+  // letters the model mistakes for operator symbols when written by hand
+  // (a following letter needs a separating space, or "\alpha"+"t" would fuse into "\alphat")
+  const LETTER={vee:'v',cup:'u',wp:'p',dagger:'t'};
+  out=out.replace(/\\(vee|cup|wp|dagger)(?![a-zA-Z])/g,(m,w)=>' '+LETTER[w]);
+  // keep a space only where it ends a control word ("\sin x"); drop the rest
+  out=out.replace(/(?<!\\[a-zA-Z]+)\s+/g,'');
+  // drop stray grouping braces like {s}={\frac..} (only where they can't be an argument or a base of ^/_)
+  out=out.replace(/(^|[=+\-(])\{([^{}\\]*)\}(?![\^_])/g,'$1$2');
+  out=out.replace(/\{\\(?:sf|tt|rm|it|bf)\s*([^{}]*)\}/g,'{$1}').replace(/\\(?:sf|tt|rm|it|bf)(?![a-zA-Z])\s*/g,'');
+  out=out.replace(/[\^_]\{\}/g,'').replace(/\\left\(/g,'(').replace(/\\right\)/g,')');
+  out=out.replace(/[.,]$/,'');
+  return out.trim();
+}
+
+// ---------- model ----------
+let ocr=null, busy=false;
+async function loadModel(){
+  const prog=$('prog'), bar=prog.firstElementChild; prog.style.display='block';
+  const files={};
+  try{
+    ocr=await pipeline('image-to-text',MODEL,{
+      subfolder:'', dtype:'fp32', device:'wasm',
+      progress_callback:p=>{
+        if(p.status==='progress'&&p.total){ files[p.file]=[p.loaded,p.total];
+          let a=0,b=0; for(const v of Object.values(files)){a+=v[0];b+=v[1];}
+          bar.style.width=(100*a/b).toFixed(0)+'%';
+          setStatus(`กำลังโหลดระบบอ่านลายมือ ${(a/1e6).toFixed(0)}/${(b/1e6).toFixed(0)} MB (ครั้งแรกครั้งเดียว)`);
+        }
+      }
+    });
+    prog.style.display='none';
+    $('btnRead').disabled=false;
+    setStatus('พร้อมแล้ว · เขียนสมการได้เลย','ok');
+    if(strokes.length) scheduleAuto();
+  }catch(e){
+    console.error(e); setStatus('โหลดระบบอ่านลายมือไม่สำเร็จ: '+e.message+' · ยังพิมพ์ LaTeX เองได้','err');
+  }
+}
+async function readInk(){
+  if(!ocr||busy||!strokes.length) return;
+  busy=true; $('btnRead').disabled=true; setStatus('กำลังอ่านลายมือ…');
+  const t0=performance.now();
+  try{
+    const c=inkToCanvas();
+    const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const img=await RawImage.fromBlob(blob);
+    const out=await ocr(img,{max_new_tokens:256});
+    const tex=cleanLatex(out[0].generated_text);
+    $('latex').value=tex; render();
+    setStatus(`อ่านเสร็จ (${((performance.now()-t0)/1000).toFixed(1)} วินาที) · ถ้าผิดแก้ในช่องด้านล่างได้`,'ok');
+  }catch(e){ console.error(e); setStatus('อ่านไม่สำเร็จ: '+e.message,'err'); }
+  busy=false; $('btnRead').disabled=false;
+}
+$('btnRead').onclick=readInk;
+
+// ---------- quick keys ----------
+const KEYS=[['½','\\frac{}{}'],['√','\\sqrt{}'],['x²','^{2}'],['xₙ','_{}'],['Δ','\\Delta '],['θ','\\theta '],['ω','\\omega '],['λ','\\lambda '],['μ','\\mu '],['ρ','\\rho '],['π','\\pi '],['α','\\alpha '],['Σ','\\sum '],['×','\\times '],['÷','\\div '],['±','\\pm '],['≈','\\approx '],['→','\\rightarrow '],['เวกเตอร์','\\vec{}'],['°','^{\\circ}'],['sin','\\sin '],['cos','\\cos '],['log','\\log ']];
+for(const [lab,ins] of KEYS){ const b=document.createElement('button'); b.textContent=lab; b.onclick=()=>insert(ins); $('keys').append(b); }
+function insert(s){
+  const el=$('latex'); const a=el.selectionStart??el.value.length, b=el.selectionEnd??a;
+  el.value=el.value.slice(0,a)+s+el.value.slice(b);
+  const brace=s.indexOf('{}'); const pos=a+(brace>=0?brace+1:s.length);
+  el.focus(); el.setSelectionRange(pos,pos); render();
+}
+
+// ---------- rendering ----------
+let lastSvg=null;
+const mjReady=new Promise(r=>{ if(window.MathJax&&MathJax.tex2svgPromise) r(); else addEventListener('mj-ready',r,{once:true}); });
+$('mfont').value=window.__mfont;
+$('mfont').onchange=e=>{ try{localStorage.setItem('eqink-font',e.target.value);}catch(_){} sessionSave(); location.reload(); };
+function sessionSave(){ try{ sessionStorage.setItem('eqink-latex',$('latex').value); }catch(_){} }
+try{ const s=sessionStorage.getItem('eqink-latex'); if(s) $('latex').value=s; }catch(_){}
+
+let renderT;
+$('latex').addEventListener('input',()=>{ clearTimeout(renderT); renderT=setTimeout(render,250); });
+for(const id of ['docPt','docFont','tweak','color']) $(id).addEventListener('input',()=>{ saveSettings(); render(); });
+
+function targetEmPt(){
+  // equation em-size in pt that visually matches the document text
+  return (+$('docPt').value) * (+$('docFont').value) * (+$('tweak').value/100);
+}
+async function render(){
+  await mjReady;
+  const tex=$('latex').value.trim();
+  const pv=$('preview');
+  if(!tex){ pv.innerHTML='<span class="status">สมการจะแสดงตรงนี้</span>'; lastSvg=null; $('sizeInfo').textContent=''; return; }
+  try{
+    MathJax.texReset();
+    const node=await MathJax.tex2svgPromise(tex,{display:true});
+    const svgs=node.querySelectorAll(':scope > svg, :scope svg:not(svg svg)');
+    if(svgs.length!==1) throw new Error('แสดงผลสมการไม่ได้');
+    const svg=svgs[0];
+    if(svg.querySelector('[data-mjx-error], merror')) throw new Error(svg.textContent||'LaTeX ผิด');
+    lastSvg=svg;
+    const show=svg.cloneNode(true); show.style.fontSize='34px'; show.style.color=$('color').value;
+    pv.innerHTML=''; pv.append(show);
+    const {wPt,hPt}=svgSizePt(svg);
+    $('sizeInfo').textContent=`ขนาดเมื่อวาง: ${(wPt/72*2.54).toFixed(1)} × ${(hPt/72*2.54).toFixed(1)} ซม.`;
+    sessionSave(); schedulePrepare();
+  }catch(e){
+    pv.innerHTML='<span class="status err">โค้ดสมการยังไม่สมบูรณ์: '+String(e.message||e).slice(0,80)+'</span>'; lastSvg=null;
+  }
+}
+// MathJax viewBox units are 1000/em. Its viewBox can be a little smaller than the real glyphs
+// (tops of fractions, radicals), so the true ink box is measured by drawing the shapes once at
+// low resolution with a wide margin and scanning for painted pixels.
+const MARGIN=60; // 0.06 em of white space around the ink
+function paddedViewBox(svg){
+  if(svg.__vb) return svg.__vb;
+  const [x,y,w,h]=svg.getAttribute('viewBox').split(/\s+/).map(Number);
+  let vb=[x-150,y-150,w+300,h+300]; // safe guess if measuring fails
+  try{
+    const M=600, k=0.25; // px per unit
+    const X=x-M, Y=y-M, W=w+2*M, H=h+2*M;
+    const c=document.createElement('canvas'); c.width=Math.ceil(W*k); c.height=Math.ceil(H*k);
+    const g=c.getContext('2d'); g.scale(k,k); g.translate(-X,-Y); g.fillStyle=g.strokeStyle='#000';
+    drawSvgShapes(svg,g);
+    const d=g.getImageData(0,0,c.width,c.height).data;
+    let x0=c.width,y0=c.height,x1=-1,y1=-1;
+    for(let j=0;j<c.height;j++) for(let i=0;i<c.width;i++) if(d[(j*c.width+i)*4+3]>8){ if(i<x0)x0=i; if(i>x1)x1=i; if(j<y0)y0=j; if(j>y1)y1=j; }
+    if(x1>=0){
+      const m=MARGIN+1/k;
+      vb=[X+x0/k-m, Y+y0/k-m, (x1-x0+1)/k+2*m, (y1-y0+1)/k+2*m];
+    }
+  }catch(e){ console.warn('measure failed:',e.message); }
+  svg.__vb=vb; return vb;
+}
+function svgSizePt(svg){
+  const vb=paddedViewBox(svg);
+  const em=targetEmPt();
+  return { wPt: vb[2]/1000*em, hPt: vb[3]/1000*em, vb };
+}
+function standaloneSvg(){
+  const svg=lastSvg.cloneNode(true);
+  const {wPt,hPt,vb}=svgSizePt(lastSvg);
+  svg.setAttribute('viewBox',vb.join(' '));
+  svg.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  svg.setAttribute('xmlns:xlink','http://www.w3.org/1999/xlink');
+  svg.setAttribute('width',wPt.toFixed(2)+'pt'); svg.setAttribute('height',hPt.toFixed(2)+'pt');
+  svg.removeAttribute('style');
+  const col=$('color').value;
+  svg.setAttribute('color',col); svg.setAttribute('fill',col); svg.setAttribute('stroke',col);
+  let s=new XMLSerializer().serializeToString(svg).replace(/currentColor/g,col);
+  return {s,wPt,hPt};
+}
+const SCALE=4; // render 4× for crisp print (384 dpi)
+// Draw MathJax's SVG straight onto the canvas as Path2D shapes. Safari refuses to export a canvas
+// that had an SVG <img> drawn on it, so the image route is only a fallback.
+function parseTransform(ctx,t){
+  if(!t) return;
+  for(const m of t.matchAll(/(\w+)\s*\(([^)]*)\)/g)){
+    const a=m[2].split(/[\s,]+/).filter(Boolean).map(Number);
+    if(m[1]==='translate') ctx.translate(a[0],a[1]||0);
+    else if(m[1]==='scale') ctx.scale(a[0],a.length>1?a[1]:a[0]);
+    else if(m[1]==='matrix') ctx.transform(a[0],a[1],a[2],a[3],a[4],a[5]);
+    else if(m[1]==='rotate') ctx.rotate(a[0]*Math.PI/180);
+    else throw new Error('transform '+m[1]);
+  }
+}
+function drawSvgShapes(root,ctx){
+  const byId=id=>root.querySelector('[id="'+id.replace(/"/g,'')+'"]');
+  const walk=node=>{
+    for(const el of node.children){
+      const tag=el.localName;
+      if(tag==='defs'||tag==='title'||tag==='desc') continue;
+      ctx.save();
+      parseTransform(ctx,el.getAttribute('transform'));
+      if(tag==='g'||tag==='a') walk(el);
+      else if(tag==='use'){
+        const href=(el.getAttribute('href')||el.getAttributeNS('http://www.w3.org/1999/xlink','href')||'').replace(/^#/,'');
+        ctx.translate(+el.getAttribute('x')||0,+el.getAttribute('y')||0);
+        const ref=byId(href); if(!ref) throw new Error('use '+href);
+        if(ref.localName==='path') ctx.fill(new Path2D(ref.getAttribute('d')));
+        else { ctx.save(); walk({children:[ref]}); ctx.restore(); }
+      }
+      else if(tag==='path'){ const d=el.getAttribute('d'); if(d) ctx.fill(new Path2D(d)); }
+      else if(tag==='rect') ctx.fillRect(+el.getAttribute('x')||0,+el.getAttribute('y')||0,+el.getAttribute('width')||0,+el.getAttribute('height')||0);
+      else if(tag==='line'){ ctx.lineWidth=+el.getAttribute('stroke-width')||60; ctx.beginPath(); ctx.moveTo(+el.getAttribute('x1'),+el.getAttribute('y1')); ctx.lineTo(+el.getAttribute('x2'),+el.getAttribute('y2')); ctx.stroke(); }
+      else throw new Error('unsupported <'+tag+'>'); // e.g. nested <svg>, <text> → use image fallback
+      ctx.restore();
+    }
+  };
+  walk(root);
+}
+function renderDirect(c,wPx,hPx){
+  const {vb}=svgSizePt(lastSvg);
+  const g=c.getContext('2d');
+  g.save();
+  g.scale(wPx/vb[2],hPx/vb[3]); g.translate(-vb[0],-vb[1]);
+  g.fillStyle=g.strokeStyle=$('color').value;
+  drawSvgShapes(lastSvg,g);
+  g.restore();
+}
+async function renderViaImage(c,wPx,hPx){
+  const {s}=standaloneSvg();
+  const img=new Image(); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);
+  await img.decode();
+  c.getContext('2d').drawImage(img,0,0,wPx,hPx);
+}
+async function makePng(){
+  const {wPt,hPt}=svgSizePt(lastSvg);
+  const wPx=Math.ceil(wPt/72*96*SCALE), hPx=Math.ceil(hPt/72*96*SCALE);
+  let c=document.createElement('canvas'); c.width=wPx; c.height=hPx;
+  try{ renderDirect(c,wPx,hPx); }
+  catch(e){ console.warn('direct draw failed, using image route:',e.message); c=document.createElement('canvas'); c.width=wPx; c.height=hPx; await renderViaImage(c,wPx,hPx); }
+  const blob=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('สร้างรูปไม่ได้')),'image/png'));
+  const withDpi=await setPngDpi(blob,96*SCALE);
+  return {blob:withDpi, wPx, hPx, w96:Math.round(wPx/SCALE), h96:Math.round(hPx/SCALE)};
+}
+// insert a pHYs chunk so Word/Pages place the image at its true physical size
+async function setPngDpi(blob,dpi){
+  const buf=new Uint8Array(await blob.arrayBuffer());
+  const ppm=Math.round(dpi/0.0254);
+  const data=new Uint8Array(9); const dv=new DataView(data.buffer);
+  dv.setUint32(0,ppm); dv.setUint32(4,ppm); data[8]=1;
+  const type=new TextEncoder().encode('pHYs');
+  const crc=crc32(new Uint8Array([...type,...data]));
+  const chunk=new Uint8Array(4+4+9+4); const cv=new DataView(chunk.buffer);
+  cv.setUint32(0,9); chunk.set(type,4); chunk.set(data,8); cv.setUint32(17,crc);
+  // strip existing pHYs, insert after IHDR (8 sig + 25 IHDR)
+  const parts=[buf.slice(0,33)]; let p=33;
+  while(p<buf.length){ const len=new DataView(buf.buffer,p,4).getUint32(0); const t=String.fromCharCode(...buf.slice(p+4,p+8)); const end=p+12+len; if(t!=='pHYs') parts.push(buf.slice(p,end)); p=end; }
+  parts.splice(1,0,chunk);
+  parts.splice(parts.length-1,0,pngMetaChunk()); // before IEND
+  return new Blob(parts,{type:'image/png'});
+}
+const CRC_T=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xffffffff;for(const x of b)c=CRC_T[(c^x)&255]^(c>>>8);return (c^0xffffffff)>>>0;}
+
+// ---------- equation code embedded in copied images (for re-editing) ----------
+function metaObj(){ return {v:1,latex:$('latex').value.trim(),docPt:$('docPt').value,docFont:$('docFont').value,tweak:$('tweak').value,color:$('color').value,font:window.__mfont}; }
+function b64e(s){ return btoa(String.fromCharCode(...new TextEncoder().encode(s))); }
+function b64d(s){ return new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0))); }
+function encodeMeta(){ return 'KPEQ:'+b64e(JSON.stringify(metaObj())); }
+function findMeta(text){
+  const m=/KPEQ:([A-Za-z0-9+/=]+)/.exec(text||''); if(!m) return null;
+  try{ const o=JSON.parse(b64d(m[1])); return o&&typeof o.latex==='string'?o:null; }catch(_){ return null; }
+}
+// iTXt chunk "kpeq" inside the PNG itself (survives saving the file / drag & drop)
+function pngMetaChunk(){
+  const kw=new TextEncoder().encode('kpeq'), txt=new TextEncoder().encode(JSON.stringify(metaObj()));
+  const data=new Uint8Array(kw.length+5+txt.length); data.set(kw,0); data.set(txt,kw.length+5); // \0 comp=0 method=0 lang\0 transkw\0
+  const type=new TextEncoder().encode('iTXt');
+  const chunk=new Uint8Array(12+data.length); const v=new DataView(chunk.buffer);
+  v.setUint32(0,data.length); chunk.set(type,4); chunk.set(data,8);
+  v.setUint32(8+data.length,crc32(new Uint8Array([...type,...data]))); return chunk;
+}
+async function readPngMeta(blob){
+  const b=new Uint8Array(await blob.arrayBuffer()); if(b[1]!==0x50||b[2]!==0x4e) return null;
+  let p=8;
+  while(p+8<=b.length){ const len=new DataView(b.buffer,p,4).getUint32(0); const t=String.fromCharCode(...b.slice(p+4,p+8));
+    if(t==='iTXt'){ const d=b.slice(p+8,p+8+len); const kw=new TextDecoder().decode(d.slice(0,4)); if(kw==='kpeq'&&d[4]===0){ let q=7; while(d[q]!==0)q++; q++; while(d[q]!==0)q++; q++; try{ return JSON.parse(new TextDecoder().decode(d.slice(q))); }catch(_){ return null; } } }
+    if(t==='IEND') break; p+=12+len; }
+  return null;
+}
+function loadMeta(o){
+  for(const k of ['docPt','docFont','tweak','color']) if(o[k]!=null&&$(k)) $(k).value=o[k];
+  saveSettings();
+  $('latex').value=o.latex;
+  if(o.font&&o.font!==window.__mfont&&['mathjax-fira','mathjax-newcm','mathjax-stix2','mathjax-pagella'].includes(o.font)){
+    try{ localStorage.setItem('eqink-font',o.font); }catch(_){} sessionSave(); location.reload(); return;
+  }
+  render(); scrollTo({top:0,behavior:'smooth'});
+  toast('เปิดสมการเดิมมาแก้แล้ว · แก้เสร็จกด "คัดลอกเป็นรูป" แล้ววางทับของเดิมใน Word');
+}
+async function metaFromItems({html,files}){
+  const m=findMeta(html); if(m) return m;
+  for(const f of files||[]) if(f.type==='image/png'){ const x=await readPngMeta(f); if(x) return x; }
+  return null;
+}
+// ⌘V anywhere on the page
+document.addEventListener('paste',async e=>{
+  const cd=e.clipboardData; if(!cd) return;
+  const html=cd.getData('text/html'); const files=[...cd.files];
+  const quick=findMeta(html);
+  if(!quick&&!files.some(f=>f.type==='image/png')) return; // ordinary text paste into the LaTeX box
+  e.preventDefault();
+  const m=quick||await metaFromItems({files});
+  if(m) loadMeta(m); else toast('รูปนี้ไม่ได้มาจากเว็บนี้ จึงเปิดแก้ไม่ได้');
+});
+// dropping a saved PNG onto the page
+addEventListener('dragover',e=>e.preventDefault());
+addEventListener('drop',async e=>{ e.preventDefault(); const m=await metaFromItems({html:e.dataTransfer.getData('text/html'),files:[...e.dataTransfer.files]}); if(m) loadMeta(m); else toast('ไฟล์นี้ไม่มีข้อมูลสมการ'); });
+// button for touch devices (no ⌘V): read the clipboard on request
+$('btnPasteEdit').onclick=async()=>{
+  try{
+    const items=await navigator.clipboard.read(); let html='', files=[];
+    for(const it of items){
+      if(it.types.includes('text/html')) html+=await (await it.getType('text/html')).text();
+      if(it.types.includes('image/png')) files.push(await it.getType('image/png'));
+    }
+    const m=await metaFromItems({html,files});
+    if(m) loadMeta(m); else toast('ในคลิปบอร์ดไม่มีสมการจากเว็บนี้ · คลิกรูปสมการใน Word แล้วกด ⌘C ก่อน');
+  }catch(e){ console.error(e); toast('อ่านคลิปบอร์ดไม่ได้ · ลองกด ⌘V ที่หน้านี้แทน'); }
+};
+
+function need(){ if(!lastSvg){ toast('ยังไม่มีสมการ'); return false; } return true; }
+function fileName(){ return 'สมการ-'+new Date().toISOString().slice(11,19).replace(/:/g,''); }
+function download(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),2000); }
+
+// ---- copy as image ----
+// Browsers (Safari/iPad especially) only allow a clipboard write that starts right inside the
+// click. So the image is prepared in advance whenever the equation or size changes, and the click
+// hands it over immediately.
+let prepared=null, prepareT;
+function copyKey(){ return [$('latex').value.trim(),$('docPt').value,$('docFont').value,$('tweak').value,$('color').value,window.__mfont].join('|'); }
+async function prepareCopy(){
+  const key=copyKey();
+  const {blob,w96,h96}=await makePng();
+  const dataUrl=await new Promise(r=>{const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(blob);});
+  const {wPt,hPt}=svgSizePt(lastSvg);
+  // the alt text carries the equation code: Word keeps it when the picture is copied back out,
+  // which is how "paste into this page to edit" finds the original equation
+  const alt=($('latex').value.trim()+' ‖ '+encodeMeta()).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  const html=`<img src="${dataUrl}" width="${w96}" height="${h96}" style="width:${wPt.toFixed(2)}pt;height:${hPt.toFixed(2)}pt;vertical-align:middle" alt="${alt}">`;
+  prepared={key,blob,dataUrl,html,w96,h96};
+  return prepared;
+}
+function schedulePrepare(){ clearTimeout(prepareT); prepared=null; if(lastSvg) prepareT=setTimeout(()=>prepareCopy().catch(console.error),150); }
+function ready(){ return prepared&&prepared.key===copyKey()?Promise.resolve(prepared):prepareCopy(); }
+// last resort for browsers without ClipboardItem: select a real <img> and use the old copy command
+function legacyCopy(p){
+  const box=document.createElement('div'); box.contentEditable='true';
+  box.style.cssText='position:fixed;left:-9999px;top:0';
+  box.innerHTML=p.html; document.body.append(box);
+  const r=document.createRange(); r.selectNodeContents(box);
+  const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
+  sel.removeAllRanges(); box.remove(); return ok;
+}
+function copied(){ addHistory(); toast('คัดลอกแล้ว · ไปกด ⌘V (หรือ Ctrl+V) ใน Word ได้เลย'); }
+function copyFailed(e){ console.error(e); toast('เบราว์เซอร์นี้ไม่ยอมให้คัดลอกรูป · ใช้ปุ่มดาวน์โหลด PNG แทน'); }
+$('btnCopyImg').onclick=()=>{
+  if(!need()) return;
+  const p=ready();
+  if(navigator.clipboard&&navigator.clipboard.write&&window.ClipboardItem){
+    // pass promises so the write call itself happens synchronously inside the click
+    const items={'image/png':p.then(x=>x.blob)};
+    if(!ClipboardItem.supports||ClipboardItem.supports('text/html')) items['text/html']=p.then(x=>new Blob([x.html],{type:'text/html'}));
+    navigator.clipboard.write([new ClipboardItem(items)]).then(copied,e=>{
+      if(prepared&&legacyCopy(prepared)) copied(); else copyFailed(e);
+    });
+  }else if(prepared&&prepared.key===copyKey()&&legacyCopy(prepared)) copied();
+  else copyFailed(new Error('no clipboard API'));
+};
+$('btnPng').onclick=async()=>{ if(!need())return; const {blob}=await makePng(); download(blob,fileName()+'.png'); addHistory(); };
+$('btnSvg').onclick=()=>{ if(!need())return; const {s}=standaloneSvg(); download(new Blob([s],{type:'image/svg+xml'}),fileName()+'.svg'); addHistory(); };
+$('btnCopyTex').onclick=async()=>{ const t=$('latex').value.trim(); if(!t)return toast('ยังไม่มีสมการ'); await navigator.clipboard.writeText(t); addHistory(); toast('คัดลอก LaTeX แล้ว'); };
+
+// ---------- history & settings ----------
+function loadHist(){ try{ return JSON.parse(localStorage.getItem('eqink-hist')||'[]'); }catch(_){ return []; } }
+function addHistory(){
+  const t=$('latex').value.trim(); if(!t) return;
+  let h=loadHist().filter(x=>x!==t); h.unshift(t); h=h.slice(0,24);
+  try{ localStorage.setItem('eqink-hist',JSON.stringify(h)); }catch(_){}
+  showHist();
+}
+async function showHist(){
+  const h=loadHist(), box=$('history');
+  if(!h.length){ box.innerHTML='<span class="status">ยังไม่มี</span>'; return; }
+  await mjReady; box.innerHTML='';
+  for(const t of h){
+    const d=document.createElement('div'); d.className='h'; d.title=t;
+    try{ MathJax.texReset(); const n=await MathJax.tex2svgPromise(t,{display:false}); n.style.fontSize='18px'; d.append(n); }catch(_){ d.textContent=t; }
+    d.onclick=()=>{ $('latex').value=t; render(); scrollTo({top:0,behavior:'smooth'}); };
+    box.append(d);
+  }
+}
+function saveSettings(){ try{ localStorage.setItem('eqink-set',JSON.stringify({docPt:$('docPt').value,docFont:$('docFont').value,tweak:$('tweak').value,color:$('color').value})); }catch(_){} }
+try{ const s=JSON.parse(localStorage.getItem('eqink-set')||'null'); if(s) for(const k in s) if($(k)) $(k).value=s[k]; }catch(_){}
+
+render(); showHist(); loadModel();
+</script>
+</body>
+</html>
