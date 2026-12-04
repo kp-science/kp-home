@@ -27,6 +27,8 @@ main{max-width:1100px;margin:0 auto;padding:16px;display:grid;gap:16px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 14px;border-radius:10px;cursor:pointer}
 button:hover{border-color:var(--accent)}
+button.tool.on{background:#eef2ff;border-color:var(--accent);color:#4338ca;font-weight:600}
+#pad.erasing{cursor:cell}
 button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 button:disabled{opacity:.5;cursor:not-allowed}
 .status{font-size:14px;color:var(--muted)}
@@ -69,6 +71,8 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
       <div id="hint">เขียนสมการตรงนี้ เช่น v² = u² + 2as</div>
     </div>
     <div class="row">
+      <button id="btnPen" class="tool on" aria-pressed="true">✏️ ปากกา</button>
+      <button id="btnEraser" class="tool" aria-pressed="false">🧽 ยางลบ</button>
       <button id="btnUndo">↶ ย้อน</button>
       <button id="btnClear">🗑 ล้าง</button>
       <button id="btnRead" class="primary" disabled>อ่านลายมือ</button>
@@ -204,29 +208,60 @@ function drawStroke(c,s,ox,oy,k){
 let padRect=null, autoT, inkVer=0, curId=null, curType='';
 // palm rejection: once a pen (Apple Pencil) has touched the pad, fingers and the resting hand no longer draw
 let penMode=false;
+// eraser: rubbing over a line removes that whole line · undo history keeps whole snapshots
+let eraseMode=false, hist=[];
+const ERASE_R=12;
+function snapshot(){ hist.push(strokes.slice()); if(hist.length>100) hist.shift(); }
+function segDist(px,py,a,b){
+  const dx=b[0]-a[0], dy=b[1]-a[1], L=dx*dx+dy*dy;
+  const t=L?Math.max(0,Math.min(1,((px-a[0])*dx+(py-a[1])*dy)/L)):0;
+  return Math.hypot(px-a[0]-t*dx, py-a[1]-t*dy);
+}
+function eraseAlong(a,b){
+  // check the eraser's path (a→b) in small steps so fast rubs don't skip lines
+  const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4));
+  const keep=strokes.filter(s=>{
+    for(let k=0;k<=n;k++){ const x=a[0]+(b[0]-a[0])*k/n, y=a[1]+(b[1]-a[1])*k/n;
+      if(s.length===1){ if(Math.hypot(x-s[0][0],y-s[0][1])<ERASE_R) return false; continue; }
+      for(let i=1;i<s.length;i++) if(segDist(x,y,s[i-1],s[i])<ERASE_R) return false; }
+    return true;
+  });
+  if(keep.length!==strokes.length){ strokes=keep; cur.erased=true; redraw(); }
+}
+function setEraser(on){
+  eraseMode=on; $('btnEraser').classList.toggle('on',on); $('btnPen').classList.toggle('on',!on);
+  $('btnEraser').setAttribute('aria-pressed',on); $('btnPen').setAttribute('aria-pressed',!on);
+  pad.classList.toggle('erasing',on);
+}
 function xy(cx,cy){ const r=padRect||pad.getBoundingClientRect(); return [cx-r.left,cy-r.top]; }
 function startStroke(id,type,p){
   if(type==='pen' && !penMode) penMode=true;
   if(penMode && type==='touch') return false;
   if(cur){
     // the hand landed first and started a line: drop it and let the pen write
-    if(type==='pen' && curType!=='pen'){ strokes.pop(); cur=null; redraw(); }
+    if(type==='pen' && curType!=='pen'){ if(!cur.erase){ strokes.pop(); hist.pop(); redraw(); } cur=null; }
     else return false;
   }
-  curId=id; curType=type;
-  padRect=pad.getBoundingClientRect(); cur=[xy(...p)]; strokes.push(cur); clearTimeout(autoT);
+  curId=id; curType=type; padRect=pad.getBoundingClientRect(); clearTimeout(autoT);
+  if(eraseMode){ snapshot(); cur=[]; cur.erase=true; cur.last=xy(...p); eraseAlong(cur.last,cur.last); return true; }
+  snapshot(); cur=[xy(...p)]; strokes.push(cur);
   if(strokes.length===1) $('hint').style.display='none';
   ctx.beginPath(); ctx.arc(cur[0][0],cur[0][1],ctx.lineWidth/2,0,Math.PI*2); ctx.fillStyle=ctx.strokeStyle; ctx.fill();
   return true;
 }
 function extendStroke(pts){
+  if(cur.erase){ for(const p of pts){ const q=xy(...p); eraseAlong(cur.last,q); cur.last=q; } return; }
   const n=cur.length; for(const p of pts) cur.push(xy(...p));
   if(cur.length===n) return;
   ctx.beginPath(); ctx.moveTo(cur[n-1][0],cur[n-1][1]);
   for(let i=n;i<cur.length;i++) ctx.lineTo(cur[i][0],cur[i][1]);
   ctx.stroke();
 }
-function endStroke(){ cur=null; curId=null; padRect=null; inkVer++; scheduleAuto(); }
+function endStroke(){
+  if(cur.erase && !cur.erased){ hist.pop(); cur=null; curId=null; padRect=null; return; }  // rubbed nothing
+  cur=null; curId=null; padRect=null; inkVer++;
+  scheduleAuto();
+}
 
 const TOUCH=('ontouchstart' in window);
 // pointer events: mouse always; pens/fingers only where there are no touch events
@@ -260,8 +295,10 @@ padWrap.addEventListener('touchmove',e=>{
 const tend=e=>{ if(!cur) return; for(const t of e.changedTouches) if('t'+t.identifier===curId){ extendStroke([[t.clientX,t.clientY]]); endStroke(); } };
 padWrap.addEventListener('touchend',tend); padWrap.addEventListener('touchcancel',tend);
 function scheduleAuto(){ clearTimeout(autoT); if($('auto').checked && ocr && strokes.length) autoT=setTimeout(readInk,900); }
-$('btnUndo').onclick=()=>{ strokes.pop(); inkVer++; redraw(); scheduleAuto(); };
-$('btnClear').onclick=()=>{ strokes=[]; inkVer++; redraw(); };
+$('btnUndo').onclick=()=>{ if(!hist.length) return; strokes=hist.pop(); inkVer++; redraw(); scheduleAuto(); };
+$('btnClear').onclick=()=>{ if(!strokes.length) return; snapshot(); strokes=[]; inkVer++; redraw(); };
+$('btnPen').onclick=()=>setEraser(false);
+$('btnEraser').onclick=()=>setEraser(true);
 addEventListener('resize',resize); resize();
 
 // ---------- crop strokes to an image for the model ----------
