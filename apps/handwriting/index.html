@@ -40,6 +40,11 @@ select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8
 #out{width:100%;min-height:220px;resize:vertical;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-family:'Sarabun';font-size:16pt;line-height:1.5;color:#000;background:#fff}
 #out:focus{outline:2px solid #c7d2fe}
 .edit button{min-width:44px}
+#tail{display:flex;align-items:baseline;gap:8px;margin-top:8px;padding:6px 12px;border-radius:10px;background:var(--accent-soft);cursor:pointer;min-height:42px;overflow:hidden}
+#tail .lbl{flex:none;font-size:13px;color:var(--muted)}
+#tailText{flex:1;min-width:0;font-size:22px;white-space:nowrap;overflow:hidden;text-align:right;color:#000}
+#tailText:empty::after{content:'ยังไม่มี';font-size:15px;color:var(--muted)}
+#tailText .new{background:#fde68a;border-radius:4px}
 .tips{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:#fffbeb;color:#92400e;font-size:14px;line-height:1.6}
 .samples{border-top:1px dashed var(--line);padding-top:10px}
 .samples button{padding:4px 10px;font-size:14px}
@@ -62,6 +67,7 @@ footer{text-align:center;color:var(--muted);font-size:13px;padding:16px}
       <canvas id="pad"></canvas>
       <div id="hint">เขียนภาษาไทยตรงนี้ แล้วหยุดสักครู่ ระบบจะแปลงให้เอง</div>
     </div>
+    <div id="tail" title="แตะเพื่อไปที่กล่องข้อความ"><span class="lbl">ข้อความ:</span><span id="tailText"></span></div>
     <div class="row">
       <button id="btnUndo">↶ ย้อนเส้น</button>
       <button id="btnClearPad">🗑 ล้างช่องเขียน</button>
@@ -170,11 +176,20 @@ if(saved.text) out.value=saved.text;
 for(const k of ['font','size','wait']) if(saved[k]) $(k).value=saved[k];
 for(const k of ['auto','autoSpace']) if(k in saved) $(k).checked=saved[k];
 function save(){
+  showTail();
   localStorage.setItem(LS, JSON.stringify({text:out.value,font:$('font').value,size:$('size').value,wait:$('wait').value,auto:$('auto').checked,autoSpace:$('autoSpace').checked}));
 }
 for(const k of ['font','size','wait','auto','autoSpace']) $(k).addEventListener('change',()=>{ save(); applyFont(); });
 out.addEventListener('input',()=>{ last=null; save(); });
 
+function showTail(){
+  const t=$('tailText'); if(!t) return;
+  const v=out.value.replace(/\n/g,' ⏎ '), n=last&&out.value.substr(last.start,last.text.length)===last.text?last.text.length:0;
+  const tail=v.slice(-70), k=Math.min(n, tail.length);
+  const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  t.innerHTML=k && last.start+last.text.length===out.value.length ? esc(tail.slice(0,tail.length-k))+'<span class="new">'+esc(tail.slice(-k))+'</span>' : esc(tail);
+}
+$('tail').onclick=()=>{ out.scrollIntoView({behavior:'smooth',block:'center'}); };
 // ---------- font preview ----------
 function fontInstalled(name){
   const c=document.createElement('canvas').getContext('2d'), s='กขคงจฉ ภาษาไทย abcmwil 123';
@@ -200,6 +215,8 @@ applyFont();
 // ---------- drawing pad ----------
 const pad=$('pad'), ctx=pad.getContext('2d',{desynchronized:true});
 let strokes=[], cur=null, dpr=1, t0=0, autoT=null, busy=false;
+// writing that has been converted stays on the pad in light colour, labelled with what it was read as
+let ghosts=[];
 function resize(){
   dpr=window.devicePixelRatio||1;
   const r=pad.getBoundingClientRect();
@@ -213,14 +230,25 @@ function redraw(){
   // writing guide lines
   ctx.strokeStyle='#eef2ff'; ctx.lineWidth=1;
   for(const y of [h*0.3,h*0.7]){ ctx.beginPath(); ctx.moveTo(10,y); ctx.lineTo(w-10,y); ctx.stroke(); }
-  ctx.strokeStyle='#1e1b4b'; ctx.lineWidth=3.5; ctx.lineCap='round'; ctx.lineJoin='round';
-  for(const s of strokes){
+  ctx.lineWidth=3.5; ctx.lineCap='round'; ctx.lineJoin='round';
+  ctx.strokeStyle='#cbd5e1';
+  for(const g of ghosts) for(const s of g.strokes) line(s);
+  for(const g of ghosts){
+    ctx.font='600 20px Sarabun, sans-serif';
+    const tw=ctx.measureText(g.text).width, x=Math.max(4,Math.min(g.box[0], w-tw-14));
+    let y=g.box[1]-30; if(y<2) y=Math.min(h-28, g.box[3]+4);
+    ctx.fillStyle='rgba(238,242,255,.95)'; ctx.beginPath(); ctx.roundRect(x,y,tw+12,26,7); ctx.fill();
+    ctx.fillStyle='#4338ca'; ctx.textBaseline='middle'; ctx.fillText(g.text,x+6,y+14);
+  }
+  ctx.strokeStyle='#1e1b4b';
+  for(const s of strokes) line(s);
+  $('hint').style.display=(strokes.length||ghosts.length)?'none':'grid';
+}
+function line(s){
     ctx.beginPath(); ctx.moveTo(s[0][0],s[0][1]);
     if(s.length===1) ctx.lineTo(s[0][0]+0.1,s[0][1]);
     for(let i=1;i<s.length;i++) ctx.lineTo(s[i][0],s[i][1]);
     ctx.stroke();
-  }
-  $('hint').style.display=strokes.length?'none':'grid';
 }
 // while writing, only the new piece of the line is drawn (redrawing everything per move lags on iPad)
 let padRect=null, curId=null, curType='', penMode=false;
@@ -238,6 +266,10 @@ pad.addEventListener('pointerdown',e=>{
   try{ pad.setPointerCapture(e.pointerId); }catch(_){}
   curId=e.pointerId; curType=e.pointerType;
   padRect=pad.getBoundingClientRect();
+  // writing over an old converted word clears that word off the pad
+  const p0=pt(e), before=ghosts.length;
+  ghosts=ghosts.filter(g=>!(p0[0]>g.box[0]-12&&p0[0]<g.box[2]+12&&p0[1]>g.box[1]-34&&p0[1]<g.box[3]+12));
+  if(ghosts.length!==before) redraw();
   if(!strokes.length) t0=performance.now();
   cur=[pt(e)]; strokes.push(cur); clearTimeout(autoT); setStatus('กำลังเขียน…');
   $('hint').style.display='none';
@@ -257,8 +289,8 @@ pad.addEventListener('pointerup',end); pad.addEventListener('pointercancel',end)
 // iPad: stop long-press text selection / magnifier from starting on the writing area
 for(const t of ['touchstart','touchmove']) $('padWrap').addEventListener(t,e=>e.preventDefault(),{passive:false});
 function scheduleAuto(){ clearTimeout(autoT); if($('auto').checked && strokes.length) { autoT=setTimeout(recognize, +$('wait').value); setStatus(`หยุดเขียนแล้ว · จะแปลงใน ${+$('wait').value/1000} วินาที (เขียนต่อได้ถ้ายังไม่จบคำ)`); } }
-$('btnUndo').onclick=()=>{ strokes.pop(); redraw(); scheduleAuto(); };
-$('btnClearPad').onclick=()=>{ strokes=[]; clearTimeout(autoT); redraw(); };
+$('btnUndo').onclick=()=>{ if(strokes.length) strokes.pop(); else ghosts.pop(); redraw(); scheduleAuto(); };
+$('btnClearPad').onclick=()=>{ strokes=[]; ghosts=[]; clearTimeout(autoT); redraw(); };
 $('btnRead').onclick=()=>{ clearTimeout(autoT); recognize(); };
 window.addEventListener('resize',resize);
 resize();
@@ -287,7 +319,11 @@ async function recognize(){
     if(data[0]!=='SUCCESS') throw new Error(data[0]);
     const cands=(data[1]&&data[1][0]&&data[1][0][1])||[];
     if(!cands.length){ setStatus('อ่านไม่ออก ลองเขียนใหม่ให้ใหญ่และชัดขึ้น','err'); busy=false; return; }
-    insert(cands[0], cands);
+    let box=[1e9,1e9,-1e9,-1e9];
+    for(const st of sent) for(const q of st){ box=[Math.min(box[0],q[0]),Math.min(box[1],q[1]),Math.max(box[2],q[0]),Math.max(box[3],q[1])]; }
+    const ghost={strokes:sent, text:cands[0].trim(), box};
+    ghosts.push(ghost); if(ghosts.length>15) ghosts.shift();
+    insert(cands[0], cands); last.ghost=ghost;
     keepSample({w:Math.round(w),h:Math.round(h),ink,pre,cands});
     strokes=strokes.filter(s=>!sent.includes(s)); redraw();
     setStatus('แปลงแล้ว ✓ เขียนต่อได้เลย','ok');
@@ -303,7 +339,6 @@ let last=null; // {start, text, cands}
 function insertRaw(str){
   const s=out.selectionStart, e=out.selectionEnd;
   out.setRangeText(str, s, e, 'end');
-  out.focus({preventScroll:true});
   save();
   return s;
 }
@@ -313,7 +348,7 @@ function insert(word, cands){
   if($('autoSpace').checked && before && !/[\s]$/.test(before)) text=' '+text;
   const start=insertRaw(text);
   last={start, text, cands, prefix:text.startsWith(' ')?' ':''};
-  showCands();
+  showCands(); showTail();
 }
 function showCands(){
   const box=$('cands'); box.innerHTML='';
@@ -329,12 +364,13 @@ function replaceLast(word){
   if(!last || out.value.substr(last.start,last.text.length)!==last.text){ toast('ข้อความถูกแก้ไปแล้ว — แก้ในกล่องข้อความแทน'); return; }
   const text=last.prefix+word;
   out.setRangeText(text, last.start, last.start+last.text.length, 'end');
-  last.text=text; out.focus({preventScroll:true}); save(); showCands();
+  last.text=text; if(last.ghost){ last.ghost.text=word; redraw(); } save(); showCands();
 }
 $('btnUndoText').onclick=()=>{
   if(!last || out.value.substr(last.start,last.text.length)!==last.text){ toast('ไม่มีคำล่าสุดให้เอาออก'); return; }
   out.setRangeText('', last.start, last.start+last.text.length, 'end');
-  last=null; showCands(); out.focus(); save();
+  if(last.ghost){ ghosts=ghosts.filter(g=>g!==last.ghost); redraw(); }
+  last=null; showCands(); save();
 };
 // keep the textarea's cursor when pressing edit buttons
 for(const id of ['btnSpace','btnEnter','btnBack','btnUndoText']) $(id).addEventListener('mousedown',e=>e.preventDefault());
@@ -343,7 +379,7 @@ $('btnEnter').onclick=()=>{ insertRaw('\n'); last=null; };
 $('btnBack').onclick=()=>{
   let s=out.selectionStart, e=out.selectionEnd;
   if(s===e){ if(!s) return; s--; }
-  out.setRangeText('', s, e, 'end'); out.focus(); last=null; save();
+  out.setRangeText('', s, e, 'end'); last=null; save();
 };
 $('btnClearText').onclick=()=>{ if(!out.value || confirm('ล้างข้อความทั้งหมด?')){ out.value=''; last=null; showCands(); save(); } };
 
@@ -365,6 +401,7 @@ $('btnSamples').onclick=()=>{
 };
 $('btnSamplesClear').onclick=()=>{ if(confirm('ล้างตัวอย่างลายมือที่เก็บไว้ทั้งหมด?')){ localStorage.removeItem(SLS); showSamples(); } };
 showSamples();
+showTail();
 
 // ---------- copy ----------
 function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
