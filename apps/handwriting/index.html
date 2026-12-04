@@ -22,7 +22,7 @@ main>*{min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .card h2{margin:0 0 10px;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:13px}
-#padWrap{position:relative;border:2px dashed #c7d2fe;border-radius:12px;background:#fff;touch-action:none;height:230px}
+#padWrap{position:relative;border:2px dashed #c7d2fe;border-radius:12px;background:#fff;touch-action:none;height:230px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #pad{display:block;width:100%;height:100%;border-radius:12px;cursor:crosshair}
 #hint{position:absolute;inset:0;display:grid;place-items:center;color:#a5b4fc;font-size:20px;pointer-events:none;text-align:center;padding:0 16px}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -191,7 +191,7 @@ async function applyFont(){
 applyFont();
 
 // ---------- drawing pad ----------
-const pad=$('pad'), ctx=pad.getContext('2d');
+const pad=$('pad'), ctx=pad.getContext('2d',{desynchronized:true});
 let strokes=[], cur=null, dpr=1, t0=0, autoT=null, busy=false;
 function resize(){
   dpr=window.devicePixelRatio||1;
@@ -215,21 +215,40 @@ function redraw(){
   }
   $('hint').style.display=strokes.length?'none':'grid';
 }
-function pt(e){ const r=pad.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top, Math.round(performance.now()-t0)]; }
+// while writing, only the new piece of the line is drawn (redrawing everything per move lags on iPad)
+let padRect=null, curId=null, curType='', penMode=false;
+function pt(e){ const r=padRect||pad.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top, Math.round(performance.now()-t0)]; }
 pad.addEventListener('pointerdown',e=>{
-  e.preventDefault(); pad.setPointerCapture(e.pointerId);
+  e.preventDefault();
+  // palm rejection: once a pen (Apple Pencil) has touched the pad, fingers and the resting hand no longer draw
+  if(e.pointerType==='pen') penMode=true;
+  if(penMode && e.pointerType==='touch') return;
+  if(cur){
+    // the hand landed first and started a line: drop it and let the pen write
+    if(e.pointerType==='pen' && curType!=='pen'){ strokes.splice(strokes.indexOf(cur),1); cur=null; redraw(); }
+    else return;
+  }
+  try{ pad.setPointerCapture(e.pointerId); }catch(_){}
+  curId=e.pointerId; curType=e.pointerType;
+  padRect=pad.getBoundingClientRect();
   if(!strokes.length) t0=performance.now();
-  cur=[pt(e)]; strokes.push(cur); clearTimeout(autoT); setStatus('กำลังเขียน…'); redraw();
+  cur=[pt(e)]; strokes.push(cur); clearTimeout(autoT); setStatus('กำลังเขียน…');
+  $('hint').style.display='none';
+  ctx.beginPath(); ctx.arc(cur[0][0],cur[0][1],ctx.lineWidth/2,0,Math.PI*2); ctx.fillStyle=ctx.strokeStyle; ctx.fill();
 });
 pad.addEventListener('pointermove',e=>{
-  if(!cur) return;
+  if(!cur || e.pointerId!==curId) return;
   let evs=e.getCoalescedEvents?e.getCoalescedEvents():[];
   if(!evs.length) evs=[e];
-  for(const ev of evs) cur.push(pt(ev));
-  redraw();
+  const n=cur.length; for(const ev of evs) cur.push(pt(ev));
+  ctx.beginPath(); ctx.moveTo(cur[n-1][0],cur[n-1][1]);
+  for(let i=n;i<cur.length;i++) ctx.lineTo(cur[i][0],cur[i][1]);
+  ctx.stroke();
 });
-function end(){ if(!cur) return; cur=null; scheduleAuto(); }
+function end(e){ if(!cur || e.pointerId!==curId) return; cur=null; curId=null; padRect=null; scheduleAuto(); }
 pad.addEventListener('pointerup',end); pad.addEventListener('pointercancel',end);
+// iPad: stop long-press text selection / magnifier from starting on the writing area
+for(const t of ['touchstart','touchmove']) $('padWrap').addEventListener(t,e=>e.preventDefault(),{passive:false});
 function scheduleAuto(){ clearTimeout(autoT); if($('auto').checked && strokes.length) { autoT=setTimeout(recognize, +$('wait').value); setStatus(`หยุดเขียนแล้ว · จะแปลงใน ${+$('wait').value/1000} วินาที (เขียนต่อได้ถ้ายังไม่จบคำ)`); } }
 $('btnUndo').onclick=()=>{ strokes.pop(); redraw(); scheduleAuto(); };
 $('btnClearPad').onclick=()=>{ strokes=[]; clearTimeout(autoT); redraw(); };
@@ -242,7 +261,8 @@ async function recognize(){
   if(busy || !strokes.length) return;
   busy=true; setStatus('กำลังอ่านลายมือ…');
   const w=pad.width/dpr, h=pad.height/dpr;
-  const ink=strokes.map(s=>[s.map(p=>Math.round(p[0])), s.map(p=>Math.round(p[1])), s.map(p=>p[2])]);
+  const sent=strokes.filter(s=>s!==cur);
+  const ink=sent.map(s=>[s.map(p=>Math.round(p[0])), s.map(p=>Math.round(p[1])), s.map(p=>p[2])]);
   // the text before the cursor helps Google guess the right word
   const pre=out.value.slice(Math.max(0,out.selectionStart-20), out.selectionStart);
   const req={writing_guide:{writing_area_width:Math.round(w),writing_area_height:Math.round(h)}, ink, language:'th'};
@@ -256,7 +276,7 @@ async function recognize(){
     const cands=(data[1]&&data[1][0]&&data[1][0][1])||[];
     if(!cands.length){ setStatus('อ่านไม่ออก ลองเขียนใหม่ให้ใหญ่และชัดขึ้น','err'); busy=false; return; }
     insert(cands[0], cands);
-    strokes=[]; redraw();
+    strokes=strokes.filter(s=>!sent.includes(s)); redraw();
     setStatus('แปลงแล้ว ✓ เขียนต่อได้เลย','ok');
   }catch(err){
     console.error(err);
