@@ -278,8 +278,24 @@ function fresh(){
           quest:null, cards:{}, days:[], gold:0, hp:RULE.hp, downs:0, gen:0};
 }
 function load(){
-  try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&o.m) return Object.assign(fresh(),o);}}catch(e){}
-  return fresh();
+  try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&o.m) return Object.assign(fresh(),migrate(o));}}catch(e){}
+  const f=fresh(); if(LAYOUT) f.gen=LAYOUT; return f;
+}
+
+/* ---------- ย้ายความคืบหน้าเมื่อหัวข้อเปลี่ยนโครงด่าน ----------
+   หัวข้อที่จัดด่านใหม่ (ครูสั่ง 4 ธ.ค. 2569 ให้ด่านไต่ตามความยากแทนหัวข้อ) ระบุ layoutGen กับ oldLevels ไว้ใน TOPIC
+   ความคืบหน้าที่ gen ยังต่ำกว่า layoutGen คือของโครงเดิม ให้เทียบด่านตามสัดส่วน เช่น เคยถึงด่าน 6 จาก 10 → ด่าน 5 จาก 8
+   ด่านที่ต่ำกว่าถือว่าผ่านแล้ว ด่านปัจจุบันเริ่ม EXP ใหม่ แต้มสะสมเก็บไว้เหมือนเดิม แล้วบวก layoutGen เข้าไปใน gen
+   cloud เก็บได้เฉพาะช่องเดิม จึงใช้ gen เป็นเครื่องหมาย: ของที่ย้ายแล้ว gen สูงกว่าเสมอ
+   ตามกติกา gen ของ mergeCloud เครื่องเก่าที่ยังถือของโครงเดิมจึงดันค่าเดิมกลับขึ้นไปทับไม่ได้ */
+let LAYOUT = 0, OLDN = 0;
+function migrate(o){
+  if(!o || !LAYOUT || genOf(o) >= LAYOUT) return o;
+  const N = LEVELS.length, oldLv = Math.max(1, Math.round(Number(o.lv) || 1));
+  const lv = OLDN > 1 ? Math.max(1, Math.min(N, 1 + Math.round((Math.min(oldLv, OLDN) - 1) * (N - 1) / (OLDN - 1)))) : 1;
+  const m = {}, tries = {}, cards = {};
+  LEVELS.forEach(l => { m[l.n] = l.n < lv ? RULE.pass : 0; tries[l.n] = l.n < lv ? RULE.minTries : 0; if(l.n < lv) cards[l.n] = 1; });
+  return Object.assign({}, o, {lv, map:lv, m, tries, cards, quest:null, lastSeen:{}, gen: genOf(o) + LAYOUT});
 }
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
@@ -318,6 +334,7 @@ function takeCloud(c){
    ยกเว้นกรณีที่อีกฝั่งกดล้างทีหลัง ซึ่งดูจาก gen */
 function mergeCloud(c){
   if(!c) return false;
+  c = migrate(c);
   const mine=genOf(S), theirs=genOf(c);
   if(theirs > mine) return takeCloud(c);   /* อีกเครื่องกดล้างทีหลัง ของเราเป็นรุ่นเก่า */
   if(theirs < mine) return false;          /* เราล้างทีหลัง ไม่เอาของรุ่นเก่ากลับมา */
@@ -1192,6 +1209,7 @@ async function useAccount(u){
 /* ---------- เริ่มเกมของหัวข้อหนึ่ง ---------- */
 function start(topic){
   LEVELS = topic.levels; T = topic.templates; FIGS = topic.figs || {};
+  LAYOUT = Math.max(0, Math.round(Number(topic.layoutGen) || 0)); OLDN = Math.max(0, Math.round(Number(topic.oldLevels) || 0));
   UNITS = topic.units || UNITS_DEFAULT;
   CARDS = topic.cards || [];
   TOPIC_ID = topic.id;
