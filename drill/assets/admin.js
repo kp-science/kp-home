@@ -1,5 +1,7 @@
 /* หน้าผลนักเรียนของแอดมิน — ทุกคนที่ล็อกอินเข้าทำ แยกเป็น เกม / พรีเทส แล้วแยกตามเรื่อง
    ข้อมูลมาจาก drill_scores ชุดเดียวกับหน้ามอนิเตอร์ (rules ให้อ่านทั้งคอลเลกชันได้เฉพาะครูกับแอดมิน)
+   หน้าตา: แถบซ้าย = รายการเรื่อง (เกม / พรีเทส) · ขวา = รายชื่อและผลของเรื่องที่เลือก (ทีละ 25 คน)
+   แต่ละเรื่องมีลิงก์ของตัวเอง (#m-ton.astronomy, #exam-astro-m1-pre) · จอแคบ แถบซ้ายเป็นแถวป้ายด้านบน
    หน้านี้ซ่อนเนื้อหาจากคนที่ไม่ใช่แอดมิน — เป็นการซ่อนที่หน้าเว็บ ความปลอดภัยของข้อมูลยังอยู่ที่ rules
    เกม  = topicId แบบ 'm-ton.moment'      ชื่อและด่านอ่านจากไฟล์ของหัวข้อ (KPAUTH.topicMeta)
    พรีเทส = topicId แบบ 'exam-moment-m3-pre' คะแนนคิดด้วยเฉลยใน /drill/exam/<ชุด>/report/report.js
@@ -11,7 +13,11 @@ const esc = s => String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'
 const ADMIN = 'komanepapato@gmail.com';
 const META = window.TOPICMETA = window.TOPICMETA || {};
 
-let docs = [], kind = 'game', open = {}, q = '', busy = false;
+let docs = [], q = '', busy = false;
+let cur = '';               /* เรื่องที่เลือกอยู่ (= hash ของหน้า เช่น #exam-astro-m1-pre) */
+let per = 'all';            /* ช่วงเวลา: all · 7 · 30 · year — ตามเวลาที่ขยับล่าสุด (updatedAt) */
+const PAGE = 25;
+let limit = PAGE;           /* แสดงทีละ 25 คน กด “ดูเพิ่ม” ทีละ 25 */
 let catalog = [];          /* ทุกเรื่องที่หน้ารวมฝึกโจทย์มีลิงก์ไป — เรื่องที่ยังไม่มีใครทำก็ต้องขึ้น */
 
 /* อ่านรายการเรื่องจากหน้ารวม /drill/ : เกม = data-topic="m-ton.astronomy" · พรีเทส = href="exam/astro-m1-pre/"
@@ -74,22 +80,33 @@ function exam(P, d){
           s1: r1.score, s2: r2.score, gen: d.gen || 1, min: d.hp || 0, rd};
 }
 
-/* ---------- วาด ---------- */
-function groups(){
-  const by = new Map();
-  /* ตอนค้นชื่อ แสดงเฉพาะเรื่องที่เจอ · ตอนไม่ค้น แสดงทุกเรื่อง รวมเรื่องที่ยังไม่มีใครทำ */
-  if (!q) catalog.filter(id => isExam(id) === (kind === 'exam')).forEach(id => by.set(id, []));
-  for (const d of docs){
-    if (!d.topicId || isExam(d.topicId) !== (kind === 'exam')) continue;
-    if (q && (whoOf(d) + ' ' + (d.email || '') + ' ' + JSON.stringify(Object.keys(d.tries || {}).filter(k => k.indexOf('n:') === 0))).toLowerCase().indexOf(q) < 0) continue;
-    if (!by.has(d.topicId)) by.set(d.topicId, []);
-    by.get(d.topicId).push(d);
-  }
-  /* เรื่องที่เพิ่งมีคนทำล่าสุดขึ้นก่อน */
-  const last = l => l.length ? Math.max(...l.map(tsOf)) : -1;
-  return [...by.entries()].sort((a, b) => last(b[1]) - last(a[1]) || nameOf(a[0]).localeCompare(nameOf(b[0]), 'th'));
+/* ---------- กรอง ---------- */
+function since(){
+  if (per === 'all') return 0;
+  if (per === 'year') return new Date(new Date().getFullYear(), 0, 1).getTime();
+  return Date.now() - Number(per) * 86400000;
 }
+function match(d){
+  if (tsOf(d) < since()) return false;
+  if (!q) return true;
+  const nk = Object.keys(d.tries || {}).filter(k => k.indexOf('n:') === 0).join(' ');
+  return (whoOf(d) + ' ' + (d.email || '') + ' ' + nk).toLowerCase().indexOf(q) >= 0;
+}
+/* ทุกเรื่อง (รวมเรื่องที่ยังไม่มีใครทำ) → รายการเอกสารที่ผ่านตัวกรอง */
+function topics(){
+  const by = new Map();
+  catalog.forEach(id => by.set(id, []));
+  for (const d of docs){
+    if (!d.topicId) continue;
+    if (!by.has(d.topicId)) by.set(d.topicId, []);
+    if (match(d)) by.get(d.topicId).push(d);
+  }
+  return by;
+}
+const lastOf = l => l.length ? Math.max(...l.map(tsOf)) : -1;
+const liveOf = l => l.filter(d => Date.now() - tsOf(d) < 15 * 60000).length;
 
+/* ---------- วาด ---------- */
 function cells(d){
   const L = levelsOf(d.topicId), mm = d.m || {};
   const keys = L.length ? L.map(l => l.n) : Object.keys(mm).map(Number).filter(Number.isFinite).sort((a, b) => a - b);
@@ -105,7 +122,7 @@ function cells(d){
 function gameBody(id, list){
   const L = levelsOf(id);
   const rows = list.slice().sort((a, b) => (b.lv || 0) - (a.lv || 0) || (b.points || 0) - (a.points || 0) ||
-    whoOf(a).localeCompare(whoOf(b), 'th')).map(d => {
+    whoOf(a).localeCompare(whoOf(b), 'th')).slice(0, limit).map(d => {
     const tries = Object.values(d.tries || {}).reduce((t, x) => t + (Number(x) || 0), 0);
     return '<tr><td class="who"><b>' + esc(whoOf(d)) + '</b><span class="em">' + esc(d.email || '') + '</span></td>' +
       '<td class="num"><b>' + (d.lv || 1) + '</b>' + (L.length ? ' <span class="of">/ ' + L.length + '</span>' : '') + '</td>' +
@@ -114,7 +131,13 @@ function gameBody(id, list){
       '<td>' + cells(d) + '</td><td class="small">' + ago(tsOf(d)) + '</td></tr>';
   }).join('');
   return '<div class="tbox"><table class="tt"><thead><tr><th>นักเรียน</th><th>ด่านที่ถึง</th><th>แต้ม</th>' +
-    '<th>ข้อที่ทำ</th><th>เลือดหมด</th><th>ความชำนาญแต่ละด่าน</th><th>ขยับล่าสุด</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    '<th>ข้อที่ทำ</th><th>เลือดหมด</th><th>ความชำนาญแต่ละด่าน</th><th>ขยับล่าสุด</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more(list.length);
+}
+
+function more(n){
+  if (n <= limit) return '';
+  return '<div class="more"><span>แสดง ' + num(limit) + ' จาก ' + num(n) + ' คน</span>' +
+    '<button type="button" id="amore">ดูเพิ่ม ' + Math.min(PAGE, n - limit) + ' คน</button></div>';
 }
 
 function chips(ok, a){
@@ -128,14 +151,14 @@ function examBody(id, list){
   const link = '<p class="exlink"><a href="../exam/' + esc(id.slice(5)) + '/results/" target="_blank" rel="noopener">' +
     'เปิดหน้าวิเคราะห์ผลของชุดนี้ (รายข้อ ตัวลวง รายงานรายคน) →</a></p>';
   if (P === undefined || (P && typeof P.then === 'function')){
-    prepOf(id).then(() => draw());
+    prepOf(id).then(() => { if (cur === id) draw(); });
     return '<p class="sh-msg">กำลังโหลดเฉลยของชุดนี้…</p>';
   }
   if (!P) return '<p class="sh-msg">โหลดเฉลยของชุดนี้ไม่ได้ จึงคิดคะแนนไม่ได้</p>' + link;
   const R = list.map(d => exam(P, d)).sort((a, b) =>
     (a.room || '~').localeCompare(b.room || '~') || a.no - b.no || a.name.localeCompare(b.name, 'th'));
   const avg = k => R.length ? (R.reduce((s, r) => s + r[k], 0) / R.length).toFixed(1) : '0';
-  const rows = R.map(r => {
+  const rows = R.slice(0, limit).map(r => {
     const key = r.d.uid + '_' + id, on = !!shown[key];
     return '<tr class="exrow' + (on ? ' on' : '') + '" data-k="' + esc(key) + '" tabindex="0" title="กดเพื่อดูรายข้อ">' +
       '<td class="small">' + esc(r.room || '—') + '</td><td class="num small">' + (r.no || '') + '</td>' +
@@ -152,39 +175,49 @@ function examBody(id, list){
   }).join('');
   return '<p class="exsum">เฉลี่ยครั้งแรก <b>' + avg('s1') + '</b> · เฉลี่ยครั้งล่าสุด <b>' + avg('s2') + '</b> จากเต็ม ' + P.N + '</p>' +
     '<div class="tbox"><table class="tt"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>นักเรียน</th><th>ครั้งแรก</th>' +
-    '<th>ล่าสุด</th><th>ทำกี่ครั้ง</th><th>เวลาที่ใช้</th><th>ส่งล่าสุด</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + link;
+    '<th>ล่าสุด</th><th>ทำกี่ครั้ง</th><th>เวลาที่ใช้</th><th>ส่งล่าสุด</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more(R.length) + link;
+}
+
+function sideItem(id, list){
+  const n = new Set(list.map(d => d.uid)).size;
+  return '<a href="#' + esc(id) + '" data-id="' + esc(id) + '" class="' + (id === cur ? 'on' : '') +
+    (n ? '' : ' empty') + (liveOf(list) ? ' live' : '') + '"' + (id === cur ? ' aria-current="page"' : '') +
+    ' title="' + esc(nameOf(id)) + '"><span>' + esc(nameOf(id)) + '</span><span class="c">' + n + '</span></a>';
 }
 
 function draw(){
-  const all = new Set(catalog.concat(docs.map(d => d.topicId).filter(Boolean)));
-  const nG = [...all].filter(id => !isExam(id)).length, nE = [...all].filter(isExam).length;
-  $('kgame').textContent = nG; $('kexam').textContent = nE;
-  document.querySelectorAll('[data-kind]').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
-  const G = groups(), out = $('out');
-  if (!G.length){
-    out.innerHTML = '<p class="none">' + (q ? 'ไม่พบชื่อที่ค้น' : kind === 'game'
-      ? 'ยังไม่มีนักเรียนที่ล็อกอินเข้าเล่นเกม' : 'ยังไม่มีนักเรียนที่ล็อกอินเข้าทำพรีเทส') + '</p>';
-    return;
+  const by = topics();
+  const sort = ids => ids.sort((a, b) => lastOf(by.get(b)) - lastOf(by.get(a)) || nameOf(a).localeCompare(nameOf(b), 'th'));
+  const G = sort([...by.keys()].filter(id => !isExam(id))), E = sort([...by.keys()].filter(isExam));
+  if (!by.has(cur)){
+    /* ยังไม่ได้เลือก (หรือลิงก์ชี้เรื่องที่ไม่มี) → เรื่องที่เพิ่งมีคนทำล่าสุด */
+    cur = [...G, ...E].sort((a, b) => lastOf(by.get(b)) - lastOf(by.get(a)))[0] || '';
   }
-  out.innerHTML = G.map(([id, list]) => {
-    const people = new Set(list.map(d => d.uid)).size;
-    const live = list.filter(d => Date.now() - tsOf(d) < 15 * 60000).length;
-    const isOpen = !!open[id] || !!q;
-    if (!list.length) return '<details class="topic empty" data-id="' + esc(id) + '"' + (isOpen ? ' open' : '') + '>' +
-      '<summary><span class="tn">' + esc(nameOf(id)) + '</span><span class="tc">ยังไม่มีใครเข้าทำ</span></summary>' +
-      (isOpen ? '<p class="sh-msg">ยังไม่มีนักเรียนที่ล็อกอินเข้า' + (kind === 'game' ? 'เล่นเกม' : 'ทำพรีเทส') +
-        'เรื่องนี้ · คนที่ทำโดยไม่ล็อกอิน ผลอยู่ในเครื่องของเขาเท่านั้น</p>' : '') + '</details>';
-    return '<details class="topic" data-id="' + esc(id) + '"' + (isOpen ? ' open' : '') + '>' +
-      '<summary><span class="tn">' + esc(nameOf(id)) + '</span><span class="tc">' + people + ' คน' +
-      (live ? ' · กำลังทำอยู่ ' + live : '') + ' · ล่าสุด ' + ago(Math.max(...list.map(tsOf))) + '</span></summary>' +
-      (isOpen ? (kind === 'game' ? gameBody(id, list) : examBody(id, list)) : '') + '</details>';
-  }).join('');
-  out.querySelectorAll('details.topic').forEach(el => el.addEventListener('toggle', () => {
-    const was = !!open[el.dataset.id];
-    open[el.dataset.id] = el.open;
-    if (el.open !== was) draw();
-  }));
-  out.querySelectorAll('tr.exrow').forEach(tr => {
+  $('side').innerHTML =
+    '<h3>เกม <span>' + G.length + '</span></h3>' + G.map(id => sideItem(id, by.get(id))).join('') +
+    '<h3>พรีเทส <span>' + E.length + '</span></h3>' + E.map(id => sideItem(id, by.get(id))).join('');
+  const on = $('side').querySelector('a.on');
+  if (on && window.matchMedia('(max-width:900px)').matches) on.scrollIntoView({block:'nearest', inline:'nearest'});
+
+  const main = $('main');
+  if (!cur){ main.innerHTML = '<p class="none">ยังไม่มีเรื่องให้แสดง</p>'; return; }
+  const list = by.get(cur), ex = isExam(cur), all = docs.filter(d => d.topicId === cur);
+  const people = new Set(list.map(d => d.uid)).size, live = liveOf(list);
+  const perTxt = {all:'', '7':' ใน 7 วันที่ผ่านมา', '30':' ใน 30 วันที่ผ่านมา', year:' ในปีนี้'}[per];
+  let html = '<div class="kindtag">' + (ex ? 'พรีเทส' : 'เกม') + '</div><h2>' + esc(nameOf(cur)) + '</h2>' +
+    '<p class="sub">' + (people ? people + ' คน' + perTxt + (q ? ' (ตรงกับที่ค้น)' : '') +
+      (live ? ' · กำลังทำอยู่ ' + live : '') + ' · ล่าสุด ' + ago(lastOf(list)) : '') +
+      (all.length !== list.length ? (people ? ' · ' : '') + 'ทั้งหมด ' + new Set(all.map(d => d.uid)).size + ' คน' : '') + '</p>';
+  if (!list.length){
+    html += '<p class="sh-msg">' + (all.length ? 'ไม่มีใครตรงกับช่วงเวลาหรือชื่อที่ค้น'
+      : 'ยังไม่มีนักเรียนที่ล็อกอินเข้า' + (ex ? 'ทำพรีเทส' : 'เล่นเกม') + 'เรื่องนี้ · คนที่ทำโดยไม่ล็อกอิน ผลอยู่ในเครื่องของเขาเท่านั้น') + '</p>';
+    if (ex) html += '<p class="exlink"><a href="../exam/' + esc(cur.slice(5)) + '/results/" target="_blank" rel="noopener">เปิดหน้าวิเคราะห์ผลของชุดนี้ →</a></p>';
+  } else html += ex ? examBody(cur, list) : gameBody(cur, list);
+  main.innerHTML = html;
+
+  const m = $('amore');
+  if (m) m.onclick = () => { limit += PAGE; draw(); };
+  main.querySelectorAll('tr.exrow').forEach(tr => {
     const flip = () => { shown[tr.dataset.k] = !shown[tr.dataset.k]; draw(); };
     tr.onclick = flip;
     tr.onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); flip(); } };
@@ -205,9 +238,19 @@ async function pull(){
   KPAUTH.topicMeta(catalog.concat(docs.map(d => d.topicId))).then(draw);
 }
 
-document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { kind = b.dataset.kind; draw(); });
+const fromHash = () => { try{ return decodeURIComponent(location.hash.slice(1)); }catch(e){ return ''; } };
+cur = fromHash();
+window.addEventListener('hashchange', () => {
+  const h = fromHash();
+  if (h && h !== cur){ cur = h; limit = PAGE; if (docs.length || catalog.length) draw(); }
+});
+document.querySelectorAll('[data-per]').forEach(b => b.onclick = () => {
+  per = b.dataset.per; limit = PAGE;
+  document.querySelectorAll('[data-per]').forEach(x => x.classList.toggle('on', x === b));
+  draw();
+});
 $('arefresh').onclick = pull;
-$('aq').oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); };
+$('aq').oninput = e => { q = e.target.value.trim().toLowerCase(); limit = PAGE; draw(); };
 
 KPAUTH.mount($('acct'));
 let first = true;
@@ -217,6 +260,6 @@ KPAUTH.onChange(u => {
   $('adminbox').hidden = !ok;
   $('notadmin').hidden = !u || ok;
   if (ok && first){ first = false; pull(); }
-  if (!ok){ first = true; docs = []; $('out').innerHTML = ''; }
+  if (!ok){ first = true; docs = []; $('side').innerHTML = ''; $('main').innerHTML = ''; }
 });
 })();
