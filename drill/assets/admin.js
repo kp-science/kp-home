@@ -12,6 +12,19 @@ const ADMIN = 'komanepapato@gmail.com';
 const META = window.TOPICMETA = window.TOPICMETA || {};
 
 let docs = [], kind = 'game', open = {}, q = '', busy = false;
+let catalog = [];          /* ทุกเรื่องที่หน้ารวมฝึกโจทย์มีลิงก์ไป — เรื่องที่ยังไม่มีใครทำก็ต้องขึ้น */
+
+/* อ่านรายการเรื่องจากหน้ารวม /drill/ : เกม = data-topic="m-ton.astronomy" · พรีเทส = href="exam/astro-m1-pre/"
+   เพิ่มเรื่องใหม่ในหน้ารวมเมื่อไร หน้านี้ก็เห็นเอง */
+async function loadCatalog(){
+  try{
+    const html = await fetch('../').then(r => r.ok ? r.text() : '');
+    const ids = new Set();
+    html.replace(/data-topic="([a-z0-9-]+\.[a-z0-9-]+)"/g, (_, id) => ids.add(id));
+    html.replace(/href="(?:\.\.\/)?exam\/([a-z0-9-]+)\/"/g, (_, x) => ids.add('exam-' + x));
+    catalog = [...ids];
+  }catch(e){ catalog = []; }
+}
 const preps = {};          /* topicId → KPREP ของพรีเทสชุดนั้น · null = โหลดไม่ได้ · Promise = กำลังโหลด */
 const shown = {};          /* แถวพรีเทสที่กางดูรายข้อ */
 
@@ -64,6 +77,8 @@ function exam(P, d){
 /* ---------- วาด ---------- */
 function groups(){
   const by = new Map();
+  /* ตอนค้นชื่อ แสดงเฉพาะเรื่องที่เจอ · ตอนไม่ค้น แสดงทุกเรื่อง รวมเรื่องที่ยังไม่มีใครทำ */
+  if (!q) catalog.filter(id => isExam(id) === (kind === 'exam')).forEach(id => by.set(id, []));
   for (const d of docs){
     if (!d.topicId || isExam(d.topicId) !== (kind === 'exam')) continue;
     if (q && (whoOf(d) + ' ' + (d.email || '') + ' ' + JSON.stringify(Object.keys(d.tries || {}).filter(k => k.indexOf('n:') === 0))).toLowerCase().indexOf(q) < 0) continue;
@@ -71,8 +86,8 @@ function groups(){
     by.get(d.topicId).push(d);
   }
   /* เรื่องที่เพิ่งมีคนทำล่าสุดขึ้นก่อน */
-  return [...by.entries()].sort((a, b) =>
-    Math.max(...b[1].map(tsOf)) - Math.max(...a[1].map(tsOf)) || nameOf(a[0]).localeCompare(nameOf(b[0]), 'th'));
+  const last = l => l.length ? Math.max(...l.map(tsOf)) : -1;
+  return [...by.entries()].sort((a, b) => last(b[1]) - last(a[1]) || nameOf(a[0]).localeCompare(nameOf(b[0]), 'th'));
 }
 
 function cells(d){
@@ -141,8 +156,8 @@ function examBody(id, list){
 }
 
 function draw(){
-  const nG = new Set(docs.filter(d => d.topicId && !isExam(d.topicId)).map(d => d.topicId)).size;
-  const nE = new Set(docs.filter(d => isExam(d.topicId)).map(d => d.topicId)).size;
+  const all = new Set(catalog.concat(docs.map(d => d.topicId).filter(Boolean)));
+  const nG = [...all].filter(id => !isExam(id)).length, nE = [...all].filter(isExam).length;
   $('kgame').textContent = nG; $('kexam').textContent = nE;
   document.querySelectorAll('[data-kind]').forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
   const G = groups(), out = $('out');
@@ -155,6 +170,10 @@ function draw(){
     const people = new Set(list.map(d => d.uid)).size;
     const live = list.filter(d => Date.now() - tsOf(d) < 15 * 60000).length;
     const isOpen = !!open[id] || !!q;
+    if (!list.length) return '<details class="topic empty" data-id="' + esc(id) + '"' + (isOpen ? ' open' : '') + '>' +
+      '<summary><span class="tn">' + esc(nameOf(id)) + '</span><span class="tc">ยังไม่มีใครเข้าทำ</span></summary>' +
+      (isOpen ? '<p class="sh-msg">ยังไม่มีนักเรียนที่ล็อกอินเข้า' + (kind === 'game' ? 'เล่นเกม' : 'ทำพรีเทส') +
+        'เรื่องนี้ · คนที่ทำโดยไม่ล็อกอิน ผลอยู่ในเครื่องของเขาเท่านั้น</p>' : '') + '</details>';
     return '<details class="topic" data-id="' + esc(id) + '"' + (isOpen ? ' open' : '') + '>' +
       '<summary><span class="tn">' + esc(nameOf(id)) + '</span><span class="tc">' + people + ' คน' +
       (live ? ' · กำลังทำอยู่ ' + live : '') + ' · ล่าสุด ' + ago(Math.max(...list.map(tsOf))) + '</span></summary>' +
@@ -176,14 +195,14 @@ async function pull(){
   if (busy) return;
   const msg = $('amsg'), btn = $('arefresh');
   busy = true; btn.disabled = true; msg.textContent = 'กำลังดึง…';
-  const got = await KPAUTH.classList();
+  const [got] = await Promise.all([KPAUTH.classList(), loadCatalog()]);
   busy = false; btn.disabled = false;
   if (!got){ msg.textContent = 'ดึงไม่สำเร็จ ลองกดดึงใหม่อีกครั้ง'; return; }
   docs = got;
   draw();
   msg.textContent = 'อัปเดตล่าสุด ' + new Date().toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'});
   /* ชื่อเรื่องที่ยังไม่รู้จัก (เรื่องใหม่) อ่านจากไฟล์ของเรื่องนั้น แล้ววาดใหม่ */
-  KPAUTH.topicMeta(docs.map(d => d.topicId)).then(draw);
+  KPAUTH.topicMeta(catalog.concat(docs.map(d => d.topicId))).then(draw);
 }
 
 document.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => { kind = b.dataset.kind; draw(); });
