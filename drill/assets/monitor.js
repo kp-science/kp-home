@@ -119,6 +119,8 @@ async function pull(quiet){
   }
   docs = got; at = Date.now();
   draw();
+  /* หัวข้อที่ยังไม่เคยอ่านชื่อ (หัวข้อใหม่) ไปอ่านจากไฟล์ของหัวข้อ แล้ววาดใหม่ */
+  if (KPAUTH.topicMeta) KPAUTH.topicMeta(docs.map(d => d.topicId)).then(draw);
   if (msg) msg.textContent = 'อัปเดตล่าสุด ' + new Date(at).toLocaleTimeString('th-TH', {hour:'2-digit', minute:'2-digit'});
 }
 

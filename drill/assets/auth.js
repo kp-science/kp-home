@@ -210,6 +210,47 @@ async function canTeach(){
   catch(e){ return false; }
 }
 
+/* ---------- ชื่อหัวข้อและชื่อด่าน อ่านจากไฟล์ของหัวข้อเอง ----------
+   หน้ามอนิเตอร์และหน้าสรุปผลครูเห็นหัวข้อใหม่ได้เองโดยไม่ต้องแก้รายชื่อในหน้า
+   topicId 'm-ton.astronomy' อยู่ที่ /drill/m-ton/astronomy/
+   ชื่อ = <title> ของหน้าหัวข้อ (ตัด " · KP Science") · ด่าน = รายการที่ window.TOPIC.levels ชี้ใน topic.js
+   อ่านเป็นข้อความเท่านั้น ไม่รันโค้ดของหัวข้อ · อ่านไม่ได้ก็ใช้ค่าที่ฝังในหน้าไปก่อน */
+const metaSeen = {};
+function parseLevels(js){
+  const ref = /\blevels:\s*([A-Za-z_$][\w$]*)/.exec(js);
+  if(!ref) return null;
+  const at = js.indexOf('const ' + ref[1] + ' = [');
+  if(at < 0) return null;
+  const blk = js.slice(at, js.indexOf('\n];', at)).replace(/\/\*[\s\S]*?\*\//g, '');
+  const out = [], re = /\{\s*n:\s*(\d+)\s*,\s*t:\s*(['"])((?:\\.|(?!\2).)*)\2\s*\}/g;
+  let m; while((m = re.exec(blk))) out.push({n: +m[1], t: m[3].replace(/\\(.)/g, '$1')});
+  return out.length && out.every((x,i)=>x.n === i+1) ? out : null;
+}
+async function topicMeta(ids, base){
+  base = base || '/drill/';
+  const meta = window.TOPICMETA = window.TOPICMETA || {};
+  const todo = [...new Set(ids || [])].filter(id =>
+    /^[a-z0-9-]+\.[a-z0-9-]+$/.test(id) && !metaSeen[id]);
+  await Promise.all(todo.map(async id => {
+    metaSeen[id] = true;
+    const dir = base + id.replace('.', '/') + '/';
+    try{
+      const [html, js] = await Promise.all([
+        fetch(dir + 'index.html').then(r => r.ok ? r.text() : ''),
+        fetch(dir + 'topic.js').then(r => r.ok ? r.text() : ''),
+      ]);
+      const t = /<title>([^<]*)<\/title>/.exec(html);
+      const name = t ? t[1].replace(/\s*·\s*KP Science\s*$/, '').trim() : '';
+      const levels = parseLevels(js);
+      if(!name && !levels) return;
+      const cur = meta[id] || (meta[id] = {name: id, levels: []});
+      if(name) cur.name = name;
+      if(levels) cur.levels = levels;
+    }catch(e){ console.warn('อ่านข้อมูลหัวข้อไม่ได้', id, e); }
+  }));
+  return meta;
+}
+
 function onChange(cb){ subs.push(cb); if(ready) cb(user); boot(); return ()=>{const i=subs.indexOf(cb); if(i>=0) subs.splice(i,1);}; }
 
 /* ---------- ปุ่มล็อกอินและกล่องกรอก ----------
@@ -263,7 +304,7 @@ function mount(box){
 
 return {
   boot, onChange, mount, loginGoogle, loginEmail, logout,
-  pull, push, pushLater, flush, classList, canTeach, pushRank, rankList,
+  pull, push, pushLater, flush, classList, canTeach, topicMeta, pushRank, rankList,
   user: ()=>user, name: ()=>nameOf(user), ready: ()=>ready, failed: ()=>failed,
   uid: ()=>user?user.uid:null,
 };

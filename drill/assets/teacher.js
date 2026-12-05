@@ -81,6 +81,8 @@ async function pullCloud(){
   const docs = await KPAUTH.classList();
   btn.disabled = false;
   if (!docs){ msg.textContent = 'ดึงไม่สำเร็จ — บัญชีนี้อาจยังไม่มีสิทธิ์ครู หรือกฎความปลอดภัยยังไม่ได้อัปเดต'; return; }
+  /* อ่านชื่อและด่านของหัวข้อใหม่ก่อน ไม่งั้นแถบความชำนาญจะเรียงด่านไม่ถูก */
+  if (KPAUTH.topicMeta) await KPAUTH.topicMeta(docs.map(d => d.topicId));
   const list = fromCloud(docs);
   merge(list); save(); draw();
   msg.textContent = list.length ? ('ได้ผลจากคลาวด์ ' + list.length + ' รายการ') : 'ยังไม่มีนักเรียนที่ล็อกอินส่งผลเข้ามา';
