@@ -201,6 +201,15 @@ async function classList(topic){
   }catch(e){ console.warn('ดึงผลนักเรียนไม่ได้', e); return null; }
 }
 
+/* บัญชีนี้เป็นครูหรือแอดมินหรือไม่ — ถามจากฐานข้อมูลตรง ๆ ด้วยการลองอ่านผลนักเรียนหนึ่งรายการ
+   กฎความปลอดภัยยอมให้เฉพาะครูกับแอดมิน จึงไม่ต้องเก็บรายชื่อครูไว้ในหน้าเว็บ
+   บังคับอ่านจากเซิร์ฟเวอร์ ไม่งั้นตอนออฟไลน์จะได้รายการว่างจากแคชแล้วเข้าใจผิดว่ามีสิทธิ์ */
+async function canTeach(){
+  await boot(); if(!db || !user) return false;
+  try{ await db.collection(COL).limit(1).get({source:'server'}); return true; }
+  catch(e){ return false; }
+}
+
 function onChange(cb){ subs.push(cb); if(ready) cb(user); boot(); return ()=>{const i=subs.indexOf(cb); if(i>=0) subs.splice(i,1);}; }
 
 /* ---------- ปุ่มล็อกอินและกล่องกรอก ----------
@@ -254,7 +263,7 @@ function mount(box){
 
 return {
   boot, onChange, mount, loginGoogle, loginEmail, logout,
-  pull, push, pushLater, flush, classList, pushRank, rankList,
+  pull, push, pushLater, flush, classList, canTeach, pushRank, rankList,
   user: ()=>user, name: ()=>nameOf(user), ready: ()=>ready, failed: ()=>failed,
   uid: ()=>user?user.uid:null,
 };

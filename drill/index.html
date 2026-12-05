@@ -33,7 +33,7 @@
   <div class="acct" id="acct"></div>
 </div>
 <div class="rankband" id="profile"></div>
-<a class="teachlink" href="teacher/"><b>สำหรับครู · สรุปผลนักเรียน</b>
+<a class="teachlink" id="teachlink" href="teacher/" style="display:none"><b>สำหรับครู · สรุปผลนักเรียน</b>
   <span>วางรหัสผลที่นักเรียนส่งมา แล้วดูว่าห้องนี้ค้างระดับไหนกันมากที่สุด</span></a>
 <section class="gcard g-prathom">
   <header class="gcard-top">
@@ -114,7 +114,7 @@ try{n?localStorage.setItem(K,n):localStorage.removeItem(K);}catch(e){}lab();};
 lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script>
 <script src="assets/art.js?v=1t9card1"></script>
 <script src="assets/rank.js?v=1t5chfl"></script>
-<script src="assets/auth.js?v=1t5chfl"></script>
+<script src="assets/auth.js?v=1t5chfl2"></script>
 <script>(function(){
   var ha = document.getElementById('heroart');
   if (ha && window.KPART) ha.innerHTML = KPART.hero();
@@ -152,6 +152,14 @@ lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script
     KPAUTH.onChange(function(u){
       if (bar) bar.classList.toggle('done', !!u);
       render();
+      /* บัตรสำหรับครูโผล่เฉพาะบัญชีครูหรือแอดมิน นักเรียนและคนที่ยังไม่ล็อกอินไม่ต้องเห็น */
+      var tl = document.getElementById('teachlink');
+      if (tl) {
+        tl.style.display = 'none';
+        if (u && KPAUTH.canTeach) KPAUTH.canTeach().then(function(ok){
+          if (ok && KPAUTH.uid() === u.uid) tl.style.display = '';
+        });
+      }
     });
   } else if (bar) { bar.hidden = true; }
 })();</script>
