@@ -229,15 +229,17 @@ function parseLevels(js){
 async function topicMeta(ids, base){
   base = base || '/drill/';
   const meta = window.TOPICMETA = window.TOPICMETA || {};
-  const todo = [...new Set(ids || [])].filter(id =>
-    /^[a-z0-9-]+\.[a-z0-9-]+$/.test(id) && !metaSeen[id]);
+  /* เกม 'm-ton.astronomy' → /drill/m-ton/astronomy/ · พรีเทส 'exam-moment-m3-pre' → /drill/exam/moment-m3-pre/ (มีแค่ชื่อ ไม่มีด่าน) */
+  const dirOf = id => /^[a-z0-9-]+\.[a-z0-9-]+$/.test(id) ? id.replace('.', '/')
+                    : /^exam-[a-z0-9-]+$/.test(id) ? 'exam/' + id.slice(5) : null;
+  const todo = [...new Set(ids || [])].filter(id => dirOf(id) && !metaSeen[id]);
   await Promise.all(todo.map(async id => {
     metaSeen[id] = true;
-    const dir = base + id.replace('.', '/') + '/';
+    const dir = base + dirOf(id) + '/', exam = id.indexOf('exam-') === 0;
     try{
       const [html, js] = await Promise.all([
         fetch(dir + 'index.html').then(r => r.ok ? r.text() : ''),
-        fetch(dir + 'topic.js').then(r => r.ok ? r.text() : ''),
+        exam ? '' : fetch(dir + 'topic.js').then(r => r.ok ? r.text() : ''),
       ]);
       const t = /<title>([^<]*)<\/title>/.exec(html);
       const name = t ? t[1].replace(/\s*·\s*KP Science\s*$/, '').trim() : '';

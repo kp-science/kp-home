@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>สรุปผลนักเรียน · KP Science</title>
-<meta name="description" content="ครูวางรหัสผลที่นักเรียนส่งมา แล้วดูว่าใครอยู่ระดับไหน ห้องนี้ค้างระดับใดกันมากที่สุด">
+<title>ผลนักเรียน (แอดมิน) · KP Science</title>
+<meta name="description" content="ผลของนักเรียนที่ล็อกอินเข้าเล่นเกมและทำพรีเทส แยกตามเรื่อง สำหรับแอดมิน">
+<meta name="robots" content="noindex">
 <meta name="author" content="ครูโกเมน · KP Science">
 <meta name="theme-color" content="#fffcf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1b1917" media="(prefers-color-scheme: dark)">
@@ -12,8 +13,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23101a2b%22%2F%3E%3Cg%20transform%3D%22rotate(-8%2016%2017)%22%3E%3Crect%20x%3D%224%22%20y%3D%2215.2%22%20width%3D%2224%22%20height%3D%223.6%22%20rx%3D%221.4%22%20fill%3D%22%23efe3cf%22%2F%3E%3Crect%20x%3D%225.5%22%20y%3D%2210.6%22%20width%3D%226%22%20height%3D%224.6%22%20rx%3D%221%22%20fill%3D%22%239cc4ec%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M16%2018.6%20L21%2026%20L11%2026%20Z%22%20fill%3D%22%238a94a6%22%2F%3E%3Cpath%20d%3D%22M24%206%20v5.6%22%20stroke%3D%22%23ff7d4d%22%20stroke-width%3D%222.2%22%20stroke-linecap%3D%22round%22%2F%3E%3Cpath%20d%3D%22M21.4%2011%20L26.6%2011%20L24%2014.6%20Z%22%20fill%3D%22%23ff7d4d%22%2F%3E%3C%2Fsvg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KP Science">
-<meta property="og:title" content="สรุปผลนักเรียน · KP Science">
-<meta property="og:description" content="ครูวางรหัสผลที่นักเรียนส่งมา แล้วดูว่าใครอยู่ระดับไหน ห้องนี้ค้างระดับใดกันมากที่สุด">
+<meta property="og:title" content="ผลนักเรียน (แอดมิน) · KP Science">
+<meta property="og:description" content="ผลของนักเรียนที่ล็อกอินเข้าเล่นเกมและทำพรีเทส แยกตามเรื่อง สำหรับแอดมิน">
 <meta property="og:url" content="https://www.kpscience.com/drill/teacher/">
 <meta property="og:locale" content="th_TH">
 <meta name="twitter:card" content="summary">
@@ -24,58 +25,67 @@
 </head>
 <body>
 <div class="wrap wide">
-<div class="crumb"><a href="../">ฝึกทำโจทย์</a><span aria-hidden="true">›</span><span>สรุปผลนักเรียน</span></div>
-<div class="hero"><div><h1>สรุปผลนักเรียน</h1>
-<p>นักเรียนที่ล็อกอินด้วยบัญชีคอร์ส ผลจะขึ้นเองเมื่อครูล็อกอิน · ส่วนคนที่ไม่ได้ล็อกอิน ให้กดปุ่ม <b>ส่งผลให้ครู</b> ท้ายหน้าเกมแล้วส่งรหัสมา วางในช่องล่างนี้ทีเดียวหลายคนได้</p>
+<div class="crumb"><a href="../">ฝึกทำโจทย์</a><span aria-hidden="true">›</span><span>ผลนักเรียน</span></div>
+<div class="hero"><div><h1>ผลนักเรียน</h1>
+<p>สำหรับแอดมิน · นักเรียนทุกคนที่ล็อกอินเข้าเล่นเกมและทำพรีเทส แยกตามเรื่อง กดชื่อเรื่องเพื่อดูว่าใครเข้าทำและได้ผลเท่าไร</p>
 <p class="hero-go"><a href="../monitor/">ดูกระดานอันดับทุกหัวข้อในหน้ามอนิเตอร์ →</a></p></div>
 </div>
 
 <div class="signin" id="signinbar">
-  <div class="signin-t"><b>ดึงผลนักเรียนอัตโนมัติ</b>
-    <span>เข้าสู่ระบบด้วยบัญชีครู แล้วผลของเด็กที่ล็อกอินจะขึ้นเอง ไม่ต้องรอให้ส่งรหัสมา</span></div>
+  <div class="signin-t"><b>เข้าสู่ระบบด้วยบัญชีแอดมิน</b>
+    <span>หน้านี้แสดงผลเฉพาะบัญชีแอดมิน ล็อกอินด้วย Gmail (บัญชี Google)</span></div>
   <div class="acct" id="acct"></div>
 </div>
 
-<div class="cloudbox" id="cloudbox" hidden>
-  <div class="pact">
-    <button class="go" id="cloudbtn">ดึงผลนักเรียนจากคลาวด์</button>
-    <span class="sh-msg" id="cmsg"></span>
+<p class="none" id="notadmin" hidden>บัญชีนี้ไม่ใช่แอดมิน หน้านี้จึงไม่แสดงผลนักเรียน · ครูดูผลได้ที่หน้ามอนิเตอร์ และหน้าผลของพรีเทสแต่ละชุด</p>
+
+<div id="adminbox" hidden>
+  <div class="mtools">
+    <div class="kinds" role="tablist">
+      <button type="button" role="tab" data-kind="game" class="on">เกม <span id="kgame">0</span> เรื่อง</button>
+      <button type="button" role="tab" data-kind="exam">พรีเทส <span id="kexam">0</span> ชุด</button>
+    </div>
+    <input id="aq" type="search" placeholder="ค้นชื่อหรืออีเมล" aria-label="ค้นชื่อหรืออีเมล">
+    <span class="sp"></span>
+    <button id="arefresh">ดึงใหม่</button>
+    <span class="sh-msg" id="amsg"></span>
   </div>
+  <div id="out"></div>
 </div>
 
-<div class="pastebox">
-  <label for="paste">รหัสผลของนักเรียน (วางได้หลายคน บรรทัดละคน)</label>
-  <textarea id="paste" rows="4" spellcheck="false" placeholder="KPS1|สมชาย ม.3/1|m-ton.moment|4|100,100,100,60,0,0,0,0|486|53|20261126|1a2b"></textarea>
-  <div class="pact">
-    <button class="go" id="addbtn">เพิ่มเข้าตาราง</button>
-    <span class="sh-msg" id="pmsg"></span>
-  </div>
-</div>
-
-<div id="sum" class="sum"></div>
-
-<div class="tools">
-  <label>หัวข้อ <select id="ftopic"><option value="*">ทุกหัวข้อ</option></select></label>
-  <label>ค้นชื่อ <input id="fname" placeholder="พิมพ์ชื่อ"></label>
-  <span class="sp"></span>
-  <button id="copybtn">คัดลอกเป็นตาราง</button>
-  <button id="csvbtn">ดาวน์โหลด CSV</button>
-  <button id="clrbtn">ล้างรายชื่อทั้งหมด</button>
-</div>
-
-<div id="out"></div>
-
-<div class="howto">
-  <h2>อ่านตารางนี้อย่างไร</h2>
-  <ol>
-    <li><b>ระดับที่ทำอยู่</b> คือระดับที่ยังไม่ผ่าน เด็กที่ค้างระดับเดียวกันหลายคน แปลว่าเนื้อหาช่วงนั้นต้องสอนซ้ำ</li>
-    <li><b>ความสามารถ</b> คือผลรวมความชำนาญทุกระดับ บอกภาพรวมดีกว่าระดับเดียว เพราะเด็กที่ขึ้นระดับใหม่พอดีกับเด็กที่เกือบผ่านจะเลขต่างกันชัด</li>
-    <li>แถบเล็กท้ายแถวคือความชำนาญของทุกระดับเรียงกัน ชี้ค้างไว้จะเห็นชื่อระดับ</li>
-    <li><b>ข้อที่ทำ</b> น้อยกว่า 10 แปลว่ายังฝึกไม่พอ ตัวเลขอื่นยังเชื่อไม่ได้</li>
-    <li>ถ้าขึ้น <b>เลขตรวจไม่ตรง</b> คือรหัสถูกพิมพ์ตกหรือถูกแก้ ให้ขอรหัสใหม่</li>
-  </ol>
-  <p>รายชื่อที่วางแล้วเก็บไว้ในเบราว์เซอร์ของครูเครื่องนี้เท่านั้น ไม่ได้ส่งไปที่ไหน เปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์แล้วต้องวางใหม่ ถ้าจะเก็บยาวให้กดดาวน์โหลด CSV ไว้</p>
-</div>
+<style>
+.kinds{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--sunk);border:1.5px solid var(--line)}
+.kinds button{border:0;background:none;padding:.45rem 1rem;border-radius:999px;font:600 .95rem var(--font-d);color:var(--ink-soft);cursor:pointer}
+.kinds button.on{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+.kinds button span{color:var(--accent)}
+#aq{min-width:12rem;flex:0 1 16rem}
+details.topic{margin-top:.8rem;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:.2rem .9rem .8rem}
+details.topic summary{cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .8rem;padding:.7rem 0 .2rem;list-style:none}
+details.topic summary::-webkit-details-marker{display:none}
+details.topic summary::before{content:'▸';color:var(--ink-soft);transition:transform .15s}
+details.topic[open] summary::before{transform:rotate(90deg)}
+details.topic .tn{font:700 1.05rem var(--font-d)}
+details.topic .tc{color:var(--ink-soft);font-size:.88rem}
+.tt td.who .em{display:block;font-size:.78rem;color:var(--ink-soft)}
+.exsum{margin:.6rem 0 0;color:var(--ink-soft);font-size:.9rem}
+.exsum b{color:var(--ink)}
+.exlink{margin:.6rem 0 0;font-size:.9rem}
+.exlink a{color:var(--steel)}
+tr.exrow{cursor:pointer}
+tr.exrow.on td{background:var(--sunk)}
+.tt td .up{color:var(--ok);font-size:.82rem;font-weight:600}
+.tt td .dn{color:var(--bad);font-size:.82rem;font-weight:600}
+tr.exdet td{white-space:normal;background:var(--sunk)}
+.qrow{display:flex;gap:.7rem;align-items:flex-start;margin:.25rem 0}
+.qrow>span{flex:0 0 auto;min-width:4.5rem;font-size:.84rem;color:var(--ink-soft);padding-top:.15rem}
+.qchips{display:flex;flex-wrap:wrap;gap:3px}
+.qchips i,.qleg i{display:inline-grid;place-items:center;width:1.7rem;height:1.5rem;border-radius:5px;font:600 .72rem var(--font-d);font-style:normal}
+.qleg{font-size:.8rem;color:var(--ink-soft);margin-top:.35rem;display:flex;gap:.35rem;align-items:center}
+.qleg i{width:.9rem;height:.9rem;margin-left:.4rem}
+.q-ok{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok)}
+.q-bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.q-skip{background:var(--line);color:var(--ink-soft)}
+</style>
 <footer>
   
   <span class="sp"></span>
@@ -96,10 +106,7 @@ var n=d==='dark'?'light':d==='light'?'':'dark';
 if(n)document.documentElement.setAttribute('data-theme',n);else document.documentElement.removeAttribute('data-theme');
 try{n?localStorage.setItem(K,n):localStorage.removeItem(K);}catch(e){}lab();};
 lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script>
-<script src="../assets/art.js?v=1t9card1"></script>
-<script src="../assets/rank.js?v=1t5chfl"></script>
-<script>window.TOPICMETA={"m-ton.moment":{"name":"โมเมนต์ของแรง · ม.ต้น","levels":[{"n":1,"t":"ทฤษฎีพื้นฐาน · นิยาม หน่วย ประเภทคาน"},{"n":2,"t":"ทฤษฎีมีตัวลวง · แนวคิดที่มักเข้าใจผิด"},{"n":3,"t":"แทนค่าตรง ๆ · M = F d"},{"n":4,"t":"แทนค่าที่ต้องระวัง · ย้อนสูตร แปลงหน่วย"},{"n":5,"t":"คิดสองขั้น · สมดุลคานเบาและการได้เปรียบ"},{"n":6,"t":"ตีความสถานการณ์ · น้ำหนักคาน รูป กราฟ"},{"n":7,"t":"หลายตอน · จุดรองรับสองจุดและสองกรณี"},{"n":8,"t":"ท้าทาย · กระดก จุดศูนย์ถ่วงรวม"}]},"m-ton.work-energy":{"name":"งานและพลังงาน · ม.ต้น","levels":[{"n":1,"t":"ทฤษฎีพื้นฐาน · นิยามและข้อเท็จจริง"},{"n":2,"t":"ทฤษฎีมีตัวลวง · คิดก่อนเลือก"},{"n":3,"t":"แทนค่าตรง ๆ · สูตรเดียวขั้นเดียว"},{"n":4,"t":"แทนค่าที่ต้องระวัง · ย้อนสูตรและหน่วย"},{"n":5,"t":"คิดสองขั้น · หาค่ากลางก่อน"},{"n":6,"t":"ตีความสถานการณ์ · แปลโจทย์เป็นฟิสิกส์"},{"n":7,"t":"หลายตอนและท้าทาย · แนวข้อสอบ"}]},"m-ton.machines":{"name":"เครื่องกลอย่างง่าย · ม.ต้น","levels":[{"n":1,"t":"ทฤษฎีพื้นฐาน · นิยามและชนิดเครื่องกล"},{"n":2,"t":"ทฤษฎีมีตัวลวง · งาน แรง และความฝืด"},{"n":3,"t":"แทนค่าตรง ๆ · สูตรเดียวขั้นเดียว"},{"n":4,"t":"แทนค่าที่ต้องระวัง · ย้อนสูตรและหน่วย"},{"n":5,"t":"คิดสองขั้น · หาค่ากลางก่อนใช้ต่อ"},{"n":6,"t":"โจทย์ประยุกต์ · ตีความและหลายตอน"}]},"m-ton.astronomy":{"name":"ดาราศาสตร์ ม.1 part 1 · ม.ต้น","levels":[{"n":1,"t":"ทฤษฎีพื้นฐาน · ข้อเท็จจริง ชื่อ และนิยาม"},{"n":2,"t":"ทฤษฎีมีตัวลวง · เรื่องที่มักเข้าใจผิด"},{"n":3,"t":"รู้จักดาวและกลุ่มดาว · ชื่อ สี จำนวนดวง ดูภาพบอกชื่อ"},{"n":4,"t":"คิดขั้นเดียว · 15° ต่อชั่วโมง นับวัน มุมทิศ มุมเงย"},{"n":5,"t":"คิดที่ต้องระวัง · ย้อนกฎ ข้ามเที่ยงคืน ทิศที่หมุน"},{"n":6,"t":"อ่านค่าจากภาพ · โดมฟ้า แผนที่ฟ้า กราฟ"},{"n":7,"t":"คิดสองขั้น · ฟ้ารายเดือนกับรายชั่วโมง จักรราศีตามเดือน"},{"n":8,"t":"ใช้จริง · หาทิศ หาดาวเหนือ ละติจูด"},{"n":9,"t":"ท้าทาย · หลายตอน หลายขั้น"}]},"m-plai.rotational-equilibrium":{"name":"สมดุลต่อการหมุน · ม.ปลาย","levels":[{"n":1,"t":"ทฤษฎี · นิยามและแนวคิดมีตัวลวง"},{"n":2,"t":"แทนค่า · สูตรเดียว แตกแรง ย้อนสูตร"},{"n":3,"t":"คิดสองขั้น · น้ำหนักคานและสองจุดรองรับ"},{"n":4,"t":"ตีความสถานการณ์ · บานพับ บันได เริ่มล้ม"},{"n":5,"t":"หลายตอน · ไถลหรือล้ม และหลายสมการ"},{"n":6,"t":"ท้าทาย · แนวข้อสอบเข้ามหาวิทยาลัย"}]},"m-plai.circular-motion":{"name":"การเคลื่อนที่แบบวงกลม · ม.ปลาย","levels":[{"n":1,"t":"ทฤษฎีพื้นฐาน · ความเร่งและแรงสู่ศูนย์กลาง"},{"n":2,"t":"ทฤษฎีมีตัวลวง · คิดก่อนเลือก"},{"n":3,"t":"แทนค่าตรง ๆ · สูตรเดียวขั้นเดียว"},{"n":4,"t":"แทนค่าระวังกับดัก · หน่วย มุม ทิศ"},{"n":5,"t":"คิดสองขั้น · หาค่ากลางก่อน"},{"n":6,"t":"ตีความสถานการณ์ · แปลโจทย์เป็นเงื่อนไข"},{"n":7,"t":"หลายตอนและท้าทาย · ระบบซับซ้อน"}]},"m-plai.ray-optics":{"name":"แสงเชิงรังสี · ม.ปลาย","levels":[{"n":1,"t":"ทฤษฎีพื้นฐาน · นิยามและข้อเท็จจริง"},{"n":2,"t":"ทฤษฎีมีตัวลวง · คิดก่อนตอบ"},{"n":3,"t":"แทนค่าตรง ๆ · สูตรเดียวขั้นเดียว"},{"n":4,"t":"แทนค่าต้องระวัง · เครื่องหมาย หน่วย มุม"},{"n":5,"t":"คิดสองขั้น · หาค่ากลางก่อนใช้ต่อ"},{"n":6,"t":"ตีความสถานการณ์ · แปลโจทย์เป็นฟิสิกส์"},{"n":7,"t":"หลายตอนและท้าทาย · ระบบหลายชิ้น"}]}}</script>
-<script src="../assets/auth.js?v=1t5meta"></script>
-<script src="../assets/teacher.js?v=1t5meta"></script>
+<script src="../assets/auth.js?v=1t5adm"></script>
+<script src="../assets/admin.js?v=1t5adm"></script>
 </body>
 </html>

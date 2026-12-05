@@ -33,8 +33,8 @@
   <div class="acct" id="acct"></div>
 </div>
 <div class="rankband" id="profile"></div>
-<a class="teachlink" id="teachlink" href="teacher/" style="display:none"><b>สำหรับครู · สรุปผลนักเรียน</b>
-  <span>วางรหัสผลที่นักเรียนส่งมา แล้วดูว่าห้องนี้ค้างระดับไหนกันมากที่สุด</span></a>
+<a class="teachlink" id="teachlink" href="teacher/" style="display:none"><b>สำหรับแอดมิน · ผลนักเรียน</b>
+  <span>ทุกคนที่ล็อกอินเข้าเล่นเกมและทำพรีเทส แยกตามเรื่อง</span></a>
 <section class="gcard g-prathom">
   <header class="gcard-top">
     <div class="gc-id"><h2><a href="prathom/">ประถม</a></h2><span class="n">ป.4 – ป.6</span></div>
@@ -114,7 +114,7 @@ try{n?localStorage.setItem(K,n):localStorage.removeItem(K);}catch(e){}lab();};
 lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script>
 <script src="assets/art.js?v=1t9card1"></script>
 <script src="assets/rank.js?v=1t5chfl"></script>
-<script src="assets/auth.js?v=1t5chfl2"></script>
+<script src="assets/auth.js?v=1t5adm"></script>
 <script>(function(){
   var ha = document.getElementById('heroart');
   if (ha && window.KPART) ha.innerHTML = KPART.hero();
@@ -152,14 +152,10 @@ lab();var f=document.querySelector('footer');if(f)f.appendChild(b);})();</script
     KPAUTH.onChange(function(u){
       if (bar) bar.classList.toggle('done', !!u);
       render();
-      /* บัตรสำหรับครูโผล่เฉพาะบัญชีครูหรือแอดมิน นักเรียนและคนที่ยังไม่ล็อกอินไม่ต้องเห็น */
+      /* บัตรหน้าผลนักเรียนโผล่เฉพาะบัญชีแอดมิน (หน้านั้นเป็นของแอดมิน) */
       var tl = document.getElementById('teachlink');
-      if (tl) {
-        tl.style.display = 'none';
-        if (u && KPAUTH.canTeach) KPAUTH.canTeach().then(function(ok){
-          if (ok && KPAUTH.uid() === u.uid) tl.style.display = '';
-        });
-      }
+      if (tl) tl.style.display = (u && u.emailVerified &&
+        String(u.email || '').toLowerCase() === 'komanepapato@gmail.com') ? '' : 'none';
     });
   } else if (bar) { bar.hidden = true; }
 })();</script>
