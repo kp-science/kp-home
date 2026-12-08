@@ -275,7 +275,7 @@ function fresh(){
   const m={}; LEVELS.forEach(l=>m[l.n]=0);
   /* lv = เลเวลตัวละคร (ด่านสูงสุดที่เปิดแล้ว) · map = ด่านที่กำลังเล่นอยู่ */
   return {m, tries:{}, lv:1, map:1, score:0, best:0, streak:0, wrong:0, since:0, lastSeen:{}, mode:'normal',
-          quest:null, cards:{}, days:[], gold:0, hp:RULE.hp, downs:0, gen:0, done:{}, round:1};
+          quest:null, cards:{}, days:[], gold:0, hp:RULE.hp, downs:0, gen:0, done:{}, round:1, doneAt:0};
 }
 function load(){
   try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&o.m) return Object.assign(fresh(),migrate(o));}}catch(e){}
@@ -325,6 +325,7 @@ function takeCloud(c){
   S.hp = Number.isFinite(Number(c.hp)) ? Math.max(0, Math.round(Number(c.hp))) : RULE.hp;
   S.streak = 0; S.since = 0;
   S.gen = genOf(c);
+  S.doneAt = Math.max(0, Math.round(Number(c.doneAt) || 0));
   S.map = S.lv;
   return true;
 }
@@ -348,6 +349,8 @@ function mergeCloud(c){
   const lv=Math.min(LEVELS.length, bump(S.lv, c.lv)); if(lv!==S.lv){ S.lv=lv; changed=true; }
   const sc=bump(S.score, c.points); if(sc!==S.score){ S.score=sc; S.best=Math.max(S.best||0,sc); changed=true; }
   const dn=bump(S.downs, c.downs); if(dn!==(S.downs||0)){ S.downs=dn; changed=true; }
+  /* เวลาทำครบ เอาที่เร็วกว่า (ครบที่เครื่องไหนก่อนก็นับเครื่องนั้น) */
+  const da=Math.round(Number(c.doneAt)||0); if(da>0 && (!S.doneAt || da<S.doneAt)){ S.doneAt=da; changed=true; }
   if(!S.map || S.map>S.lv) S.map=S.lv;
   return changed;
 }
@@ -448,7 +451,7 @@ function pickLevel(lv){
    เฉพาะแบบที่ยังไม่เคยตอบถูก แล้วคิดแต้มตามด่านของแบบนั้น ไม่ใช่ด่านของตัวผู้เล่น
    S.done จดรหัสแบบที่ตอบถูกแล้ว (จดตั้งแต่เล่นตามปกติ) ทำถูกครบทุกแบบแล้วเริ่มรอบใหม่
    S.done เก็บในเครื่องเท่านั้น คลาวด์รับเฉพาะช่องเดิม */
-let mixed=false;
+let mixed=false, justDone=false;
 function finished(){
   const L=LEVELS.length;
   return S.lv===L && (S.m[L]||0)>=RULE.pass && (S.tries[L]||0)>=RULE.minTries;
@@ -826,6 +829,8 @@ function check(){
     const P=KPRANK.points({level:mixed?tpl.lv:lv, hint:!!usedHint, streak:S.streak, review:review});
     if(mixed) P.why='โจทย์ด่าน '+tpl.lv+' · '+P.why;
     S.done=S.done||{}; S.done[tpl.id]=1;
+    /* เวลาที่ทำถูกครบทุกแบบครั้งแรก ใช้ตัดสินอันดับเมื่อระดับและแต้มเท่ากัน (ครูสั่ง 8 ธ.ค. 2569) */
+    if(!S.doneAt && T.every(t=>S.done[t.id])){ S.doneAt=Date.now(); justDone=true; }
     if(gold){ P.total*=3; P.why+=' · ข้อทอง ×3'; S.gold=(S.gold||0)+1; }
     S.lastPts=P.total; S.lastWhy=P.why;
     S.score+=P.total; S.best=Math.max(S.best,S.score);
@@ -951,6 +956,10 @@ function showFb(ok, fields, want, notes, noScore){
       $('fb').insertAdjacentHTML('beforeend','<div style="margin-top:.6rem;font-weight:600;color:var(--ok)">จบทั้ง '+LEVELS.length+' ด่านแล้ว · ข้อต่อไปสุ่มจากโจทย์ทุกด่านที่ยังไม่เคยทำถูก แต้มคิดตามด่านของข้อนั้น · '+
         (left ? 'เหลืออีก '+left+' แบบจาก '+T.length+' แบบ' : 'ทำถูกครบทุกแบบแล้ว ข้อต่อไปเริ่มรอบใหม่')+'</div>');
     }
+    if(!noScore && justDone){
+      justDone=false;
+      $('fb').insertAdjacentHTML('beforeend','<div class="up">ทำถูกครบทุกแบบโจทย์แล้ว · บันทึกเวลา '+new Date(S.doneAt).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})+' ใช้ตัดสินอันดับเมื่อระดับและแต้มเท่ากัน</div>');
+    }
     if(!noScore && questDone){
       $('fb').insertAdjacentHTML('beforeend','<div class="up">ภารกิจวันนี้สำเร็จ · '+questDone.name+' · +'+questDone.pts+' แต้ม</div>');
       questDone=null;
@@ -1014,7 +1023,7 @@ function rankRows(list, meUid){
     const r=list[i], me=r.uid===meUid;
     out += '<li class="'+(me?'rk-me':'')+(i<3?' rk-top':'')+'">'+
       '<span class="rk-n">'+(i+1)+'</span>'+
-      '<span class="rk-w">'+esc(r.name)+(me?' <em>(เรา)</em>':'')+'</span>'+
+      '<span class="rk-w">'+esc(r.name)+(me?' <em>(เรา)</em>':'')+(r.doneAt?' <em title="ทำครบทุกข้อเมื่อ '+new Date(r.doneAt).toLocaleString('th-TH')+'">✓ ครบ</em>':'')+'</span>'+
       '<span class="rk-l">ระดับ '+(r.lv||1)+'</span>'+
       '<span class="rk-p">'+Math.round(r.points||0).toLocaleString('th-TH')+' แต้ม</span></li>';
   }

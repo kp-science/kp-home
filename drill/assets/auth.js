@@ -134,8 +134,20 @@ async function push(topic, S, forUid){
     gen: Math.max(0, Math.min(100000, Math.round(S.gen||0))),
     updatedAt: fb.firestore.FieldValue.serverTimestamp(),
   };
-  try{ await db.collection(COL).doc(idOf(topic, uid)).set(data); return true; }
-  catch(e){ console.warn('บันทึกขึ้นคลาวด์ไม่ได้', e); return false; }
+  return setDone(db.collection(COL).doc(idOf(topic, uid)), data, S, 'บันทึกขึ้นคลาวด์ไม่ได้');
+}
+
+/* doneAt = เวลาที่ทำถูกครบทุกแบบโจทย์ (มิลลิวินาที) ใช้ตัดสินอันดับเมื่อระดับและแต้มเท่ากัน (ครูสั่ง 8 ธ.ค. 2569)
+   กฎ Firestore รุ่นก่อนรับเฉพาะช่องเดิม ถ้าเขียนพร้อม doneAt ไม่ผ่าน ให้เขียนซ้ำแบบไม่มี doneAt
+   ผลจึงไม่หายแม้กฎยังไม่ได้อัปเดต */
+async function setDone(ref, data, S, msg){
+  const da = Math.round(Number(S && S.doneAt) || 0);
+  if(da > 0){
+    try{ await ref.set(Object.assign({}, data, {doneAt: da})); return true; }
+    catch(e){ /* กฎยังไม่รับ doneAt ลองแบบเดิม */ }
+  }
+  try{ await ref.set(data); return true; }
+  catch(e){ console.warn(msg, e); return false; }
 }
 
 /* ---------- กระดานอันดับ ---------- */
@@ -151,8 +163,7 @@ async function pushRank(topic, S, forUid){
     points: Math.max(0, Math.min(1000000, Math.round(S.score||0))),
     updatedAt: fb.firestore.FieldValue.serverTimestamp(),
   };
-  try{ await db.collection(RANKCOL).doc(idOf(topic, uid)).set(data); return true; }
-  catch(e){ console.warn('ส่งอันดับไม่ได้', e); return false; }
+  return setDone(db.collection(RANKCOL).doc(idOf(topic, uid)), data, S, 'ส่งอันดับไม่ได้');
 }
 
 /* รายชื่อทั้งหัวข้อ เรียงระดับก่อน แล้วค่อยแต้ม ตามที่ครูเลือกไว้ */
@@ -161,7 +172,10 @@ async function rankList(topic){
   try{
     const s = await db.collection(RANKCOL).where('topicId','==',topic).get();
     const list = s.docs.map(d=>d.data()).filter(d=>d && d.name);
+    /* ระดับก่อน แล้วแต้ม ถ้าเท่ากัน คนที่ทำครบทุกข้อก่อนได้อันดับดีกว่า คนที่ยังไม่ครบอยู่ท้าย */
+    const fin = d => (d.doneAt > 0 ? d.doneAt : Infinity);
     list.sort((a,b)=> (b.lv||0)-(a.lv||0) || (b.points||0)-(a.points||0)
+                      || (fin(a)-fin(b) || 0)
                       || String(a.name).localeCompare(String(b.name),'th'));
     return list;
   }catch(e){ console.warn('อ่านกระดานอันดับไม่ได้', e); return null; }
