@@ -275,7 +275,7 @@ function fresh(){
   const m={}; LEVELS.forEach(l=>m[l.n]=0);
   /* lv = เลเวลตัวละคร (ด่านสูงสุดที่เปิดแล้ว) · map = ด่านที่กำลังเล่นอยู่ */
   return {m, tries:{}, lv:1, map:1, score:0, best:0, streak:0, wrong:0, since:0, lastSeen:{}, mode:'normal',
-          quest:null, cards:{}, days:[], gold:0, hp:RULE.hp, downs:0, gen:0};
+          quest:null, cards:{}, days:[], gold:0, hp:RULE.hp, downs:0, gen:0, done:{}, round:1};
 }
 function load(){
   try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&o.m) return Object.assign(fresh(),migrate(o));}}catch(e){}
@@ -443,6 +443,29 @@ function pickLevel(lv){
 }
 
 
+/* ---------- โหมดสุ่มรวมหลังจบด่านสุดท้าย (ครูสั่ง 8 ธ.ค. 2569) ----------
+   ผ่านด่านสุดท้ายแล้ว (EXP เต็มและทำครบขั้นต่ำ) ข้อต่อไปในด่านสุดท้ายจะสุ่มจากแบบโจทย์ทุกด่าน
+   เฉพาะแบบที่ยังไม่เคยตอบถูก แล้วคิดแต้มตามด่านของแบบนั้น ไม่ใช่ด่านของตัวผู้เล่น
+   S.done จดรหัสแบบที่ตอบถูกแล้ว (จดตั้งแต่เล่นตามปกติ) ทำถูกครบทุกแบบแล้วเริ่มรอบใหม่
+   S.done เก็บในเครื่องเท่านั้น คลาวด์รับเฉพาะช่องเดิม */
+let mixed=false;
+function finished(){
+  const L=LEVELS.length;
+  return S.lv===L && (S.m[L]||0)>=RULE.pass && (S.tries[L]||0)>=RULE.minTries;
+}
+function leftCount(){ S.done=S.done||{}; return T.filter(t=>!S.done[t.id]).length; }
+function pickMixed(){
+  S.done=S.done||{};
+  let pool=T.filter(t=>!S.done[t.id]);
+  if(!pool.length){ S.done={}; S.round=(S.round||1)+1; pool=T.slice(); }
+  if(pool.length>1) pool=pool.filter(t=>t.id!==lastPick.mix);
+  for(const t of shuffle(pool.slice())){
+    const q=build(t);
+    if(q){ lastPick.mix=t.id; return q; }
+  }
+  return null;
+}
+
 /* ---------- ภารกิจวันนี้ · ข้อทอง · บัตรความรู้ ----------
    สามอย่างนี้คือชั้นแรงจูงใจ: ให้เลือกเองได้ (autonomy) · รางวัลที่ไม่รู้ล่วงหน้า
    (variable ratio) · และช่องว่างที่อยากเติม (curiosity gap)
@@ -551,8 +574,10 @@ function next(opts){
      ถ้าบอกก่อนตอบ เด็กจะเกร็งกลัวพลาดข้อสำคัญ ซึ่งตรงข้ามกับที่ต้องการ */
   gold = !review && Math.random() < 0.125;
 
-  if(opts.twin && Q){ Q=build(Q.tpl)||pickLevel(S.map); Q.lv=S.map; render(); return; }
+  if(opts.twin && Q){ Q=build(Q.tpl)||pickLevel(S.map); Q.lv=mixed?Q.tpl.lv:S.map; render(); return; }
 
+  mixed = !review && finished();
+  if(mixed){ const q=pickMixed(); if(q){ Q=q; Q.lv=q.tpl.lv; render(); return; } mixed=false; }
   Q=pickLevel(S.map); Q.lv=S.map; render();
 }
 
@@ -645,6 +670,7 @@ function render(){
   const qlv=review?Q.lv:tpl.lv;
   const tags=[];
   if(review||basic||qlv!==S.lv) tags.push('<span class="tag lv">ด่าน '+qlv+'</span>');
+  if(mixed && !basic) tags.push('<span class="tag rev">สุ่มข้อที่ยังไม่เคยทำ · แต้มตามด่าน '+qlv+'</span>');
   if(review) tags.push('<span class="tag rev">ด่านเก่า · ได้ EXP '+Math.round(mapRate()*100)+'%</span>');
   if(basic) tags.push('<span class="tag sub">ข้อปรับพื้น ไม่คิดคะแนน</span>');
   if(subMode) tags.push('<span class="tag sub">ขั้นย่อย ทำทีละขั้น</span>');
@@ -796,7 +822,10 @@ function check(){
     S.streak++; S.wrong=0;
     /* ตอบถูกฟื้นเลือด แต่ไม่เกินเต็ม — เล่นต่อเนื่องแล้วเลือดกลับมาเอง */
     const before=S.hp; S.hp=Math.min(RULE.hp, S.hp+RULE.heal); lastHeal=S.hp-before;
-    const P=KPRANK.points({level:lv, hint:!!usedHint, streak:S.streak, review:review});
+    /* โหมดสุ่มรวม: แต้มตามด่านของแบบโจทย์ข้อนี้ */
+    const P=KPRANK.points({level:mixed?tpl.lv:lv, hint:!!usedHint, streak:S.streak, review:review});
+    if(mixed) P.why='โจทย์ด่าน '+tpl.lv+' · '+P.why;
+    S.done=S.done||{}; S.done[tpl.id]=1;
     if(gold){ P.total*=3; P.why+=' · ข้อทอง ×3'; S.gold=(S.gold||0)+1; }
     S.lastPts=P.total; S.lastWhy=P.why;
     S.score+=P.total; S.best=Math.max(S.best,S.score);
@@ -918,7 +947,9 @@ function showFb(ok, fields, want, notes, noScore){
           '<h4>'+c.t+'</h4><p>'+(c.d||c.b||'')+'</p></div></div>');
       }
     }else if(!review && !noScore && S.m[S.lv]>=RULE.pass && S.lv===LEVELS.length && (S.tries[LEVELS.length]||0)>=RULE.minTries){
-      $('fb').insertAdjacentHTML('beforeend','<div style="margin-top:.6rem;font-weight:600;color:var(--ok)">จบทั้ง 8 ระดับแล้ว ทำต่อเพื่อรักษาความชำนาญได้เลย</div>');
+      const left=leftCount();
+      $('fb').insertAdjacentHTML('beforeend','<div style="margin-top:.6rem;font-weight:600;color:var(--ok)">จบทั้ง '+LEVELS.length+' ด่านแล้ว · ข้อต่อไปสุ่มจากโจทย์ทุกด่านที่ยังไม่เคยทำถูก แต้มคิดตามด่านของข้อนั้น · '+
+        (left ? 'เหลืออีก '+left+' แบบจาก '+T.length+' แบบ' : 'ทำถูกครบทุกแบบแล้ว ข้อต่อไปเริ่มรอบใหม่')+'</div>');
     }
     if(!noScore && questDone){
       $('fb').insertAdjacentHTML('beforeend','<div class="up">ภารกิจวันนี้สำเร็จ · '+questDone.name+' · +'+questDone.pts+' แต้ม</div>');
