@@ -243,7 +243,9 @@ const RULE = {
   expReview:10,        // EXP ของข้อทวน
   expMulti:1.25,       // โจทย์หลายชั้น (ต้องหาหลายค่า) ได้ EXP มากกว่า
   expMC:0.8,           // ข้อเลือกตอบเดาได้ จึงได้ EXP น้อยกว่า
-  pass:100,            // EXP เต็มหลอดของระดับนั้น
+  pass:100,            // ค่าภายใน: หลอดเก็บเป็น 0–100 เสมอ (คลาวด์ หน้าครู ยศ ใช้ค่านี้เป็นร้อยละ)
+  need:150,            // EXP ที่เด็กเห็นว่าต้องได้ต่อด่าน (ครูสั่ง 8 ธ.ค. 2569 เพิ่มครึ่งหนึ่งจาก 100)
+                       // EXP ที่ได้ต่อข้อแสดงตามจริง แต่เข้าหลอดภายในเป็น gain × pass/need
   minTries:5,          // และต้องทำในระดับนั้นมาแล้วไม่น้อยกว่า 5 ข้อ
   hp:100,              // เลือดเต็ม
   dmg:20,              // ตอบผิดเสียเลือดเท่านี้ (ผิด 5 ข้อสะสมคือเลือดหมด)
@@ -605,7 +607,7 @@ function moreHTML(info){
                   : ' · ด่านประจำเลเวล ได้ EXP เต็ม')+'</span>'+
     '<span>ตอบถูก +'+RULE.right+' EXP · เปิดคำใบ้แล้วถูก +'+RULE.rightHint+
     ' · ตอบผิดเสียเลือด '+RULE.dmg+' (ด่านเก่า '+RULE.dmgLow+')'+
-    ' · เลือดหมดลดเลเวล · ขึ้นเลเวลต้องได้ EXP ครบ 100 ในด่านประจำเลเวล และทำอย่างน้อย '+RULE.minTries+' ข้อ</span>'+
+    ' · เลือดหมดลดเลเวล · ขึ้นเลเวลต้องได้ EXP ครบ '+RULE.need+' ในด่านประจำเลเวล และทำอย่างน้อย '+RULE.minTries+' ข้อ</span>'+
     '<span>กดตัวเลขบนแถบด่านเพื่อย้ายด่านได้ตลอด ด่านที่ยังไม่ถึงจะล็อกไว้</span>'+
     (S.downs?'<span>เคยเลือดหมด '+S.downs+' ครั้ง</span>':'');
 }
@@ -614,13 +616,14 @@ function head(){
   const info=LEVELS.find(l=>l.n===S.lv)||LEVELS[0];
   const m=S.m[S.lv]||0, tries=S.tries[S.lv]||0, pc=Math.max(0,Math.min(100,m));
   $('lvn').textContent=S.lv; $('lvt').textContent=info.t;
-  $('mv').textContent=Math.round(m);
+  $('mv').textContent=Math.round(m*RULE.need/RULE.pass);
+  { const bv=$('mv').parentNode, t=bv && bv.lastChild; if(t && t.nodeType===3) t.textContent='/'+RULE.need; }
   const xf=$('xpf'); if(xf) xf.style.width=pc+'%';
 
   /* แถบสถานะต้องเตี้ยพอให้เห็นโจทย์ทันทีที่เปิดหน้า
      บรรทัดนี้จึงขึ้นเฉพาะตอนที่เปลี่ยนการตัดสินใจของเด็กจริง ๆ คือใกล้ขึ้นระดับ
      ส่วนกติกาคะแนนย้ายไปอยู่ในปุ่ม i ซึ่งเปิดดูเมื่อไหร่ก็ได้ */
-  const oneMore = m<RULE.pass && m>=RULE.pass-RULE.right && tries+1>=RULE.minTries;
+  const oneMore = m<RULE.pass && m>=RULE.pass-RULE.right*RULE.pass/RULE.need && tries+1>=RULE.minTries;
   const pn=$('pn');
   if(pn){
     pn.classList.toggle('close', oneMore);
@@ -820,7 +823,7 @@ function check(){
   if(allOk){
     const gain = expOf();
     lastExp = gain;
-    S.m[lv]=Math.min(100,(S.m[lv]||0)+gain);
+    S.m[lv]=Math.min(RULE.pass, Math.round(((S.m[lv]||0)+gain*RULE.pass/RULE.need)*100)/100);
     if(!review) S.tries[lv]=(S.tries[lv]||0)+1;
     S.streak++; S.wrong=0;
     /* ตอบถูกฟื้นเลือด แต่ไม่เกินเต็ม — เล่นต่อเนื่องแล้วเลือดกลับมาเอง */
