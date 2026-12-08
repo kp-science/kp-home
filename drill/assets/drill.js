@@ -847,7 +847,9 @@ function stepsHtml(steps, env){
   if(steps.every(x=>typeof x==='string' && x[0]!=='#'))
     return '<ol class="steps">'+steps.map(x=>'<li>'+fill(x,env)+'</li>').join('')+'</ol>';
   const fr=t=>{ for(let i=0;i<2;i++) t=t.replace(/\[([^\[\]|]+)\|([^\[\]|]+)\]/g,'<span class="efr"><span>$1</span><span>$2</span></span>'); return t; };
-  const F=t=>fr(fill(t==null?'':t,env));
+  /* ค่าติดลบที่เติมลงวิธีทำ แสดงเป็นเครื่องหมายลบจริง (−) ไม่ใช่ขีด */
+  const fillM=t=>String(t).replace(/\{(\w+)\}/g,(m,k)=>k in env?String(fmt(env[k])).replace(/^-(?=\d)/,'\u2212'):m);
+  const F=t=>fr(fillM(t==null?'':t));
   return '<table class="eqs">'+steps.map(x=>{
     if(typeof x==='string'){
       if(x[0]==='#') return '<tr><td class="eh" colspan="4">'+F(x.slice(1))+'</td></tr>';
