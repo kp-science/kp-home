@@ -244,6 +244,8 @@ const RULE = {
   expMulti:1.25,       // โจทย์หลายชั้น (ต้องหาหลายค่า) ได้ EXP มากกว่า
   expMC:0.8,           // ข้อเลือกตอบเดาได้ จึงได้ EXP น้อยกว่า
   pass:100,            // ค่าภายใน: หลอดเก็บเป็น 0–100 เสมอ (คลาวด์ หน้าครู ยศ ใช้ค่านี้เป็นร้อยละ)
+  streakBonus:30,      // ถูกติดกันครบทุก 5 ข้อ ได้ EXP โบนัสเท่านี้ (ครูสั่ง 8 ธ.ค. 2569 · คนเดาแทบไม่มีทางถูกติดกัน 5 ข้อ)
+  streakEvery:5,
   need:150,            // EXP ที่เด็กเห็นว่าต้องได้ต่อด่าน (ครูสั่ง 8 ธ.ค. 2569 เพิ่มครึ่งหนึ่งจาก 100)
                        // EXP ที่ได้ต่อข้อแสดงตามจริง แต่เข้าหลอดภายในเป็น gain × pass/need
   minTries:5,          // และต้องทำในระดับนั้นมาแล้วไม่น้อยกว่า 5 ข้อ
@@ -564,7 +566,7 @@ function cardsUI(open){
 }
 
 /* ---------- เลือกโจทย์ถัดไป: ปกติ / ข้อทวน / ข้อปรับพื้น ---------- */
-let Q=null, usedHint=0, shownHint=0, subMode=false, review=false, basic=false, gold=false;
+let Q=null, usedHint=0, shownHint=0, subMode=false, review=false, basic=false, gold=false, practice=false, lastBonus=0;
 
 function next(opts){
   if(gateUI()) return;
@@ -575,9 +577,12 @@ function next(opts){
   /* ด่านเก่า = ด่านที่ต่ำกว่าเลเวลตัวเอง ได้ EXP น้อยลงและไม่มีข้อทอง */
   review = S.map < S.lv;
   basic = false;
+  /* ข้อฝาแฝดหลังตอบผิดเป็นข้อฝึก ไม่คิด EXP แต้ม และไม่นับถูกติดกัน
+     เพราะข้อเลือกตอบเชิงทฤษฎีที่ไม่มีตัวเลข ข้อฝาแฝดคือข้อเดิมที่เพิ่งเห็นเฉลย (ครูแจ้งเด็กกดมั่วแล้วขึ้นด่าน 8 ธ.ค. 2569) */
+  practice = !!opts.twin;
   /* ข้อทอง: ราว 1 ใน 8 ข้อ แต้มคูณสาม แต่จะรู้ก็ต่อเมื่อตอบถูกแล้ว
      ถ้าบอกก่อนตอบ เด็กจะเกร็งกลัวพลาดข้อสำคัญ ซึ่งตรงข้ามกับที่ต้องการ */
-  gold = !review && Math.random() < 0.125;
+  gold = !review && !practice && Math.random() < 0.125;
 
   if(opts.twin && Q){ Q=build(Q.tpl)||pickLevel(S.map); Q.lv=mixed?Q.tpl.lv:S.map; render(); return; }
 
@@ -606,6 +611,8 @@ function moreHTML(info){
       (S.map<S.lv ? ' · ด่านเก่า ได้ EXP เพียง '+Math.round(mapRate()*100)+'% ของปกติ'
                   : ' · ด่านประจำเลเวล ได้ EXP เต็ม')+'</span>'+
     '<span>ตอบถูก +'+RULE.right+' EXP · เปิดคำใบ้แล้วถูก +'+RULE.rightHint+
+    ' · ถูกติดกันครบทุก '+RULE.streakEvery+' ข้อ โบนัส +'+RULE.streakBonus+' EXP'+
+    ' · ข้อฝาแฝดหลังตอบผิดเป็นข้อฝึก ไม่คิด EXP และแต้ม'+
     ' · ตอบผิดเสียเลือด '+RULE.dmg+' (ด่านเก่า '+RULE.dmgLow+')'+
     ' · เลือดหมดลดเลเวล · ขึ้นเลเวลต้องได้ EXP ครบ '+RULE.need+' ในด่านประจำเลเวล และทำอย่างน้อย '+RULE.minTries+' ข้อ</span>'+
     '<span>กดตัวเลขบนแถบด่านเพื่อย้ายด่านได้ตลอด ด่านที่ยังไม่ถึงจะล็อกไว้</span>'+
@@ -679,6 +686,7 @@ function render(){
   if(mixed && !basic) tags.push('<span class="tag rev">สุ่มข้อที่ยังไม่เคยทำ · แต้มตามด่าน '+qlv+'</span>');
   if(review) tags.push('<span class="tag rev">ด่านเก่า · ได้ EXP '+Math.round(mapRate()*100)+'%</span>');
   if(basic) tags.push('<span class="tag sub">ข้อปรับพื้น ไม่คิดคะแนน</span>');
+  if(practice && !basic) tags.push('<span class="tag sub">ข้อฝึกซ้ำหลังดูเฉลย · ไม่คิด EXP และแต้ม</span>');
   if(subMode) tags.push('<span class="tag sub">ขั้นย่อย ทำทีละขั้น</span>');
 
   const fields = subMode ? [{l:'คำตอบ', u:tpl.sub.u}] : tpl.f;
@@ -806,7 +814,7 @@ function check(){
     else if(us.value!==f.u){ allOk=false; notes.push('ตัวเลขถูกแล้ว แต่หน่วยยังไม่ถูก คำตอบนี้มีหน่วยเป็น '+f.u); }
   });
 
-  if(basic){ // ข้อปรับพื้น ไม่คิดคะแนน
+  if(basic || practice){ // ข้อปรับพื้น และข้อฝาแฝดหลังตอบผิด ไม่คิดคะแนน
     showFb(allOk, fields, want, notes, true);
     return;
   }
@@ -819,13 +827,16 @@ function check(){
   /* EXP เข้าที่เลเวลตัวเองเสมอ เล่นด่านเก่าก็ได้ EXP ของเลเวลตัวเอง เพียงแต่น้อยลง
      ส่วนจำนวนข้อที่นับเพื่อขึ้นเลเวล นับเฉพาะด่านประจำเลเวล จะได้ไม่ขึ้นเลเวลด้วยด่านง่าย */
   const lv = S.lv;
-  lastExp=0; lastDmg=0; lastHeal=0; lastLeft=S.hp; levelDown=null;
+  lastExp=0; lastDmg=0; lastHeal=0; lastLeft=S.hp; levelDown=null; lastBonus=0;
   if(allOk){
     const gain = expOf();
     lastExp = gain;
     S.m[lv]=Math.min(RULE.pass, Math.round(((S.m[lv]||0)+gain*RULE.pass/RULE.need)*100)/100);
     if(!review) S.tries[lv]=(S.tries[lv]||0)+1;
     S.streak++; S.wrong=0;
+    /* โบนัสถูกติดกัน: ครบทุก 5 ข้อ (5 10 15 ...) เฉพาะด่านประจำเลเวล ด่านเก่าไม่ได้ */
+    lastBonus = (!review && S.streak % RULE.streakEvery === 0) ? RULE.streakBonus : 0;
+    if(lastBonus){ lastExp += lastBonus; S.m[lv]=Math.min(RULE.pass, Math.round(((S.m[lv]||0)+lastBonus*RULE.pass/RULE.need)*100)/100); }
     /* ตอบถูกฟื้นเลือด แต่ไม่เกินเต็ม — เล่นต่อเนื่องแล้วเลือดกลับมาเอง */
     const before=S.hp; S.hp=Math.min(RULE.hp, S.hp+RULE.heal); lastHeal=S.hp-before;
     /* โหมดสุ่มรวม: แต้มตามด่านของแบบโจทย์ข้อนี้ */
@@ -870,7 +881,8 @@ function feedbackSub(){
 function statline(ok){
   if(ok){
     const h = lastHeal>0 ? '<span class="st-hp">เลือด +'+lastHeal+'</span>' : '';
-    return '<div class="statline"><span class="st-xp">EXP +'+lastExp+'</span>'+h+'</div>';
+    const b = lastBonus>0 ? '<span class="st-xp">โบนัสถูกติดกัน '+S.streak+' ข้อ +'+lastBonus+'</span>' : '';
+    return '<div class="statline"><span class="st-xp">EXP +'+lastExp+'</span>'+b+h+'</div>';
   }
   return '<div class="statline"><span class="st-dm">เลือด −'+lastDmg+'</span>'+
     '<span class="st-left">เหลือ '+Math.round(lastLeft)+' / '+RULE.hp+'</span></div>';
