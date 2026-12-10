@@ -32,7 +32,7 @@ KK.forEach(k=>{ FULL[k]=IT.filter(t=>t.k===k).length; }); SK.forEach(k=>{ FULLS[
 function pack(a, from){ let v=0; for(let i=14;i>=0;i--) v=v*5+(a[from+i]||0); return v+1; }
 function unpack(f1v, f2v){
   const out=[]; [f1v,f2v].forEach(v=>{ let x=Math.max(0,Math.round(v||1)-1); for(let i=0;i<15;i++){ out.push(x%5); x=Math.floor(x/5); } });
-  return out;
+  return out.slice(0, IT.length);
 }
 /* ตรวจคำตอบหนึ่งชุด · r.key = เฉลยของชุดสุ่ม (ไม่มี = ชุดแรก) */
 function mark(r){
