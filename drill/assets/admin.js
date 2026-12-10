@@ -128,10 +128,11 @@ function gameBody(id, list){
       '<td class="num"><b>' + (d.lv || 1) + '</b>' + (L.length ? ' <span class="of">/ ' + L.length + '</span>' : '') + '</td>' +
       '<td class="num">' + num(d.points) + '</td><td class="num">' + num(tries) + '</td>' +
       '<td class="num">' + (d.downs ? num(d.downs) : '—') + '</td>' +
-      '<td>' + cells(d) + '</td><td class="small">' + ago(tsOf(d)) + '</td></tr>';
+      '<td>' + cells(d) + '</td><td class="small">' + ago(tsOf(d)) + '</td>' +
+      '<td><button type="button" class="sheetbtn" data-u="' + esc(d.uid) + '">ใบสรุป</button></td></tr>';
   }).join('');
   return '<div class="tbox"><table class="tt"><thead><tr><th>นักเรียน</th><th>ด่านที่ถึง</th><th>แต้ม</th>' +
-    '<th>ข้อที่ทำ</th><th>เลือดหมด</th><th>ความชำนาญแต่ละด่าน</th><th>ขยับล่าสุด</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more(list.length);
+    '<th>ข้อที่ทำ</th><th>เลือดหมด</th><th>ความชำนาญแต่ละด่าน</th><th>ขยับล่าสุด</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more(list.length);
 }
 
 function more(n){
@@ -167,15 +168,38 @@ function examBody(id, list){
       '<td class="num"><b>' + r.s2 + '</b> <span class="of">/ ' + r.N + '</span>' +
         (r.s2 !== r.s1 ? ' <span class="' + (r.s2 > r.s1 ? 'up' : 'dn') + '">' + (r.s2 > r.s1 ? '+' : '') + (r.s2 - r.s1) + '</span>' : '') + '</td>' +
       '<td class="num">' + r.gen + '</td><td class="num">' + (r.min ? r.min + ' นาที' : '—') + '</td>' +
-      '<td class="small">' + ago(tsOf(r.d)) + '</td></tr>' +
-      (on ? '<tr class="exdet"><td colspan="8">' +
+      '<td class="small">' + ago(tsOf(r.d)) + '</td>' +
+      '<td><button type="button" class="sheetbtn" data-u="' + esc(r.d.uid) + '">ใบสรุป</button></td></tr>' +
+      (on ? '<tr class="exdet"><td colspan="9">' +
         '<div class="qrow"><span>ครั้งแรก</span>' + chips(r.ok1, r.first) + '</div>' +
         (r.gen > 1 ? '<div class="qrow"><span>ล่าสุด' + (r.rd ? ' (ชุดสุ่ม รอบ ' + r.rd + ')' : '') + '</span>' + chips(r.ok2, r.last) + '</div>' : '') +
         '<div class="qleg"><i class="q-ok"></i>ถูก <i class="q-bad"></i>ผิด <i class="q-skip"></i>ไม่ได้ตอบ</div></td></tr>' : '');
   }).join('');
   return '<p class="exsum">เฉลี่ยครั้งแรก <b>' + avg('s1') + '</b> · เฉลี่ยครั้งล่าสุด <b>' + avg('s2') + '</b> จากเต็ม ' + P.N + '</p>' +
     '<div class="tbox"><table class="tt"><thead><tr><th>ห้อง</th><th>เลขที่</th><th>นักเรียน</th><th>ครั้งแรก</th>' +
-    '<th>ล่าสุด</th><th>ทำกี่ครั้ง</th><th>เวลาที่ใช้</th><th>ส่งล่าสุด</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more(R.length) + link;
+    '<th>ล่าสุด</th><th>ทำกี่ครั้ง</th><th>เวลาที่ใช้</th><th>ส่งล่าสุด</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more(R.length) + link;
+}
+
+/* ---------- ใบสรุปรายบุคคล ----------
+   เตรียมข้อมูลของทุกคนในเรื่องนั้น (ไว้เทียบกลุ่ม) ลง localStorage แล้วเปิด /drill/teacher/sheet/#<เรื่อง>/<uid หรือ *>
+   พรีเทสตั้งต้นที่การทำครั้งแรก เหมือนหน้าวิเคราะห์ผลของชุด (ครั้งหลังเห็นเฉลยแล้ว และอาจเป็นชุดสุ่ม) */
+function openSheet(id, uid){
+  const all = docs.filter(d => d.topicId === id && d.uid);
+  let pack;
+  if (isExam(id)){
+    const P = preps[id];
+    if (!P || typeof P.then === 'function'){ $('amsg').textContent = 'รอโหลดเฉลยของชุดนี้ก่อน'; return; }
+    pack = {kind:'exam', title:nameOf(id), basis:'ตามการทำครั้งแรก', rows:all.map(d => {
+      const r = exam(P, d);
+      return {uid:d.uid, room:r.room, no:r.no, name:r.name, a:r.first, ts:tsOf(d)};
+    })};
+  } else {
+    pack = {kind:'game', title:nameOf(id), levels:levelsOf(id), rows:all.map(d => ({uid:d.uid, name:whoOf(d), email:d.email || '',
+      lv:d.lv || 1, m:d.m || {}, tries:d.tries || {}, points:d.points || 0, downs:d.downs || 0, gen:d.gen || 0, ts:tsOf(d)}))};
+  }
+  try{ localStorage.setItem('kp-admin-sheet:' + id, JSON.stringify(pack)); }
+  catch(e){ $('amsg').textContent = 'เครื่องนี้เก็บข้อมูลชั่วคราวไม่ได้ จึงเปิดใบสรุปไม่ได้'; return; }
+  window.open('sheet/#' + encodeURIComponent(id) + '/' + encodeURIComponent(uid), '_blank');
 }
 
 function sideItem(id, list){
@@ -212,9 +236,13 @@ function draw(){
     html += '<p class="sh-msg">' + (all.length ? 'ไม่มีใครตรงกับช่วงเวลาหรือชื่อที่ค้น'
       : 'ยังไม่มีนักเรียนที่ล็อกอินเข้า' + (ex ? 'ทำพรีเทส' : 'เล่นเกม') + 'เรื่องนี้ · คนที่ทำโดยไม่ล็อกอิน ผลอยู่ในเครื่องของเขาเท่านั้น') + '</p>';
     if (ex) html += '<p class="exlink"><a href="../exam/' + esc(cur.slice(5)) + '/results/" target="_blank" rel="noopener">เปิดหน้าวิเคราะห์ผลของชุดนี้ →</a></p>';
-  } else html += ex ? examBody(cur, list) : gameBody(cur, list);
+  } else {
+    html += '<p class="sheetall"><button type="button" class="sheetbtn" data-u="*">ใบสรุปรายบุคคลทุกคน (พิมพ์ได้)</button></p>';
+    html += ex ? examBody(cur, list) : gameBody(cur, list);
+  }
   main.innerHTML = html;
 
+  main.querySelectorAll('.sheetbtn').forEach(b => b.onclick = e => { e.stopPropagation(); openSheet(cur, b.dataset.u); });
   const m = $('amore');
   if (m) m.onclick = () => { limit += PAGE; draw(); };
   main.querySelectorAll('tr.exrow').forEach(tr => {
