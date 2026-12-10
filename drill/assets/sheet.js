@@ -65,6 +65,14 @@ const mOf = (r, n) => Math.max(0, Math.min(PASS, Math.round(Number((r.m || {})[n
 const tOf = (r, n) => Math.max(0, Math.round(Number((r.tries || {})[n]) || 0));
 const skill = r => L.reduce((s, l) => s + mOf(r, l.n), 0) / N;                  /* ความชำนาญรวม 0–100 */
 const triesAll = r => L.reduce((s, l) => s + tOf(r, l.n), 0);
+/* ถูก/ผิด/ถูกติดกันสูงสุดรายด่าน — เกมเริ่มเก็บ 10 ธ.ค. 2569 ผลก่อนหน้านั้นไม่มีช่องนี้ */
+const cnt = (r, k, n) => Math.max(0, Math.round(Number((r[k] || {})[n]) || 0));
+const hasStats = r => ['ok', 'bad'].some(k => Object.keys(r[k] || {}).length);
+const okAll = r => L.reduce((s, l) => s + cnt(r, 'ok', l.n), 0);
+const badAll = r => L.reduce((s, l) => s + cnt(r, 'bad', l.n), 0);
+const runBest = r => Math.max(0, ...L.map(l => cnt(r, 'run', l.n)));
+const accTxt = (ok, bad) => ok + bad ? Math.round(100 * ok / (ok + bad)) + '%' : '—';
+const STATS_FROM = '10 ธ.ค. 2569';
 const doneAll = r => r.lv >= L[L.length - 1].n && mOf(r, r.lv) >= PASS && tOf(r, r.lv) >= MIN_TRIES;
 const passed = (r, n) => n < r.lv || (n === r.lv && doneAll(r));
 const median = a => { if (!a.length) return 0; const s = a.slice().sort((x, y) => x - y), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2; };
@@ -97,6 +105,13 @@ function notes(r){
   const hard = L.filter(l => l.n !== r.lv && passed(r, l.n) && G.med[l.n] && tOf(r, l.n) >= Math.max(MIN_TRIES + 3, G.med[l.n] * 1.6));
   if (hard.length) o.push('ด่านที่ผ่านแล้วแต่ใช้ข้อมากกว่าคนอื่นชัดเจน: ' + hard.map(l => 'ด่าน ' + l.n + (l.t ? ' ' + E(l.t) : '') +
     ' (' + tOf(r, l.n) + ' ข้อ · กลาง ๆ ' + Math.round(G.med[l.n]) + ')').join(', ') + ' — เป็นเรื่องที่ควรทวนซ้ำ');
+  if (hasStats(r)){
+    const ok = okAll(r), bad = badAll(r);
+    o.push('ตอบถูก ' + ok + ' ข้อ ผิด ' + bad + ' ข้อ (ถูก ' + accTxt(ok, bad) + ') · ถูกติดกันสูงสุด ' + runBest(r) + ' ข้อ');
+    const weak = L.filter(l => { const a = cnt(r, 'ok', l.n), b = cnt(r, 'bad', l.n); return a + b >= 5 && a < b; });
+    if (weak.length) o.push('<b>ด่านที่ตอบผิดมากกว่าถูก</b>: ' + weak.map(l => 'ด่าน ' + l.n + (l.t ? ' ' + E(l.t) : '') +
+      ' (ถูก ' + cnt(r, 'ok', l.n) + ' ผิด ' + cnt(r, 'bad', l.n) + ')').join(', ') + ' — ควรทบทวนเนื้อหาเหล่านี้');
+  } else o.push('ยังไม่มีข้อมูลถูก/ผิดของนักเรียนคนนี้ (เกมเริ่มเก็บตั้งแต่ ' + STATS_FROM + ' จะขึ้นเมื่อนักเรียนเล่นอีกครั้ง)');
   if (r.downs) o.push('เคยเลือดหมด ' + r.downs + ' ครั้ง (ตอบผิดสะสมจนเลือดหมด แล้วตกลงไปด่านก่อนหน้า) แสดงว่ามีช่วงที่ตอบผิดติดกันหลายข้อ' +
     (r.downs >= 3 ? ' ค่อนข้างบ่อย ควรฝึกให้อ่านคำใบ้และคิดก่อนตอบ แทนการเดา' : ''));
   const idle = r.ts ? Math.floor((Date.now() - r.ts) / 86400000) : 0;
@@ -107,6 +122,35 @@ function notes(r){
       (p >= 75 ? ' อยู่ในกลุ่มนำ' : p <= 25 ? ' อยู่ในกลุ่มที่ควรได้รับการช่วยเหลือ' : ''));
   }
   return o;
+}
+
+/* ไดอะแกรม: แท่งเขียวขึ้น = ตอบถูก · แท่งแดงลง = ตอบผิด · จุดส้ม = ถูกติดกันสูงสุด (สเกลเดียวกับแท่งเขียว) */
+function chart(r){
+  if (!hasStats(r)) return '<div class="nochart">ยังไม่มีข้อมูลถูก/ผิดรายด่านของนักเรียนคนนี้<br><small>เกมเริ่มเก็บตั้งแต่ ' + STATS_FROM +
+    ' ข้อมูลจะขึ้นเมื่อนักเรียนเล่นเรื่องนี้อีกครั้ง</small></div>';
+  const W = 1000, top = 18, bottom = 34, H = 250, ns = L.map(l => l.n);
+  const ok = ns.map(n => cnt(r, 'ok', n)), bad = ns.map(n => cnt(r, 'bad', n)), run = ns.map(n => cnt(r, 'run', n));
+  const mo = Math.max(1, ...ok), mb = Math.max(0, ...bad), plot = H - top - bottom;
+  const y0 = top + plot * mo / (mo + mb || mo), k = plot / (mo + mb || mo), cw = W / ns.length, bw = Math.min(46, cw * 0.62);
+  const fs = ns.length > 20 ? 15 : 19;
+  let g = '<line x1="0" x2="' + W + '" y1="' + y0 + '" y2="' + y0 + '" stroke="#9aa6a0" stroke-width="1.5"/>';
+  ns.forEach((n, i) => {
+    const cx = cw * i + cw / 2, x = cx - bw / 2, ho = ok[i] * k, hb = bad[i] * k;
+    if (ok[i]) g += '<rect x="' + x + '" y="' + (y0 - ho) + '" width="' + bw + '" height="' + ho + '" rx="3" fill="#2e9e5b"/>' +
+      (ho > fs + 4 ? '<text x="' + cx + '" y="' + (y0 - ho + fs) + '" fill="#fff" font-size="' + fs + '" text-anchor="middle" font-weight="bold">' + ok[i] + '</text>'
+                   : '<text x="' + cx + '" y="' + (y0 - ho - 4) + '" fill="#157a43" font-size="' + fs + '" text-anchor="middle" font-weight="bold">' + ok[i] + '</text>');
+    if (bad[i]) g += '<rect x="' + x + '" y="' + y0 + '" width="' + bw + '" height="' + hb + '" rx="3" fill="#d9534f"/>' +
+      (hb > fs + 4 ? '<text x="' + cx + '" y="' + (y0 + hb - 5) + '" fill="#fff" font-size="' + fs + '" text-anchor="middle" font-weight="bold">' + bad[i] + '</text>'
+                   : '<text x="' + cx + '" y="' + (y0 + hb + fs) + '" fill="#c0392b" font-size="' + fs + '" text-anchor="middle" font-weight="bold">' + bad[i] + '</text>');
+    g += '<text x="' + cx + '" y="' + (H - 8) + '" fill="#44524b" font-size="' + fs + '" text-anchor="middle">' + n + '</text>';
+  });
+  const pts = ns.map((n, i) => run[i] ? [cw * i + cw / 2, y0 - run[i] * k] : null);
+  let seg = [], lines = '';
+  pts.concat([null]).forEach(p => { if (p) seg.push(p); else { if (seg.length > 1) lines += '<polyline points="' + seg.map(q => q.join(',')).join(' ') + '" fill="none" stroke="#e8892b" stroke-width="2.5" stroke-dasharray="6 4"/>'; seg = []; } });
+  g += lines + pts.filter(Boolean).map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="6" fill="#e8892b" stroke="#fff" stroke-width="2"/>').join('');
+  return '<div class="chartbox"><svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="ตอบถูกและผิดรายด่าน">' + g + '</svg>' +
+    '<div class="leg"><span style="color:#2e9e5b">■ ตอบถูก (ขึ้น)</span><span style="color:#d9534f">■ ตอบผิด (ลง)</span>' +
+    '<span style="color:#e8892b">● ถูกติดกันสูงสุดของด่าน</span><span>ตัวเลขด้านล่าง = ด่าน</span></div></div>';
 }
 
 function gameOne(r){
@@ -122,7 +166,8 @@ function gameOne(r){
   o += '<div class="card"><div class="srow"><div>ด่านที่อยู่ตอนนี้<br><span class="big">' + r.lv + '</span> / ' + L.length + ' ด่าน</div>' +
     '<div style="display:flex"><div class="box"><b>' + Math.round(s) + '%</b><span>ความชำนาญรวม</span></div>' +
     '<div class="box"><b>' + triesAll(r).toLocaleString('th-TH') + '</b><span>ข้อที่ทำ</span></div>' +
-    '<div class="box"><b>' + Math.round(r.points || 0).toLocaleString('th-TH') + '</b><span>แต้ม</span></div>' +
+    '<div class="box"><b>' + (hasStats(r) ? accTxt(okAll(r), badAll(r)) : '—') + '</b><span>ตอบถูก</span></div>' +
+    '<div class="box"><b>' + (hasStats(r) ? runBest(r) : '—') + '</b><span>ถูกติดกันสูงสุด</span></div>' +
     '<div class="box"><b>' + (r.downs || 0) + '</b><span>เลือดหมด</span></div></div></div>';
   let ticks = ''; for (let t = 0; t <= 100; t += 20) ticks += '<span class="tick" style="left:' + t + '%">' + t + '%</span>';
   o += '<div class="scale"><div class="ln"></div>';
@@ -146,16 +191,20 @@ function gameOne(r){
   /* ข้อสังเกต */
   o += '<h3><em>2</em>ข้อสังเกตและสิ่งที่ควรทำต่อ</h3><div class="plan"><ol>' + notes(r).map(t => '<li>' + t + '</li>').join('') + '</ol></div>';
   o += '<div class="foot"><span>' + E(pack.title) + ' · KP Science</span><span>' + E(r.name) + ' · หน้า 1 / 2</span></div></div>';
-  o += '<div class="page"><div class="top"></div><h3 style="margin-top:3mm"><em>3</em>ความชำนาญรายด่าน <small>' + E(r.name) + ' · ' + E(pack.title) + '</small></h3>';
-  /* รายด่าน */
-  o += '<div class="bars">' + L.map(l => {
-    const m = mOf(r, l.n), t = tOf(r, l.n), st = passed(r, l.n) ? '<span class="st-ok">ผ่าน</span>' : l.n === r.lv ? '<span class="st-now">กำลังฝึก</span>' : l.n < r.lv ? '<span class="st-now">ต้องทวน</span>' : '<span class="st-no">ยังไม่ถึง</span>';
-    return '<div class="br gbr"><div><span class="chip" style="background:' + (passed(r, l.n) ? '#2e9e5b' : l.n === r.lv ? '#e8892b' : '#b8c2c6') + '">' + l.n + '</span>' + E(l.t || 'ด่าน ' + l.n) + '</div>' +
-      '<div class="tr gtr"><i style="width:' + m + '%;background:' + (m >= PASS ? '#2e9e5b' : '#e8892b') + '"></i>' +
-      (n >= 2 ? '<span class="avg" style="left:' + x(G.avg[l.n]) + '%"></span>' : '') + '</div>' +
-      '<div class="rt">' + m + '/100 · ' + st + '<br>ทำ ' + t + ' ข้อ' + (G.med[l.n] ? ' · กลาง ๆ ' + Math.round(G.med[l.n]) : '') + '</div></div>';
-  }).join('') + '</div>';
-  o += '<p class="gnote">แถบสีส้ม/เขียว = ความชำนาญของนักเรียน · เส้นม่วง = ความชำนาญเฉลี่ยของผู้ฝึกเรื่องนี้ · “ทำ x ข้อ · กลาง ๆ y” = จำนวนข้อที่นักเรียนทำในด่านนั้น เทียบกับค่ากลางของคนที่ผ่านด่านนั้นแล้ว · เกมบันทึกความชำนาญและจำนวนข้อต่อด่าน ยังไม่ได้บันทึกอัตราตอบถูกหรือการใช้คำใบ้' +
+  o += '<div class="page"><div class="top"></div><h3 style="margin-top:3mm"><em>3</em>ตอบถูก–ผิดรายด่าน <small>' + E(r.name) + ' · ' + E(pack.title) + '</small></h3>';
+  /* ไดอะแกรมถูก/ผิดรายด่าน + ตารางรายด่าน */
+  o += chart(r);
+  o += '<table class="it gt"><tr><th>ด่าน</th><th>ชื่อด่าน</th><th>ความชำนาญ</th><th>สถานะ</th><th>ถูก</th><th>ผิด</th><th>% ถูก</th><th>ถูกติดกัน<br>สูงสุด</th><th>ข้อที่นับ<br>ขึ้นด่าน</th></tr>' +
+    L.map(l => {
+      const m = mOf(r, l.n), a = cnt(r, 'ok', l.n), b = cnt(r, 'bad', l.n), hs = hasStats(r);
+      const st = passed(r, l.n) ? '<span class="st-ok">ผ่าน</span>' : l.n === r.lv ? '<span class="st-now">กำลังฝึก</span>' : '<span class="st-no">ยังไม่ถึง</span>';
+      return '<tr' + (hs && a + b >= 5 && a < b ? ' class="weak"' : '') + '><td>' + l.n + '</td><td class="l"><span class="nm">' + E(l.t || 'ด่าน ' + l.n) + '</span></td>' +
+        '<td class="l"><span class="mini"><i style="width:' + m + '%;background:' + (m >= PASS ? '#2e9e5b' : '#e8892b') + '"></i></span>' + m + '</td><td>' + st + '</td>' +
+        '<td>' + (hs ? a : '—') + '</td><td>' + (hs ? b : '—') + '</td><td>' + (hs ? accTxt(a, b) : '—') + '</td><td>' + (hs ? cnt(r, 'run', l.n) : '—') + '</td>' +
+        '<td>' + tOf(r, l.n) + (G.med[l.n] ? ' <small>(' + Math.round(G.med[l.n]) + ')</small>' : '') + '</td></tr>';
+    }).join('') + '</table>';
+  o += '<p class="gnote">ความชำนาญ = หลอด EXP ของด่าน (ครบ 100 และทำอย่างน้อย ' + MIN_TRIES + ' ข้อจึงผ่าน) · ถูก/ผิด นับตามด่านของโจทย์แต่ละข้อ รวมข้อที่กลับไปเล่นด่านเก่า ไม่นับข้อฝึกซ้ำหลังดูเฉลยและข้อปรับพื้น · ' +
+    '“ข้อที่นับขึ้นด่าน (y)” = ข้อที่ทำในด่านประจำเลเวล เทียบค่ากลางของคนที่ผ่านด่านนั้น · แถวสีชมพู = ตอบผิดมากกว่าถูก · ข้อมูลถูก/ผิดเริ่มเก็บ ' + STATS_FROM +
     (r.gen ? ' · นักเรียนเคยกดเริ่มใหม่ ' + r.gen + ' ครั้ง' : '') + '</p>';
   o += '<div class="foot"><span>' + E(pack.title) + ' · KP Science</span><span>' + E(r.name) + ' · หน้า 2 / 2</span></div></div>';
   return o;

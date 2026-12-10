@@ -279,7 +279,8 @@ function fresh(){
   const m={}; LEVELS.forEach(l=>m[l.n]=0);
   /* lv = เลเวลตัวละคร (ด่านสูงสุดที่เปิดแล้ว) · map = ด่านที่กำลังเล่นอยู่ */
   return {m, tries:{}, lv:1, map:1, score:0, best:0, streak:0, wrong:0, since:0, lastSeen:{}, mode:'normal',
-          quest:null, cards:{}, days:[], gold:0, hp:RULE.hp, downs:0, gen:0, done:{}, round:1, doneAt:0};
+          quest:null, cards:{}, days:[], gold:0, hp:RULE.hp, downs:0, gen:0, done:{}, round:1, doneAt:0,
+          ok:{}, bad:{}, run:{}, cur:{}};   /* ok/bad = ข้อที่ตอบถูก/ผิดของแต่ละด่าน · run = ถูกติดกันสูงสุดในด่านนั้น · cur = ที่กำลังติดกันอยู่ (ไม่ขึ้นคลาวด์) */
 }
 function load(){
   try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&o.m) return Object.assign(fresh(),migrate(o));}}catch(e){}
@@ -299,7 +300,8 @@ function migrate(o){
   const lv = OLDN > 1 ? Math.max(1, Math.min(N, 1 + Math.round((Math.min(oldLv, OLDN) - 1) * (N - 1) / (OLDN - 1)))) : 1;
   const m = {}, tries = {}, cards = {};
   LEVELS.forEach(l => { m[l.n] = l.n < lv ? RULE.pass : 0; tries[l.n] = l.n < lv ? RULE.minTries : 0; if(l.n < lv) cards[l.n] = 1; });
-  return Object.assign({}, o, {lv, map:lv, m, tries, cards, quest:null, lastSeen:{}, gen: genOf(o) + LAYOUT});
+  return Object.assign({}, o, {lv, map:lv, m, tries, cards, quest:null, lastSeen:{}, gen: genOf(o) + LAYOUT,
+    ok:{}, bad:{}, run:{}, cur:{}});   /* สถิติถูก/ผิดของโครงเดิมใช้กับด่านใหม่ไม่ได้ */
 }
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
@@ -322,6 +324,11 @@ function takeCloud(c){
     S.m[l.n] = Math.round(Number((c.m||{})[l.n]) || 0);
     S.tries[l.n] = Math.round(Number((c.tries||{})[l.n]) || 0);
   }
+  for(const k of ['ok','bad','run']){
+    S[k] = {};
+    for(const l of LEVELS){ const v = Math.round(Number((c[k]||{})[l.n]) || 0); if(v > 0) S[k][l.n] = v; }
+  }
+  S.cur = {};
   S.lv = Math.max(1, Math.min(LEVELS.length, Math.round(Number(c.lv) || 1)));
   S.score = Math.max(0, Math.round(Number(c.points) || 0));
   S.best = Math.max(0, Math.round(Number(c.points) || 0));
@@ -349,6 +356,11 @@ function mergeCloud(c){
     const n=l.n;
     const m=bump(S.m[n], (c.m||{})[n]); if(m!==S.m[n]){ S.m[n]=m; changed=true; }
     const t=bump(S.tries[n], (c.tries||{})[n]); if(t!==(S.tries[n]||0)){ S.tries[n]=t; changed=true; }
+    /* ถูก/ผิด/ถูกติดกัน เอามากกว่าเหมือน tries (เล่นสองเครื่องแล้วนับไม่ซ้อนกัน แต่ไม่ลดลง) */
+    for(const k of ['ok','bad','run']){
+      S[k]=S[k]||{};
+      const v=bump(S[k][n], (c[k]||{})[n]); if(v>0 && v!==(S[k][n]||0)){ S[k][n]=v; changed=true; }
+    }
   }
   const lv=Math.min(LEVELS.length, bump(S.lv, c.lv)); if(lv!==S.lv){ S.lv=lv; changed=true; }
   const sc=bump(S.score, c.points); if(sc!==S.score){ S.score=sc; S.best=Math.max(S.best||0,sc); changed=true; }
@@ -730,7 +742,7 @@ function render(){
   if(window.KPFIG) KPFIG.flush();
 
   $('go').onclick=check;
-  $('skip').onclick=()=>{ S.streak=0; save(); next({}); };
+  $('skip').onclick=()=>{ S.streak=0; S.cur=S.cur||{}; S.cur[qlv]=0; save(); next({}); };
   if($('hint')) $('hint').onclick=hint;
   const first=$('in0'); if(first) first.focus();
   if(isMC) $('stage').querySelectorAll('input[name=mc]').forEach(el=>el.addEventListener('keydown',e=>{if(e.key==='Enter')check();}));
@@ -828,6 +840,12 @@ function check(){
      ส่วนจำนวนข้อที่นับเพื่อขึ้นเลเวล นับเฉพาะด่านประจำเลเวล จะได้ไม่ขึ้นเลเวลด้วยด่านง่าย */
   const lv = S.lv;
   lastExp=0; lastDmg=0; lastHeal=0; lastLeft=S.hp; levelDown=null; lastBonus=0;
+  /* สถิติรายด่านสำหรับครู (ครูสั่ง 10 ธ.ค. 2569): นับตามด่านของโจทย์ข้อนี้ เฉพาะข้อที่คิดคะแนน
+     (ข้อปรับพื้น ข้อฝาแฝดหลังตอบผิด และขั้นย่อย ออกไปก่อนถึงตรงนี้แล้ว) */
+  const ql = review ? Q.lv : tpl.lv;
+  S.ok=S.ok||{}; S.bad=S.bad||{}; S.run=S.run||{}; S.cur=S.cur||{};
+  if(allOk){ S.ok[ql]=(S.ok[ql]||0)+1; S.cur[ql]=(S.cur[ql]||0)+1; S.run[ql]=Math.max(S.run[ql]||0, S.cur[ql]); }
+  else { S.bad[ql]=(S.bad[ql]||0)+1; S.cur[ql]=0; }
   if(allOk){
     const gain = expOf();
     lastExp = gain;

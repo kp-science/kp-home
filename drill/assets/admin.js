@@ -114,9 +114,20 @@ function cells(d){
   return '<div class="lvcells">' + keys.map((n, i) => {
     const v = Math.min(100, Math.round(Number(mm[n]) || 0));
     const cls = v >= 100 ? 'c-done' : n === d.lv ? 'c-now' : v > 0 ? 'c-part' : 'c-none';
-    return '<i class="' + cls + '" title="' + esc('ด่าน ' + n + (L[i] ? ' ' + L[i].t : '') + ' · ' + v + '/100') +
+    const a = Number((d.ok || {})[n]) || 0, b = Number((d.bad || {})[n]) || 0;
+    return '<i class="' + cls + '" title="' + esc('ด่าน ' + n + (L[i] ? ' ' + L[i].t : '') + ' · ' + v + '/100' + (a + b ? ' · ถูก ' + a + ' ผิด ' + b : '')) +
       '"><span style="height:' + Math.max(6, v) + '%"></span></i>';
   }).join('') + '</div>';
+}
+
+/* ถูก/ผิดรวมทุกด่าน (เกมเริ่มเก็บ 10 ธ.ค. 2569 · ผลเก่าไม่มี = —) */
+function okCell(d){
+  const sum = o => Object.values(o || {}).reduce((t, x) => t + (Number(x) || 0), 0);
+  const a = sum(d.ok), b = sum(d.bad);
+  if (!a && !b) return '<td class="num small" title="ยังไม่มีข้อมูล (เริ่มเก็บ 10 ธ.ค. 2569)">—</td>';
+  const run = Math.max(0, ...Object.values(d.run || {}).map(Number).filter(Number.isFinite));
+  return '<td class="num" title="ถูกติดกันสูงสุด ' + run + ' ข้อ"><span class="okn">' + num(a) + '</span> · <span class="badn">' + num(b) + '</span>' +
+    ' <span class="of">' + Math.round(100 * a / (a + b)) + '%</span></td>';
 }
 
 function gameBody(id, list){
@@ -127,12 +138,12 @@ function gameBody(id, list){
     return '<tr><td class="who"><b>' + esc(whoOf(d)) + '</b><span class="em">' + esc(d.email || '') + '</span></td>' +
       '<td class="num"><b>' + (d.lv || 1) + '</b>' + (L.length ? ' <span class="of">/ ' + L.length + '</span>' : '') + '</td>' +
       '<td class="num">' + num(d.points) + '</td><td class="num">' + num(tries) + '</td>' +
-      '<td class="num">' + (d.downs ? num(d.downs) : '—') + '</td>' +
+      '<td class="num">' + (d.downs ? num(d.downs) : '—') + '</td>' + okCell(d) +
       '<td>' + cells(d) + '</td><td class="small">' + ago(tsOf(d)) + '</td>' +
       '<td><button type="button" class="sheetbtn" data-u="' + esc(d.uid) + '">ใบสรุป</button></td></tr>';
   }).join('');
   return '<div class="tbox"><table class="tt"><thead><tr><th>นักเรียน</th><th>ด่านที่ถึง</th><th>แต้ม</th>' +
-    '<th>ข้อที่ทำ</th><th>เลือดหมด</th><th>ความชำนาญแต่ละด่าน</th><th>ขยับล่าสุด</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more(list.length);
+    '<th>ข้อที่ทำ</th><th>เลือดหมด</th><th>ถูก · ผิด</th><th>ความชำนาญแต่ละด่าน</th><th>ขยับล่าสุด</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more(list.length);
 }
 
 function more(n){
@@ -195,7 +206,8 @@ function openSheet(id, uid){
     })};
   } else {
     pack = {kind:'game', title:nameOf(id), levels:levelsOf(id), rows:all.map(d => ({uid:d.uid, name:whoOf(d), email:d.email || '',
-      lv:d.lv || 1, m:d.m || {}, tries:d.tries || {}, points:d.points || 0, downs:d.downs || 0, gen:d.gen || 0, ts:tsOf(d)}))};
+      lv:d.lv || 1, m:d.m || {}, tries:d.tries || {}, points:d.points || 0, downs:d.downs || 0, gen:d.gen || 0, ts:tsOf(d),
+      ok:d.ok || {}, bad:d.bad || {}, run:d.run || {}}))};
   }
   try{ localStorage.setItem('kp-admin-sheet:' + id, JSON.stringify(pack)); }
   catch(e){ $('amsg').textContent = 'เครื่องนี้เก็บข้อมูลชั่วคราวไม่ได้ จึงเปิดใบสรุปไม่ได้'; return; }

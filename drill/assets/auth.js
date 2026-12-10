@@ -134,21 +134,32 @@ async function push(topic, S, forUid){
     gen: Math.max(0, Math.min(100000, Math.round(S.gen||0))),
     updatedAt: fb.firestore.FieldValue.serverTimestamp(),
   };
-  return setDone(db.collection(COL).doc(idOf(topic, uid)), data, S, 'บันทึกขึ้นคลาวด์ไม่ได้');
+  /* สถิติรายด่านสำหรับครู: ok/bad = ตอบถูก/ผิด · run = ถูกติดกันสูงสุด (ครูสั่ง 10 ธ.ค. 2569) */
+  const stats = {ok: intMap(S.ok, 40), bad: intMap(S.bad, 40), run: intMap(S.run, 40)};
+  return setDone(db.collection(COL).doc(idOf(topic, uid)), data, S, 'บันทึกขึ้นคลาวด์ไม่ได้', stats);
 }
 
 /* doneAt = เวลาที่ทำถูกครบทุกแบบโจทย์ (มิลลิวินาที) ใช้ตัดสินอันดับเมื่อระดับและแต้มเท่ากัน (ครูสั่ง 8 ธ.ค. 2569)
    กฎ Firestore รุ่นก่อนรับเฉพาะช่องเดิม ถ้าเขียนพร้อม doneAt ไม่ผ่าน ให้เขียนซ้ำแบบไม่มี doneAt
    ผลจึงไม่หายแม้กฎยังไม่ได้อัปเดต */
-async function setDone(ref, data, S, msg){
+async function setDone(ref, data, S, msg, stats){
   const da = Math.round(Number(S && S.doneAt) || 0);
-  if(da > 0){
-    try{ await ref.set(Object.assign({}, data, {doneAt: da})); return true; }
-    catch(e){ /* กฎยังไม่รับ doneAt ลองแบบเดิม */ }
+  const tries = [];
+  /* ลองแบบครบก่อน แล้วถอยทีละขั้นถ้ากฎยังไม่รับ (กฎรุ่นก่อนไม่รับ ok/bad/run หรือ doneAt)
+     กฎไม่รับ stats ครั้งหนึ่งแล้ว รอบต่อไปในหน้านี้ข้ามไปเลย ไม่ยิงเขียนที่รู้ว่าไม่ผ่านซ้ำ */
+  if(stats && !noStats) tries.push(Object.assign({}, data, da > 0 ? {doneAt: da} : {}, stats));
+  if(da > 0) tries.push(Object.assign({}, data, {doneAt: da}));
+  tries.push(data);
+  for(let i = 0; i < tries.length; i++){
+    try{ await ref.set(tries[i]); return true; }
+    catch(e){
+      if(i === 0 && stats && !noStats && e && e.code === 'permission-denied') noStats = true;
+      if(i === tries.length - 1){ console.warn(msg, e); return false; }
+    }
   }
-  try{ await ref.set(data); return true; }
-  catch(e){ console.warn(msg, e); return false; }
+  return false;
 }
+let noStats = false;
 
 /* ---------- กระดานอันดับ ---------- */
 async function pushRank(topic, S, forUid){
