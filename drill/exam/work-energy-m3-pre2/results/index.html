@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>แบบทดสอบก่อนเรียน เรื่อง งานและพลังงาน · KP Science</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#fffcf9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1b1917" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="../../../assets/drill.css?v=1t9grp1">
+<style>
+.ex-top{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;padding-block:1rem .4rem}
+.ex-top h1{margin:0;font-size:1.5rem;line-height:1.2}
+.ex-top p{margin:.2rem 0 0;color:var(--ink-soft);font-size:.92rem}
+.box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1rem 1.1rem;margin-top:.9rem;box-shadow:var(--shadow)}
+.box h2{margin:0 0 .5rem;font-size:1.1rem}
+.box label{display:inline-flex;align-items:center;gap:.4rem;margin:.3rem 1rem .3rem 0}
+.box select,.box input{font:inherit;padding:.35rem .6rem;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)}
+.box input{width:5.5rem}
+.warn{color:var(--bad);font-size:.92rem;margin-top:.5rem;min-height:1.2em}
+.note{color:var(--ink-soft);font-size:.9rem}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 11.5rem;gap:1rem;align-items:start;margin-top:.9rem}
+.q{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:1.1rem 1.2rem;box-shadow:var(--shadow)}
+.q .hd{font-family:var(--font-d);font-weight:700;color:var(--accent);font-size:1rem;margin-bottom:.4rem}
+.q .hd small{color:var(--ink-soft);font-weight:500}
+.q .t{font-size:1.06rem;line-height:1.65;white-space:pre-line}
+.figbox{margin:.8rem 0 .2rem;text-align:center}
+.fig{max-width:100%;height:auto;color:var(--ink)}
+.fig text{font:500 14px var(--font-b)}
+.cfig{width:min(100%,27rem);height:auto;background:#fff;border-radius:10px;padding:4px}
+.xch{display:grid;gap:.5rem;margin:.9rem 0 0}
+.xch.row{grid-template-columns:repeat(2,1fr)}
+.xch label{display:flex;gap:.55rem;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:.6rem .8rem;cursor:pointer;line-height:1.45;background:var(--paper);font-size:1.02rem}
+.xch input{position:absolute;opacity:0;pointer-events:none}
+.xch label b{font-family:var(--font-d);color:var(--ink-soft);min-width:1.1rem}
+.xch label.sel{border-color:var(--accent);background:var(--accent-bg)}
+.xch label.sel b{color:var(--accent)}
+.step{display:flex;justify-content:space-between;gap:.6rem;margin-top:1.1rem}
+.step button{padding:.5rem 1.2rem;font-size:1rem}
+.side{position:sticky;top:.6rem;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:.7rem;box-shadow:var(--shadow)}
+.side .xst{font-family:var(--font-d);font-weight:600;font-size:.86rem;line-height:1.5;margin-bottom:.5rem}
+.side .xst span{display:block;color:var(--ink-soft);font-weight:500}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;max-height:62vh;overflow:auto}
+.nav button{position:relative;padding:.38rem 0;border-radius:8px;font-family:var(--font-d);font-weight:600;font-size:.86rem;background:var(--paper);color:var(--ink-soft)}
+.nav button.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.nav button.on:after{content:'✓';margin-left:.2rem}
+.nav button.cur{outline:2.5px solid var(--accent);outline-offset:1px}
+.side .send{width:100%;margin-top:.7rem;padding:.55rem 0;font-size:1rem}
+@media(max-width:640px){
+  .lay{grid-template-columns:minmax(0,1fr) 3.6rem;gap:.5rem}
+  .side{padding:.35rem}.side .xst{font-size:.7rem}.nav{grid-template-columns:1fr}
+  .nav button.on:after{margin-left:.1rem}.side .send{font-size:.8rem}
+  .xch.row{grid-template-columns:1fr}.q{padding:.8rem}
+}
+.done{text-align:center;padding:2rem 1rem}
+.done h2{font-size:1.5rem;color:var(--ok);margin:0 0 .4rem}
+.code{font-family:ui-monospace,Menlo,monospace;word-break:break-all;background:var(--sunk);border:1px dashed var(--line);border-radius:8px;padding:.5rem .7rem;margin-top:.6rem;font-size:.95rem;user-select:all}
+table.rs{border-collapse:collapse;width:100%;font-size:.84rem;margin-top:.8rem}
+table.rs th,table.rs td{border:1px solid var(--line);padding:.2rem .35rem;text-align:center;white-space:nowrap}
+table.rs td.l{text-align:left}
+tr.dup td{background:var(--accent-bg)}
+</style>
+</head>
+<body>
+<style>
+.sm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.6rem;margin-top:.9rem}
+.sm-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:.7rem .9rem;box-shadow:var(--shadow)}
+.sm-card b{display:block;font-family:var(--font-d);font-size:1.7rem;line-height:1.15}
+.sm-card span{color:var(--ink-soft);font-size:.85rem}
+.sm-two{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+@media(max-width:760px){.sm-two{grid-template-columns:1fr}}
+.sm-hist{display:flex;align-items:flex-end;gap:2px;height:9rem;margin-top:.6rem;border-bottom:1px solid var(--line)}
+.sm-hist i{flex:1;background:var(--accent);border-radius:3px 3px 0 0;min-height:0;position:relative}
+.sm-hist i.z{background:transparent}
+.sm-hist i em{position:absolute;left:50%;top:-1.15rem;transform:translateX(-50%);font-style:normal;font-size:.7rem;color:var(--ink-soft)}
+.sm-ax{display:flex;gap:2px;font-size:.68rem;color:var(--ink-soft)}.sm-ax span{flex:1;text-align:center}
+.sm-bar{display:grid;grid-template-columns:11rem 1fr 6.5rem;gap:.6rem;align-items:center;padding:.3rem 0;font-size:.92rem}
+.sm-bar div.t{background:var(--sunk);border-radius:6px;height:.8rem;overflow:hidden}.sm-bar div.t i{display:block;height:100%}
+.sm-bar span{text-align:right;color:var(--ink-soft);font-size:.85rem}
+table.sm{border-collapse:collapse;width:100%;font-size:.88rem;margin-top:.5rem}
+table.sm th{background:var(--sunk);font-family:var(--font-d);font-weight:600;font-size:.8rem}
+table.sm th,table.sm td{border-bottom:1px solid var(--line);padding:.3rem .45rem;text-align:center}
+table.sm td.l{text-align:left}
+table.sm tr.low td{background:var(--accent-bg)}
+.sm-mini{display:inline-block;width:5rem;height:.5rem;background:var(--sunk);border-radius:4px;vertical-align:middle;margin-right:.4rem;overflow:hidden}
+.sm-mini i{display:block;height:100%;background:var(--ok)}
+.sm-chip{display:inline-block;color:#fff;border-radius:99px;padding:0 .5rem;font-size:.74rem;font-family:var(--font-d)}
+.sm-act{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.7rem}
+</style>
+<div class="wrap wide">
+<div class="crumb"><a href="../../../">ฝึกทำโจทย์</a><span aria-hidden="true">›</span><a href="../">แบบทดสอบ</a><span aria-hidden="true">›</span><span>สรุปผล</span></div>
+<div class="ex-top"><div><h1>สรุปผลแบบทดสอบ</h1><p>แบบทดสอบก่อนเรียน เรื่อง งานและพลังงาน · เข้าสู่ระบบด้วยบัญชีครู แล้วกดดึงผล</p></div>
+<div class="acct" id="acct"></div></div>
+<div class="box">
+  <button class="primary" id="pull">ดึงผลล่าสุด</button>
+  <label>คิดจาก <select id="basis"><option value="first">การทำครั้งแรก</option><option value="last">การทำครั้งล่าสุด</option></select></label>
+  <label>ห้อง <select id="froom"><option value="*">ทุกห้อง</option></select></label>
+  <span class="note" id="msg"></span>
+  <p class="note">นักเรียนเห็นคะแนน เฉลย และรายงานของตัวเองทันทีหลังส่ง และทำซ้ำได้ หน้านี้จึงตั้งต้นที่การทำครั้งแรก ซึ่งยังไม่เห็นเฉลย และทุกคนได้ข้อสอบชุดเดียวกัน ตั้งแต่ครั้งที่สองเป็นชุดสุ่มตัวเลข คะแนนครั้งล่าสุดจึงเทียบกันได้ระดับเรื่อง ไม่ใช่ข้อเดียวกัน</p>
+</div>
+<div id="out"></div>
+</div>
+<script src="../../../assets/auth.js?v=1t10tl1"></script>
+<script src="../report/report.js"></script>
+<script>
+(function(){
+"use strict";
+const {D,N,IT,SK,KK,FULL,FULLS,KEY,E,f1,f2,pct,unpack,mark,compute}=KPREP, $=id=>document.getElementById(id);
+let people=[];
+function parse(d){
+  const t=d.tries||{}, last=Array.from({length:N},(_,i)=>+t[i+1]||0), first=t.f1?unpack(t.f1,t.f2):last;
+  const acct=d.name||(d.email||'').split('@')[0]||'', nk=Object.keys(t).find(k=>k.indexOf('n:')===0);
+  const rd=+t.rd||0, vkey=rd>0 ? KPREP.keyOf(+t.sd||0, rd) : null;                 /* ครั้งล่าสุดเป็นชุดสุ่ม ต้องตรวจด้วยเฉลยของชุดนั้น */
+  return {room:t.room?((t.grade||3)+'/'+t.room):'ไม่ระบุ', no:+t.no||0, name:nk?nk.slice(2):acct, acct, first, last, rd, vkey,
+    s1:mark({a:first}).score, s2:mark({a:last, key:vkey}).score, gen:d.gen||1, min:d.hp||0};
+}
+function rowsNow(){
+  const b=$('basis').value, rm=$('froom').value;
+  return people.filter(p=>rm==='*'||p.room===rm).map(p=>({room:p.room, no:p.no, name:p.name, a:p[b], key:b==='last'?p.vkey:null, p}))
+    .sort((x,y)=>x.room.localeCompare(y.room)||x.no-y.no||x.name.localeCompare(y.name,'th'));
+}
+function draw(){
+  const rows=rowsNow(), out=$('out');
+  if(!rows.length){ out.innerHTML=''; return; }
+  const st=compute(rows), basisName=$('basis').value==='first'?'การทำครั้งแรก':'การทำครั้งล่าสุด';
+  const again=rows.filter(r=>r.p.gen>1).length;
+  let o='<div class="sm-cards">'+[[st.n+' คน','ส่งแล้ว'],[f2(st.mean),'คะแนนเฉลี่ย จาก '+N],[f1(pct(st.mean,N))+'%','ร้อยละเฉลี่ย'],[f2(st.sd),'S.D.'],
+    [st.hi,'สูงสุด'],[st.lo,'ต่ำสุด'],[again+' คน','ทำซ้ำแล้ว']].map(c=>'<div class="sm-card"><b>'+c[0]+'</b><span>'+c[1]+'</span></div>').join('')+'</div>';
+  // การกระจายคะแนน
+  const top=Math.max(...st.hist);
+  o+='<div class="box"><h2>การกระจายคะแนน ('+basisName+')</h2><div class="sm-hist">'+st.hist.map(v=>'<i'+(v?'':' class="z"')+' style="height:'+(v?Math.max(4,100*v/top):0)+'%">'+(v?'<em>'+v+'</em>':'')+'</i>').join('')+
+    '</div><div class="sm-ax">'+st.hist.map((_,i)=>'<span>'+(i%5===0?i:'')+'</span>').join('')+'</div>';
+  const rooms=Object.keys(st.roomHist).sort();
+  if(rooms.length>1) o+='<table class="sm"><tr><th>ห้อง</th><th>ส่งแล้ว</th><th>เฉลี่ย</th><th>สูงสุด</th><th>ต่ำสุด</th></tr>'+rooms.map(rm=>{
+    const sc=rows.filter(r=>r.room===rm).map(r=>r.score); return '<tr><td>'+E(rm)+'</td><td>'+sc.length+'</td><td>'+f2(sc.reduce((a,b)=>a+b,0)/sc.length)+'</td><td>'+Math.max(...sc)+'</td><td>'+Math.min(...sc)+'</td></tr>'; }).join('')+'</table>';
+  o+='</div>';
+  // หัวข้อและทักษะ
+  const bars=(defs,avg,full)=>Object.keys(defs).map(k=>'<div class="sm-bar"><div>'+E(defs[k][0])+'</div><div class="t"><i style="width:'+f1(pct(avg[k],full[k]))+'%;background:'+defs[k][2]+'"></i></div><span>'+f1(avg[k])+' / '+full[k]+' ('+pct(avg[k],full[k]).toFixed(0)+'%)</span></div>').join('');
+  o+='<div class="sm-two"><div class="box"><h2>เฉลี่ยรายหัวข้อ</h2>'+bars(D.strands,st.strand,FULLS)+'</div><div class="box"><h2>เฉลี่ยรายทักษะ</h2>'+bars(D.skills,st.skill,FULL)+'</div></div>';
+  // รายข้อ
+  o+='<div class="box"><h2>วิเคราะห์รายข้อ</h2><p class="note">แถวสีคือข้อที่ตอบถูกน้อยกว่า 30% · ตัวลวงยอดนิยมคือตัวเลือกผิดที่มีคนเลือกมากที่สุด'+(st.nPick<st.n?' · มี '+(st.n-st.nPick)+' คนที่ครั้งล่าสุดเป็นชุดสุ่มตัวเลข ร้อยละตอบถูกนับทุกคนโดยถือว่าเป็นข้อเรื่องเดียวกัน ส่วนเฉลย ตัวลวงยอดนิยม และไม่ตอบ คิดเฉพาะ '+st.nPick+' คนที่ทำชุดแรก เพราะลำดับตัวเลือกของชุดสุ่มไม่เหมือนกัน':'')+'</p><table class="sm"><tr><th>ข้อ</th><th>หัวข้อ</th><th>เนื้อหา</th><th>เฉลย</th><th>ตอบถูก</th><th>ตัวลวงยอดนิยม</th><th>ไม่ตอบ</th></tr>'+
+    IT.map((t,i)=>{ const pk=st.pick[i]; let w=0; [1,2,3,4].forEach(c=>{ if(c!==KEY[i] && pk[c]>(w?pk[w]:0)) w=c; });
+      return '<tr'+(st.item[i]<30?' class="low"':'')+'><td>'+(i+1)+'</td><td><span class="sm-chip" style="background:'+D.strands[t.s][2]+'">'+E(D.strands[t.s][1])+'</span></td><td class="l">'+E(t.t)+'</td><td>'+KEY[i]+'</td>'+
+        '<td><span class="sm-mini"><i style="width:'+st.item[i].toFixed(0)+'%"></i></span>'+st.item[i].toFixed(0)+'%</td><td>'+(w?'ตัวเลือก '+w+' ('+pct(pk[w],st.nPick).toFixed(0)+'%)':'–')+'</td><td>'+(st.nPick?pct(pk[0],st.nPick).toFixed(0)+'%':'–')+'</td></tr>'; }).join('')+'</table></div>';
+  // รายคน
+  o+='<div class="box"><h2>คะแนนรายคน</h2><table class="sm"><tr><th>ห้อง</th><th>เลขที่</th><th>ชื่อ</th><th>บัญชี</th><th>ครั้งแรก</th><th>ล่าสุด</th><th>ทำกี่ครั้ง</th><th>ชุดของครั้งล่าสุด</th><th>นาที (ครั้งล่าสุด)</th></tr>'+
+    rows.map(r=>'<tr><td>'+E(r.room)+'</td><td>'+(r.no||'')+'</td><td class="l">'+E(r.name)+'</td><td class="l">'+E(r.p.acct)+'</td><td>'+r.p.s1+'</td><td>'+r.p.s2+'</td><td>'+r.p.gen+'</td><td>'+(r.p.rd?'สุ่ม รอบ '+r.p.rd:'ชุดแรก')+'</td><td>'+r.p.min+'</td></tr>').join('')+
+    '</table><div class="sm-act"><button id="csv">ดาวน์โหลดคำตอบเป็น CSV</button><button id="rep">เปิดรายงานรายบุคคลทุกคน</button></div></div>';
+  out.innerHTML=o;
+  $('csv').onclick=()=>{
+    const q=x=>'"'+String(x).replace(/"/g,'""')+'"';
+    /* ชุดสุ่ม: เลขตัวเลือกเทียบข้ามคนไม่ได้ จึงแนบคอลัมน์ ชุด คะแนน และ ถูกผิดรายข้อ (1 ถูก 0 ผิด) ไว้ด้วย */
+    const lines=[['ห้อง','เลขที่','ชื่อ','ชุด','คะแนน'].concat(Array.from({length:N},(_,i)=>'ข้อ'+(i+1)), Array.from({length:N},(_,i)=>'ถูก'+(i+1))).join(',')]
+      .concat(rows.map(r=>[q(r.room),r.no,q(r.name),q(r.key?'สุ่ม รอบ '+r.p.rd:'ชุดแรก'),r.score].concat(r.a.map(v=>v||''), r.ok).join(',')));
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\n')],{type:'text/csv'}));
+    a.download='คำตอบ-พรีเทส-งานและพลังงาน-ม3.csv'; a.click();
+  };
+  $('rep').onclick=()=>{
+    try{ localStorage.setItem('kp-exam-report:'+D.topic, JSON.stringify({basis:basisName,
+      date:new Date().toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}),
+      rows:rows.map(r=>({room:r.room, no:r.no, name:r.name, a:r.a, key:r.key||null}))})); }catch(e){ $('msg').textContent='เครื่องนี้เก็บข้อมูลชั่วคราวไม่ได้'; return; }
+    window.open('../report/', '_blank');
+  };
+  window.__sum={st, rows};
+}
+function load(docs){
+  people=docs.map(parse);
+  const rooms=[...new Set(people.map(p=>p.room))].sort(), cur=$('froom').value;
+  $('froom').innerHTML='<option value="*">ทุกห้อง</option>'+rooms.map(r=>'<option>'+E(r)+'</option>').join('');
+  if(rooms.indexOf(cur)>=0) $('froom').value=cur;
+  draw();
+}
+window.__load=load;                                   /* ไว้ทดสอบ */
+$('pull').onclick=async()=>{
+  if(!KPAUTH.user()){ $('msg').textContent='ต้องเข้าสู่ระบบด้วยบัญชีครูก่อน'; return; }
+  $('msg').textContent='กำลังดึง...';
+  const docs=await KPAUTH.classList(D.topic);
+  if(!docs){ $('msg').textContent='ดึงไม่สำเร็จ บัญชีนี้อาจไม่มีสิทธิ์ครู'; return; }
+  load(docs);
+  $('msg').textContent=docs.length?('ได้ผลของ '+docs.length+' คน'):'ยังไม่มีนักเรียนส่งคำตอบ';
+};
+$('basis').onchange=draw; $('froom').onchange=draw;
+KPAUTH.mount($('acct'));
+})();
+</script>
+</body>
+</html>

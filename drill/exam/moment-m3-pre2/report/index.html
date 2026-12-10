@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายงานผลรายบุคคล · KP Science</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="report.css?v=mom5">
+</head>
+<body>
+<div class="tool"><b>รายงานผลรายบุคคล</b><span id="info"></span><span class="sp"></span>
+<label>ห้อง <select id="room"></select></label><label>คน <select id="who"></select></label>
+<button id="print">พิมพ์ หรือบันทึกเป็น PDF</button></div>
+<div id="out"><div class="empty">ยังไม่มีข้อมูล ให้เปิดหน้านี้จากปุ่ม รายงานรายบุคคล ในหน้าครู</div></div>
+<script src="report.js?v=mom5"></script>
+<script>
+(function(){
+"use strict";
+const {D,N,E,f2,compute,one}=KPREP, $=id=>document.getElementById(id);
+let pack=null;
+try{ pack=JSON.parse(localStorage.getItem('kp-exam-report:'+D.topic)||'null'); }catch(e){}
+if(!pack || !pack.rows || !pack.rows.length) return;
+const rows=pack.rows.map(r=>({room:r.room||'ไม่ระบุ', no:+r.no||0, name:r.name||'ไม่ระบุชื่อ', a:r.a.map(Number), key:r.key?r.key.map(Number):null}));
+const st=compute(rows);
+rows.sort((a,b)=>a.room.localeCompare(b.room)||a.no-b.no||a.name.localeCompare(b.name,'th'));
+window.__report={rows, st};
+const rooms=[...new Set(rows.map(r=>r.room))];
+$('room').innerHTML='<option value="*">ทุกห้อง</option>'+rooms.map(r=>'<option>'+E(r)+'</option>').join('');
+function fillWho(){
+  const rm=$('room').value;
+  $('who').innerHTML='<option value="*">ทุกคน</option>'+rows.map((r,i)=>({r,i})).filter(z=>rm==='*'||z.r.room===rm)
+    .map(z=>'<option value="'+z.i+'">'+(z.r.no?z.r.no+' ':'')+E(z.r.name)+'</option>').join('');
+}
+function draw(){
+  const rm=$('room').value, w=$('who').value;
+  const list=rows.filter((r,i)=>(rm==='*'||r.room===rm)&&(w==='*'||+w===i));
+  $('out').innerHTML=list.map(r=>one(r,st,pack.date||'',{})).join('');
+  $('info').textContent='ผู้เข้าสอบ '+st.n+' คน · เฉลี่ย '+f2(st.mean)+' · '+(pack.basis||'')+' · แสดง '+list.length+' คน';
+}
+$('room').onchange=()=>{ fillWho(); draw(); };
+$('who').onchange=draw;
+$('print').onclick=()=>window.print();
+fillWho(); draw();
+})();
+</script>
+</body>
+</html>
