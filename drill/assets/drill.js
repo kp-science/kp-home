@@ -280,7 +280,7 @@ function fresh(){
   /* lv = เลเวลตัวละคร (ด่านสูงสุดที่เปิดแล้ว) · map = ด่านที่กำลังเล่นอยู่ */
   return {m, tries:{}, lv:1, map:1, score:0, best:0, streak:0, wrong:0, since:0, lastSeen:{}, mode:'normal',
           quest:null, cards:{}, days:[], gold:0, hp:RULE.hp, downs:0, gen:0, done:{}, round:1, doneAt:0,
-          ok:{}, bad:{}, run:{}, cur:{}, qa:{}, qw:{}};   /* qa/qw = ทำ/ผิด ของแต่ละแบบโจทย์ (tpl.id) */   /* ok/bad = ข้อที่ตอบถูก/ผิดของแต่ละด่าน · run = ถูกติดกันสูงสุดในด่านนั้น · cur = ที่กำลังติดกันอยู่ (ไม่ขึ้นคลาวด์) */
+          ok:{}, bad:{}, run:{}, cur:{}, qa:{}, qw:{}, tl:[]};   /* tl = เวลาและสัญญาณรายข้อ ดู QTIME */   /* qa/qw = ทำ/ผิด ของแต่ละแบบโจทย์ (tpl.id) */   /* ok/bad = ข้อที่ตอบถูก/ผิดของแต่ละด่าน · run = ถูกติดกันสูงสุดในด่านนั้น · cur = ที่กำลังติดกันอยู่ (ไม่ขึ้นคลาวด์) */
 }
 function load(){
   try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&o.m) return Object.assign(fresh(),migrate(o));}}catch(e){}
@@ -301,7 +301,7 @@ function migrate(o){
   const m = {}, tries = {}, cards = {};
   LEVELS.forEach(l => { m[l.n] = l.n < lv ? RULE.pass : 0; tries[l.n] = l.n < lv ? RULE.minTries : 0; if(l.n < lv) cards[l.n] = 1; });
   return Object.assign({}, o, {lv, map:lv, m, tries, cards, quest:null, lastSeen:{}, gen: genOf(o) + LAYOUT,
-    ok:{}, bad:{}, run:{}, cur:{}});   /* สถิติถูก/ผิดของโครงเดิมใช้กับด่านใหม่ไม่ได้ */
+    ok:{}, bad:{}, run:{}, cur:{}, tl:[]});   /* สถิติถูก/ผิดของโครงเดิมใช้กับด่านใหม่ไม่ได้ */
 }
 function save(){
   try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
@@ -333,6 +333,7 @@ function takeCloud(c){
     for(const id in (c[k]||{})){ const v = Math.round(Number(c[k][id]) || 0); if(v > 0) S[k][id] = v; }
   }
   S.cur = {};
+  S.tl = (Array.isArray(c.tl) ? c.tl : []).map(v => Math.round(Number(v) || 0)).filter(v => v > 0).slice(-TL_MAX);
   S.lv = Math.max(1, Math.min(LEVELS.length, Math.round(Number(c.lv) || 1)));
   S.score = Math.max(0, Math.round(Number(c.points) || 0));
   S.best = Math.max(0, Math.round(Number(c.points) || 0));
@@ -370,6 +371,9 @@ function mergeCloud(c){
     S[k]=S[k]||{};
     for(const id in (c[k]||{})){ const v=bump(S[k][id], c[k][id]); if(v>0 && v!==(S[k][id]||0)){ S[k][id]=v; changed=true; } }
   }
+  /* เวลารายข้อเป็นลำดับ รวมกันไม่ได้ ถือฝั่งที่ยาวกว่า (เครื่องใหม่ที่ยังไม่มีอะไรจะรับของคลาวด์) */
+  if(Array.isArray(c.tl) && c.tl.length > (S.tl||[]).length){
+    S.tl = c.tl.map(v => Math.round(Number(v) || 0)).filter(v => v > 0).slice(-TL_MAX); changed=true; }
   const lv=Math.min(LEVELS.length, bump(S.lv, c.lv)); if(lv!==S.lv){ S.lv=lv; changed=true; }
   const sc=bump(S.score, c.points); if(sc!==S.score){ S.score=sc; S.best=Math.max(S.best||0,sc); changed=true; }
   const dn=bump(S.downs, c.downs); if(dn!==(S.downs||0)){ S.downs=dn; changed=true; }
@@ -588,10 +592,39 @@ function cardsUI(open){
 /* ---------- เลือกโจทย์ถัดไป: ปกติ / ข้อทวน / ข้อปรับพื้น ---------- */
 let Q=null, usedHint=0, shownHint=0, subMode=false, review=false, basic=false, gold=false, practice=false, lastBonus=0;
 
+/* ---------- เวลาและสัญญาณรายข้อ (ครูสั่ง 10 ธ.ค. 2569 ไว้ดูว่าเด็กอาจใช้ AI ช่วยตอบหรือไม่) ----------
+   จับเวลาตั้งแต่ข้อขึ้นจอจนกดส่ง · จดว่าระหว่างทำข้อนั้นเด็กสลับออกจากหน้า (แท็บ/แอปอื่น) หรือคัดลอกข้อความโจทย์
+   เก็บเฉพาะข้อที่คิดคะแนน ล่าสุด TL_MAX ข้อ ใน S.tl เป็นตัวเลขเดียวต่อข้อ:
+     วินาที×10000 + ด่าน×100 + ธง  (ธง 1 = ตอบถูก · 2 = ออกจากหน้า · 4 = คัดลอกโจทย์ · 8 = เปิดคำใบ้)
+   เป็นแค่สัญญาณให้ครูไปคุยต่อ ไม่ใช่หลักฐาน — ออกไปเปิดเครื่องคิดเลขหรือมีคนทักแชตก็ขึ้นว่าออกจากหน้าเหมือนกัน */
+const TL_MAX = 150;
+const QTIME = {t0:0, left:0, copy:0};
+function qtimeStart(){ QTIME.t0 = Date.now(); QTIME.left = 0; QTIME.copy = 0; }
+(function(){
+  const away = () => { if(QTIME.t0) QTIME.left = 1; };
+  document.addEventListener('visibilitychange', () => { if(document.hidden) away(); });
+  window.addEventListener('blur', away);
+  /* นับเฉพาะการคัดลอกข้อความในกล่องโจทย์ ปุ่มคัดลอกรหัสส่งครูของเกมเองไม่นับ */
+  document.addEventListener('copy', () => {
+    if(!QTIME.t0) return;
+    const sel = document.getSelection && document.getSelection(), n = sel && sel.anchorNode;
+    const el = n && (n.nodeType === 1 ? n : n.parentElement);
+    if(el && el.closest && el.closest('#stage, #quest')) QTIME.copy = 1;
+  });
+})();
+function qtimeStop(ok, lv){
+  if(!QTIME.t0) return;
+  const sec = Math.max(1, Math.min(9999, Math.round((Date.now() - QTIME.t0) / 1000)));
+  const flags = (ok ? 1 : 0) | (QTIME.left ? 2 : 0) | (QTIME.copy ? 4 : 0) | (usedHint || shownHint ? 8 : 0);
+  S.tl = (S.tl || []).concat(sec * 10000 + Math.max(1, Math.min(99, lv)) * 100 + flags).slice(-TL_MAX);
+  QTIME.t0 = 0;
+}
+
 function next(opts){
   if(gateUI()) return;
   opts=opts||{};
   if(window.KPTOOLS) KPTOOLS.newq();   /* ขึ้นข้อใหม่ ล้างกระดานทดให้ */
+  qtimeStart();
   subMode=false; usedHint=0; shownHint=0;
   if(!S.map || S.map>S.lv || S.map<1) S.map=S.lv;
   /* ด่านเก่า = ด่านที่ต่ำกว่าเลเวลตัวเอง ได้ EXP น้อยลงและไม่มีข้อทอง */
@@ -858,6 +891,7 @@ function check(){
   S.qa=S.qa||{}; S.qw=S.qw||{};
   S.qa[tpl.id]=(S.qa[tpl.id]||0)+1;
   if(!allOk) S.qw[tpl.id]=(S.qw[tpl.id]||0)+1;
+  qtimeStop(allOk, ql);
   if(allOk){
     const gain = expOf();
     lastExp = gain;

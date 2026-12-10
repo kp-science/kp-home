@@ -252,7 +252,7 @@ function openSheet(id, uid){
   } else {
     pack = {kind:'game', title:nameOf(id), levels:levelsOf(id), rows:all.map(d => ({uid:d.uid, name:whoOf(d), email:d.email || '',
       lv:d.lv || 1, m:d.m || {}, tries:d.tries || {}, points:d.points || 0, downs:d.downs || 0, gen:d.gen || 0, ts:tsOf(d),
-      ok:d.ok || {}, bad:d.bad || {}, run:d.run || {}, qa:d.qa || {}, qw:d.qw || {}})),
+      ok:d.ok || {}, bad:d.bad || {}, run:d.run || {}, qa:d.qa || {}, qw:d.qw || {}, tl:Array.isArray(d.tl) ? d.tl : []})),
       tpls:(tpls[id] && typeof tpls[id].then !== 'function') ? tpls[id] : null};
   }
   try{ localStorage.setItem('kp-admin-sheet:' + id, JSON.stringify(pack)); }

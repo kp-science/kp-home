@@ -138,6 +138,10 @@ async function push(topic, S, forUid){
   const stats = {ok: intMap(S.ok, 40), bad: intMap(S.bad, 40), run: intMap(S.run, 40),
     /* qa/qw = ทำ/ผิด รายแบบโจทย์ (tpl.id) ไว้หาแบบโจทย์ที่ผิดบ่อย · หัวข้อหนึ่งมีไม่เกิน ~160 แบบ */
     qa: intMap(S.qa, 200), qw: intMap(S.qw, 200)};
+  /* tl = เวลาและสัญญาณรายข้อ ล่าสุด 150 ข้อ (ครูสั่ง 10 ธ.ค. 2569 · รูปแบบดู QTIME ใน drill.js) แยกชั้นจาก stats
+     กฎที่ยังไม่รับ tl จะได้ไม่ลากถูก/ผิดหายไปด้วย */
+  const tl = (Array.isArray(S.tl) ? S.tl : []).slice(-150).map(v => Math.round(Number(v) || 0)).filter(v => v > 0 && v < 1e8);
+  if(tl.length) stats.tl = tl;
   return setDone(db.collection(COL).doc(idOf(topic, uid)), data, S, 'บันทึกขึ้นคลาวด์ไม่ได้', stats);
 }
 
@@ -149,19 +153,23 @@ async function setDone(ref, data, S, msg, stats){
   const tries = [];
   /* ลองแบบครบก่อน แล้วถอยทีละขั้นถ้ากฎยังไม่รับ (กฎรุ่นก่อนไม่รับ ok/bad/run หรือ doneAt)
      กฎไม่รับ stats ครั้งหนึ่งแล้ว รอบต่อไปในหน้านี้ข้ามไปเลย ไม่ยิงเขียนที่รู้ว่าไม่ผ่านซ้ำ */
-  if(stats && !noStats) tries.push(Object.assign({}, data, da > 0 ? {doneAt: da} : {}, stats));
+  if(stats && stats.tl && !noTl) tries.push(Object.assign({}, data, da > 0 ? {doneAt: da} : {}, stats));
+  const noTlStats = stats && Object.assign({}, stats); if(noTlStats) delete noTlStats.tl;
+  if(stats && !noStats) tries.push(Object.assign({}, data, da > 0 ? {doneAt: da} : {}, noTlStats));
   if(da > 0) tries.push(Object.assign({}, data, {doneAt: da}));
   tries.push(data);
   for(let i = 0; i < tries.length; i++){
     try{ await ref.set(tries[i]); return true; }
     catch(e){
-      if(i === 0 && stats && !noStats && e && e.code === 'permission-denied') noStats = true;
+      const denied = e && e.code === 'permission-denied';
+      if(denied && tries[i].tl) noTl = true;
+      else if(denied && tries[i].ok && !noStats) noStats = true;
       if(i === tries.length - 1){ console.warn(msg, e); return false; }
     }
   }
   return false;
 }
-let noStats = false;
+let noStats = false, noTl = false;
 
 /* ---------- กระดานอันดับ ---------- */
 async function pushRank(topic, S, forUid){

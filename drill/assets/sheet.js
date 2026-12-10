@@ -153,6 +153,106 @@ function chart(r){
     '<span style="color:#e8892b">● ถูกติดกันสูงสุดของด่าน</span><span>ตัวเลขด้านล่าง = ด่าน</span></div></div>';
 }
 
+/* ---------- เวลาและสัญญาณรายข้อ (ครูสั่ง 10 ธ.ค. 2569 ไว้ดูว่าอาจใช้ AI ช่วยตอบ) ----------
+   r.tl = ตัวเลขละข้อ: วินาที×10000 + ด่าน×100 + ธง (1 ถูก · 2 ออกจากหน้า · 4 คัดลอกโจทย์ · 8 เปิดคำใบ้) ดู QTIME ใน drill.js */
+const tlOf = r => (Array.isArray(r.tl) ? r.tl : []).map(v => Math.round(Number(v) || 0)).filter(v => v > 0)
+  .map(v => ({sec: Math.floor(v / 10000), lv: Math.floor(v / 100) % 100, ok: !!(v & 1), left: !!(v % 100 & 2), copy: !!(v % 100 & 4), hint: !!(v % 100 & 8)}));
+const cvOf = a => { if (a.length < 2) return 0; const m = a.reduce((x, y) => x + y, 0) / a.length;
+  return m ? Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / a.length) / m : 0; };
+/* ค่ากลางเวลาต่อข้อของทุกคนในด่านเดียวกัน ไว้เทียบว่าเร็ว/ช้ากว่าเพื่อน */
+const TLV = {}; rows.forEach(x => tlOf(x).forEach(a => (TLV[a.lv] = TLV[a.lv] || []).push(a.sec)));
+/* ช่วงที่ควรดู: ถูกติดกันอย่างน้อย 8 ข้อ และเวลาแต่ละข้อใกล้กันมาก (สัมประสิทธิ์การแปรผัน < 0.15 ≈ ส่วนใหญ่ห่างจากค่าเฉลี่ยไม่เกิน ±15%)
+   คนทำเองเวลาขึ้นลงตามความยากของข้อมาก เกณฑ์จึงตั้งเข้มไว้ไม่ให้ขึ้นเตือนพร่ำเพรื่อ
+   หรือถูกติดกันอย่างน้อย 3 ข้อที่ออกจากหน้าทุกข้อ */
+const STEADY_N = 8, STEADY_CV = 0.15;
+function tlFlags(t){
+  const out = [];
+  let i = 0;
+  while (i < t.length){
+    if (!t[i].ok){ i++; continue; }
+    let j = i; while (j < t.length && t[j].ok) j++;
+    if (j - i >= STEADY_N){
+      /* หาช่วงย่อยยาวสุดที่เวลาสม่ำเสมอ */
+      let best = null;
+      for (let a = i; a < j; a++) for (let b = j; b - a >= STEADY_N; b--){
+        if (best && b - a <= best[1] - best[0]) break;
+        if (cvOf(t.slice(a, b).map(x => x.sec)) < STEADY_CV){ best = [a, b]; break; }
+      }
+      if (best) out.push({from: best[0], to: best[1], why: 'steady'});
+    }
+    let k = i; while (k < j){
+      if (!t[k].left){ k++; continue; }
+      let m = k; while (m < j && t[m].left) m++;
+      if (m - k >= 3) out.push({from: k, to: m, why: 'left'});
+      k = m;
+    }
+    i = j;
+  }
+  return out;
+}
+function timeChart(r, t, fl){
+  const W = 1000, H = 250, top = 26, bottom = 30, plot = H - top - bottom, n = t.length, cw = W / n;
+  const secs = t.map(a => a.sec).sort((a, b) => a - b), q95 = secs[Math.floor(secs.length * 0.95)] || secs[secs.length - 1];
+  const ymax = Math.max(60, Math.ceil(q95 * 1.25 / 30) * 30), y = v => top + plot * (1 - Math.min(v, ymax) / ymax);
+  const bw = Math.max(2, Math.min(14, cw * 0.7)), med = median(t.map(a => a.sec));
+  let g = '';
+  fl.forEach(f => g += '<rect x="' + (f.from * cw) + '" y="' + top + '" width="' + ((f.to - f.from) * cw) + '" height="' + plot + '" fill="' + (f.why === 'left' ? '#fde2cf' : '#fff3bf') + '"/>');
+  for (let v = 0; v <= ymax; v += ymax / 4)
+    g += '<line x1="0" x2="' + W + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#e3e7e4"/>' +
+      (v > 0 && v < ymax ? '<text x="' + (W - 4) + '" y="' + (y(v) - 3) + '" font-size="14" fill="#7a857f" text-anchor="end">' + fmtSec(v) + '</text>' : '');
+  t.forEach((a, i) => {
+    if (i && a.lv !== t[i - 1].lv || !i) g += (i ? '<line x1="' + (i * cw) + '" x2="' + (i * cw) + '" y1="' + top + '" y2="' + (top + plot) + '" stroke="#b9c2bd" stroke-dasharray="3 3"/>' : '') +
+      '<text x="' + (i * cw + 3) + '" y="' + (top - 8) + '" font-size="15" fill="#44524b">ด่าน ' + a.lv + '</text>';
+    const cx = i * cw + cw / 2, yy = y(a.sec);
+    g += '<rect x="' + (cx - bw / 2) + '" y="' + yy + '" width="' + bw + '" height="' + (top + plot - yy) + '" rx="1.5" fill="' + (a.ok ? '#2e9e5b' : '#d9534f') + '"/>';
+    if (a.sec > ymax) g += '<text x="' + cx + '" y="' + (top + 11) + '" font-size="11" fill="#44524b" text-anchor="middle">▲</text>';
+    let my = yy - 5;
+    if (a.left){ g += '<path d="M' + (cx - 5) + ' ' + my + ' L' + (cx + 5) + ' ' + my + ' L' + cx + ' ' + (my - 8) + ' Z" fill="#e8892b"/>'; my -= 10; }
+    if (a.copy) g += '<rect x="' + (cx - 4) + '" y="' + (my - 8) + '" width="8" height="8" transform="rotate(45 ' + cx + ' ' + (my - 4) + ')" fill="#8944ab"/>';
+  });
+  g += '<line x1="0" x2="' + W + '" y1="' + y(med) + '" y2="' + y(med) + '" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="6 4"/>' +
+    '<text x="' + (W - 4) + '" y="' + (y(med) - 4) + '" font-size="15" fill="#1d4ed8" text-anchor="end">ค่ากลาง ' + fmtSec(med) + '</text>' +
+    '<text x="' + (W / 2) + '" y="' + (H - 6) + '" font-size="15" fill="#44524b" text-anchor="middle">ข้อที่ทำ เรียงตามเวลา (ล่าสุดอยู่ขวา ' + n + ' ข้อ)</text>';
+  return '<div class="chartbox"><svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="เวลาที่ใช้รายข้อ">' + g + '</svg>' +
+    '<div class="leg"><span style="color:#2e9e5b">■ ตอบถูก</span><span style="color:#d9534f">■ ตอบผิด</span><span style="color:#e8892b">▲ ออกจากหน้าระหว่างทำ</span>' +
+    '<span style="color:#8944ab">◆ คัดลอกข้อความโจทย์</span><span style="background:#fff3bf;padding:0 .3em">ถูกติดกัน เวลาใกล้กันมาก</span>' +
+    '<span style="background:#fde2cf;padding:0 .3em">ถูกติดกัน ออกจากหน้าทุกข้อ</span><span>ความสูง = วินาที</span></div></div>';
+}
+function midHalf(a){ const s = a.slice().sort((x, y) => x - y), q = p => s[Math.min(s.length - 1, Math.floor(p * s.length))];
+  return fmtSec(q(0.25)) + '–' + fmtSec(q(0.75)); }
+function fmtSec(v){ v = Math.round(v); return v < 60 ? v + ' วิ' : Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') + ' น.'; }
+function timePage(r, t, pageNo, pages){
+  const fl = tlFlags(t), med = median(t.map(a => a.sec));
+  const left = t.filter(a => a.left).length, copy = t.filter(a => a.copy).length;
+  const okLeft = t.filter(a => a.left && a.ok).length, okStay = t.filter(a => !a.left && a.ok).length;
+  const accL = left ? Math.round(100 * okLeft / left) : null, accS = t.length - left ? Math.round(100 * okStay / (t.length - left)) : null;
+  /* เทียบเพื่อน: เวลาแต่ละข้อหารด้วยค่ากลางของทุกคนในด่านนั้น แล้วเอาค่ากลาง */
+  const rel = median(t.map(a => TLV[a.lv] && TLV[a.lv].length >= 5 ? a.sec / median(TLV[a.lv]) : null).filter(v => v != null));
+  let o = '<div class="page"><div class="top"></div><h3 style="margin-top:3mm"><em>4</em>เวลาที่ใช้รายข้อ <small>' + E(r.name) + ' · ' + E(pack.title) + '</small></h3>';
+  o += '<div class="card"><div class="srow" style="justify-content:center"><div style="display:flex">' +
+    '<div class="box"><b>' + t.length + '</b><span>ข้อที่จับเวลา</span></div>' +
+    '<div class="box"><b>' + fmtSec(med) + '</b><span>เวลากลางต่อข้อ</span></div>' +
+    '<div class="box"><b>' + (rel ? (rel >= 1 ? '×' + rel.toFixed(1) : '×' + rel.toFixed(2)) : '—') + '</b><span>เทียบเพื่อนด่านเดียวกัน</span></div>' +
+    '<div class="box"><b>' + left + '</b><span>ข้อที่ออกจากหน้า</span></div>' +
+    '<div class="box"><b>' + copy + '</b><span>ข้อที่คัดลอกโจทย์</span></div></div></div></div>';
+  o += timeChart(r, t, fl);
+  const li = [];
+  li.push('เวลากลาง ' + fmtSec(med) + ' ต่อข้อ' + (rel ? ' · ' + (rel < 0.8 ? 'เร็วกว่า' : rel > 1.25 ? 'ช้ากว่า' : 'ใกล้เคียง') + 'ค่ากลางของเพื่อนที่ทำด่านเดียวกัน (×' + rel.toFixed(2) + ')' : ''));
+  if (left) li.push('ออกจากหน้าเกมระหว่างทำ ' + left + ' จาก ' + t.length + ' ข้อ (' + Math.round(100 * left / t.length) + '%) · ' +
+    (accL != null && accS != null ? 'ข้อที่ออกจากหน้าตอบถูก ' + accL + '% · ข้อที่อยู่ในหน้าตลอดตอบถูก ' + accS + '%' + (accL - accS >= 20 && left >= 5 ? ' — <b>ถูกมากขึ้นชัดเจนเมื่อออกจากหน้า</b>' : '') : ''));
+  else li.push('ไม่ได้ออกจากหน้าเกมระหว่างทำข้อใดเลย');
+  if (copy) li.push('คัดลอกข้อความโจทย์ ' + copy + ' ข้อ — การคัดลอกโจทย์ไม่มีประโยชน์กับการทำในเกม <b>เป็นสัญญาณที่ควรถาม</b>');
+  fl.forEach(f => li.push((f.why === 'left' ? 'ข้อที่ ' : 'ข้อที่ ') + (f.from + 1) + '–' + f.to + ' (ด่าน ' + t[f.from].lv + (t[f.to - 1].lv !== t[f.from].lv ? '–' + t[f.to - 1].lv : '') + ') ' +
+    (f.why === 'left' ? 'ถูกติดกัน ' + (f.to - f.from) + ' ข้อ และออกจากหน้าทุกข้อ'
+      : 'ถูกติดกัน ' + (f.to - f.from) + ' ข้อ ใช้เวลาใกล้กันมาก ครึ่งหนึ่งของข้ออยู่ระหว่าง ' + midHalf(t.slice(f.from, f.to).map(a => a.sec)) + ' ทั้งที่โจทย์ยากง่ายต่างกัน')));
+  if (!fl.length && !copy && left <= t.length * 0.2) li.push('ไม่พบช่วงที่น่าสงสัย');
+  o += '<h3><em>5</em>สิ่งที่ควรดู</h3><div class="plan"><ol>' + li.map(x => '<li>' + x + '</li>').join('') + '</ol></div>';
+  o += '<p class="gnote">ทั้งหมดนี้เป็น<b>สัญญาณให้ครูไปคุยต่อ ไม่ใช่หลักฐาน</b> — ออกไปเปิดเครื่องคิดเลข ดูสูตรในชีท หรือมีคนทักแชตก็ขึ้นว่าออกจากหน้าเหมือนกัน และเด็กที่เก่งจริงก็ทำถูกติดกันด้วยเวลาใกล้กันได้ ' +
+    'วิธีเช็กที่ตรงที่สุดคือให้ทำข้อคล้ายกันต่อหน้าครูแล้วอธิบายวิธีคิด · จับเวลาตั้งแต่ข้อขึ้นจอจนกดส่ง เฉพาะข้อที่คิดคะแนน ล่าสุด 150 ข้อ เริ่มเก็บ 10 ธ.ค. 2569</p>';
+  o += '<div class="foot"><span>' + E(pack.title) + ' · KP Science</span><span>' + E(r.name) + ' · หน้า ' + pageNo + ' / ' + pages + '</span></div></div>';
+  return o;
+}
+
 /* แบบโจทย์ที่นักเรียนคนนี้ผิดบ่อย (qa/qw ต่อรหัสแบบโจทย์ · เริ่มเก็บ 10 ธ.ค. 2569) */
 function wrongTop(r){
   const qa = r.qa || {}, qw = r.qw || {}, T = pack.tpls || {};
@@ -169,6 +269,7 @@ function wrongTop(r){
 
 function gameOne(r){
   const s = skill(r), x = v => Math.max(0, Math.min(100, v));
+  const t = tlOf(r), pages = t.length ? 3 : 2;
   let o = '<div class="page"><div class="top"></div>';
   o += '<div class="hd"><div class="brand"><b>KP Science</b><i>ฝึกทำโจทย์ ครูโกเมน</i><div class="ring">ฝึก<br>โจทย์</div>' +
     '<div class="yr">ปีการศึกษา ' + eduYear() + '</div></div><div class="ttl"><h1>รายงานผลการฝึกรายบุคคล</h1>' +
@@ -205,7 +306,7 @@ function gameOne(r){
   /* ข้อสังเกต */
   o += '<h3><em>2</em>ข้อสังเกตและสิ่งที่ควรทำต่อ</h3><div class="plan"><ol>' + notes(r).map(t => '<li>' + t + '</li>').join('') + '</ol></div>';
   o += wrongTop(r);
-  o += '<div class="foot"><span>' + E(pack.title) + ' · KP Science</span><span>' + E(r.name) + ' · หน้า 1 / 2</span></div></div>';
+  o += '<div class="foot"><span>' + E(pack.title) + ' · KP Science</span><span>' + E(r.name) + ' · หน้า 1 / ' + pages + '</span></div></div>';
   o += '<div class="page"><div class="top"></div><h3 style="margin-top:3mm"><em>3</em>ตอบถูก–ผิดรายด่าน <small>' + E(r.name) + ' · ' + E(pack.title) + '</small></h3>';
   /* ไดอะแกรมถูก/ผิดรายด่าน + ตารางรายด่าน */
   o += chart(r);
@@ -222,7 +323,8 @@ function gameOne(r){
     '“ข้อที่นับขึ้นด่าน (y)” = ข้อที่ทำในด่านประจำเลเวล เทียบค่ากลางของคนที่ผ่านด่านนั้น · แถวสีชมพู = ตอบผิดมากกว่าถูก · ข้อมูลถูก/ผิดเริ่มเก็บ ' + STATS_FROM +
     /* gen = จำนวนครั้งที่กดล้าง + layoutGen (1000 ต่อการจัดด่านใหม่หนึ่งครั้ง) จึงนับเฉพาะเศษ 1000 */
     ((r.gen || 0) % 1000 ? ' · นักเรียนเคยกดเริ่มใหม่ ' + (r.gen % 1000) + ' ครั้ง' : '') + '</p>';
-  o += '<div class="foot"><span>' + E(pack.title) + ' · KP Science</span><span>' + E(r.name) + ' · หน้า 2 / 2</span></div></div>';
+  o += '<div class="foot"><span>' + E(pack.title) + ' · KP Science</span><span>' + E(r.name) + ' · หน้า 2 / ' + pages + '</span></div></div>';
+  if (t.length) o += timePage(r, t, 3, pages);
   return o;
 }
 
