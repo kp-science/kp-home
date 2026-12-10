@@ -280,7 +280,7 @@ function fresh(){
   /* lv = เลเวลตัวละคร (ด่านสูงสุดที่เปิดแล้ว) · map = ด่านที่กำลังเล่นอยู่ */
   return {m, tries:{}, lv:1, map:1, score:0, best:0, streak:0, wrong:0, since:0, lastSeen:{}, mode:'normal',
           quest:null, cards:{}, days:[], gold:0, hp:RULE.hp, downs:0, gen:0, done:{}, round:1, doneAt:0,
-          ok:{}, bad:{}, run:{}, cur:{}};   /* ok/bad = ข้อที่ตอบถูก/ผิดของแต่ละด่าน · run = ถูกติดกันสูงสุดในด่านนั้น · cur = ที่กำลังติดกันอยู่ (ไม่ขึ้นคลาวด์) */
+          ok:{}, bad:{}, run:{}, cur:{}, qa:{}, qw:{}};   /* qa/qw = ทำ/ผิด ของแต่ละแบบโจทย์ (tpl.id) */   /* ok/bad = ข้อที่ตอบถูก/ผิดของแต่ละด่าน · run = ถูกติดกันสูงสุดในด่านนั้น · cur = ที่กำลังติดกันอยู่ (ไม่ขึ้นคลาวด์) */
 }
 function load(){
   try{const r=localStorage.getItem(KEY); if(r){const o=JSON.parse(r); if(o&&o.m) return Object.assign(fresh(),migrate(o));}}catch(e){}
@@ -328,6 +328,10 @@ function takeCloud(c){
     S[k] = {};
     for(const l of LEVELS){ const v = Math.round(Number((c[k]||{})[l.n]) || 0); if(v > 0) S[k][l.n] = v; }
   }
+  for(const k of ['qa','qw']){
+    S[k] = {};
+    for(const id in (c[k]||{})){ const v = Math.round(Number(c[k][id]) || 0); if(v > 0) S[k][id] = v; }
+  }
   S.cur = {};
   S.lv = Math.max(1, Math.min(LEVELS.length, Math.round(Number(c.lv) || 1)));
   S.score = Math.max(0, Math.round(Number(c.points) || 0));
@@ -361,6 +365,10 @@ function mergeCloud(c){
       S[k]=S[k]||{};
       const v=bump(S[k][n], (c[k]||{})[n]); if(v>0 && v!==(S[k][n]||0)){ S[k][n]=v; changed=true; }
     }
+  }
+  for(const k of ['qa','qw']){
+    S[k]=S[k]||{};
+    for(const id in (c[k]||{})){ const v=bump(S[k][id], c[k][id]); if(v>0 && v!==(S[k][id]||0)){ S[k][id]=v; changed=true; } }
   }
   const lv=Math.min(LEVELS.length, bump(S.lv, c.lv)); if(lv!==S.lv){ S.lv=lv; changed=true; }
   const sc=bump(S.score, c.points); if(sc!==S.score){ S.score=sc; S.best=Math.max(S.best||0,sc); changed=true; }
@@ -846,6 +854,10 @@ function check(){
   S.ok=S.ok||{}; S.bad=S.bad||{}; S.run=S.run||{}; S.cur=S.cur||{};
   if(allOk){ S.ok[ql]=(S.ok[ql]||0)+1; S.cur[ql]=(S.cur[ql]||0)+1; S.run[ql]=Math.max(S.run[ql]||0, S.cur[ql]); }
   else { S.bad[ql]=(S.bad[ql]||0)+1; S.cur[ql]=0; }
+  /* แบบโจทย์ที่ผิดบ่อย (ครูสั่ง 10 ธ.ค. 2569): qa = ครั้งที่ทำแบบนี้ · qw = ครั้งที่ผิด */
+  S.qa=S.qa||{}; S.qw=S.qw||{};
+  S.qa[tpl.id]=(S.qa[tpl.id]||0)+1;
+  if(!allOk) S.qw[tpl.id]=(S.qw[tpl.id]||0)+1;
   if(allOk){
     const gain = expOf();
     lastExp = gain;

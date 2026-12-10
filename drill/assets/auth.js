@@ -135,7 +135,9 @@ async function push(topic, S, forUid){
     updatedAt: fb.firestore.FieldValue.serverTimestamp(),
   };
   /* สถิติรายด่านสำหรับครู: ok/bad = ตอบถูก/ผิด · run = ถูกติดกันสูงสุด (ครูสั่ง 10 ธ.ค. 2569) */
-  const stats = {ok: intMap(S.ok, 40), bad: intMap(S.bad, 40), run: intMap(S.run, 40)};
+  const stats = {ok: intMap(S.ok, 40), bad: intMap(S.bad, 40), run: intMap(S.run, 40),
+    /* qa/qw = ทำ/ผิด รายแบบโจทย์ (tpl.id) ไว้หาแบบโจทย์ที่ผิดบ่อย · หัวข้อหนึ่งมีไม่เกิน ~160 แบบ */
+    qa: intMap(S.qa, 200), qw: intMap(S.qw, 200)};
   return setDone(db.collection(COL).doc(idOf(topic, uid)), data, S, 'บันทึกขึ้นคลาวด์ไม่ได้', stats);
 }
 

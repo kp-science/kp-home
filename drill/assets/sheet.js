@@ -153,6 +153,20 @@ function chart(r){
     '<span style="color:#e8892b">● ถูกติดกันสูงสุดของด่าน</span><span>ตัวเลขด้านล่าง = ด่าน</span></div></div>';
 }
 
+/* แบบโจทย์ที่นักเรียนคนนี้ผิดบ่อย (qa/qw ต่อรหัสแบบโจทย์ · เริ่มเก็บ 10 ธ.ค. 2569) */
+function wrongTop(r){
+  const qa = r.qa || {}, qw = r.qw || {}, T = pack.tpls || {};
+  const rows = Object.keys(qw).filter(t => qw[t] > 0).map(t => ({t, w:qw[t], a:Math.max(qa[t] || 0, qw[t])}))
+    .sort((x, y) => y.w - x.w || y.w / y.a - x.w / x.a).slice(0, 5);
+  if (!rows.length) return '';
+  return '<h3><em>!</em>แบบโจทย์ที่ผิดบ่อย <small>เรียงตามครั้งที่ผิด · ตัวเลขในโจทย์สุ่มใหม่ทุกครั้ง แทนด้วย …</small></h3>' +
+    '<table class="it wq"><tr><th>ผิด / ทำ</th><th>ด่าน</th><th>แบบโจทย์</th></tr>' + rows.map(x => {
+      const m = T[x.t];
+      return '<tr><td><b style="color:#c0392b">' + x.w + '</b> / ' + x.a + '</td><td>' + (m && m.lv ? m.lv : '—') + '</td>' +
+        '<td class="l"><span class="qq">' + E(m ? m.q : 'แบบ ' + x.t) + '</span></td></tr>';
+    }).join('') + '</table>';
+}
+
 function gameOne(r){
   const s = skill(r), x = v => Math.max(0, Math.min(100, v));
   let o = '<div class="page"><div class="top"></div>';
@@ -190,6 +204,7 @@ function gameOne(r){
       (passed(r, l.n) ? 'ผ่าน' : l.n === r.lv ? mOf(r, l.n) + '%' : '') + '</small></div>').join('') + '</div>';
   /* ข้อสังเกต */
   o += '<h3><em>2</em>ข้อสังเกตและสิ่งที่ควรทำต่อ</h3><div class="plan"><ol>' + notes(r).map(t => '<li>' + t + '</li>').join('') + '</ol></div>';
+  o += wrongTop(r);
   o += '<div class="foot"><span>' + E(pack.title) + ' · KP Science</span><span>' + E(r.name) + ' · หน้า 1 / 2</span></div></div>';
   o += '<div class="page"><div class="top"></div><h3 style="margin-top:3mm"><em>3</em>ตอบถูก–ผิดรายด่าน <small>' + E(r.name) + ' · ' + E(pack.title) + '</small></h3>';
   /* ไดอะแกรมถูก/ผิดรายด่าน + ตารางรายด่าน */
@@ -214,6 +229,13 @@ people(rows, r => 'ด่าน ' + r.lv + ' · ' + r.name);
 const draw = () => {
   const list = pick(rows);
   $('out').innerHTML = list.map(gameOne).join('');
+  /* หน้า 1 ข้อสังเกตยาวไม่เท่ากัน ถ้าตารางแบบโจทย์ที่ผิดบ่อยดันจนชนท้ายหน้า ตัดแถวท้ายออกทีละแถว */
+  document.querySelectorAll('.page').forEach(pg => {
+    const t = pg.querySelector('table.wq'), f = pg.querySelector('.foot');
+    if (!t || !f) return;
+    while (t.rows.length > 2 && t.getBoundingClientRect().bottom > f.getBoundingClientRect().top - 4) t.deleteRow(t.rows.length - 1);
+    if (t.getBoundingClientRect().bottom > f.getBoundingClientRect().top - 4){ t.previousElementSibling.remove(); t.remove(); }
+  });
   $('info').textContent = 'ผู้ฝึก ' + n + ' คน · ความชำนาญเฉลี่ย ' + Math.round(mean) + '% · แสดง ' + list.length + ' คน';
 };
 $('who').onchange = draw;

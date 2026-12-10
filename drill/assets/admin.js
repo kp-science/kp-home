@@ -130,6 +130,50 @@ function okCell(d){
     ' <span class="of">' + Math.round(100 * a / (a + b)) + '%</span></td>';
 }
 
+/* ---------- แบบโจทย์ที่ผิดบ่อย ----------
+   เกมเก็บ qa (ครั้งที่ทำ) / qw (ครั้งที่ผิด) ต่อรหัสแบบโจทย์ (เริ่ม 10 ธ.ค. 2569)
+   ข้อความโจทย์อ่านจาก topic.js ของเรื่องนั้น (ไฟล์เดียวกับที่เกมใช้) แทนตัวแปร {x} ด้วย … */
+const tpls = {};           /* topicId → {id: {lv, q}} · null = อ่านไม่ได้ · Promise = กำลังโหลด */
+function tplsOf(id){
+  if (tpls[id] !== undefined) return tpls[id];
+  tpls[id] = fetch('../' + id.replace('.', '/') + '/topic.js').then(r => r.ok ? r.text() : '').then(js => {
+    const out = {};
+    js.split(/\{id:\s*'/).slice(1).forEach(ch => {
+      const k = ch.slice(0, ch.indexOf("'"));
+      const q = ch.match(/\bq:\s*'((?:\\.|[^'\\])*)'/);
+      if (!k || !q) return;
+      const lv = ch.match(/\blv:\s*(\d+)/);
+      out[k] = {lv: lv ? +lv[1] : 0, q: q[1].replace(/\\(.)/g, '$1').replace(/<[^>]+>/g, '').replace(/\{[^}]*\}/g, '…').replace(/\s+/g, ' ').trim()};
+    });
+    return (tpls[id] = Object.keys(out).length ? out : null);
+  }).catch(() => (tpls[id] = null));
+  return tpls[id];
+}
+const sumKeys = (list, k) => { const o = {}; list.forEach(d => { for (const t in (d[k] || {})) o[t] = (o[t] || 0) + (Number(d[k][t]) || 0); }); return o; };
+let allWrong = false;      /* กด “ดูทุกแบบ” */
+function wrongBody(id, list){
+  const qa = sumKeys(list, 'qa'), qw = sumKeys(list, 'qw');
+  const ids = Object.keys(qa);
+  if (!ids.length) return '<h3 class="wh">แบบโจทย์ที่ผิดบ่อย</h3><p class="sh-msg">ยังไม่มีข้อมูล เกมเริ่มเก็บว่าแต่ละแบบโจทย์ทำกี่ครั้ง ผิดกี่ครั้ง ตั้งแต่ 10 ธ.ค. 2569 · จะขึ้นเมื่อนักเรียนเล่นหลังวันนั้น</p>';
+  let T = tplsOf(id);
+  if (T && typeof T.then === 'function'){ T.then(() => { if (cur === id) draw(); }); T = null; }
+  const ppl = t => list.filter(d => (d.qa || {})[t]).length, pplW = t => list.filter(d => (d.qw || {})[t]).length;
+  const rows = ids.map(t => ({t, a:qa[t], w:qw[t] || 0, r:(qw[t] || 0) / qa[t]}))
+    .filter(x => x.w > 0)
+    .sort((x, y) => (y.a >= 3) - (x.a >= 3) || y.r - x.r || y.w - x.w);
+  const shown = allWrong ? rows : rows.slice(0, 12);
+  const html = shown.map(x => {
+    const m = T && T[x.t];
+    return '<tr><td class="num"><b class="badn">' + Math.round(100 * x.r) + '%</b></td>' +
+      '<td class="num">' + num(x.w) + ' / ' + num(x.a) + '</td><td class="num">' + pplW(x.t) + ' / ' + ppl(x.t) + '</td>' +
+      '<td class="num">' + (m && m.lv ? m.lv : '—') + '</td><td class="qt"><span class="tid">' + esc(x.t) + '</span>' + esc(m ? m.q : '') + '</td></tr>';
+  }).join('');
+  return '<h3 class="wh">แบบโจทย์ที่ผิดบ่อย <span class="of">รวม ' + new Set(list.filter(d => d.qa).map(d => d.uid)).size + ' คนที่มีข้อมูล · เรียงตาม % ผิด (แบบที่ทำอย่างน้อย 3 ครั้งขึ้นก่อน)</span></h3>' +
+    (rows.length ? '<div class="tbox"><table class="tt wt"><thead><tr><th>% ผิด</th><th>ผิด / ทำ (ครั้ง)</th><th>คนที่ผิด / คนที่ทำ</th><th>ด่าน</th><th>แบบโจทย์ (ตัวเลขสุ่มแทนด้วย …)</th></tr></thead><tbody>' + html + '</tbody></table></div>' +
+      (rows.length > 12 ? '<div class="more"><button type="button" id="wall">' + (allWrong ? 'ย่อเหลือ 12 แบบ' : 'ดูทั้งหมด ' + rows.length + ' แบบ') + '</button></div>' : '')
+      : '<p class="sh-msg">ยังไม่มีแบบโจทย์ที่มีคนตอบผิด</p>');
+}
+
 function gameBody(id, list){
   const L = levelsOf(id);
   const rows = list.slice().sort((a, b) => (b.lv || 0) - (a.lv || 0) || (b.points || 0) - (a.points || 0) ||
@@ -143,7 +187,8 @@ function gameBody(id, list){
       '<td><button type="button" class="sheetbtn" data-u="' + esc(d.uid) + '">ใบสรุป</button></td></tr>';
   }).join('');
   return '<div class="tbox"><table class="tt"><thead><tr><th>นักเรียน</th><th>ด่านที่ถึง</th><th>แต้ม</th>' +
-    '<th>ข้อที่ทำ</th><th>เลือดหมด</th><th>ถูก · ผิด</th><th>ความชำนาญแต่ละด่าน</th><th>ขยับล่าสุด</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more(list.length);
+    '<th>ข้อที่ทำ</th><th>เลือดหมด</th><th>ถูก · ผิด</th><th>ความชำนาญแต่ละด่าน</th><th>ขยับล่าสุด</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>' + more(list.length) +
+    wrongBody(id, list);
 }
 
 function more(n){
@@ -207,7 +252,8 @@ function openSheet(id, uid){
   } else {
     pack = {kind:'game', title:nameOf(id), levels:levelsOf(id), rows:all.map(d => ({uid:d.uid, name:whoOf(d), email:d.email || '',
       lv:d.lv || 1, m:d.m || {}, tries:d.tries || {}, points:d.points || 0, downs:d.downs || 0, gen:d.gen || 0, ts:tsOf(d),
-      ok:d.ok || {}, bad:d.bad || {}, run:d.run || {}}))};
+      ok:d.ok || {}, bad:d.bad || {}, run:d.run || {}, qa:d.qa || {}, qw:d.qw || {}})),
+      tpls:(tpls[id] && typeof tpls[id].then !== 'function') ? tpls[id] : null};
   }
   try{ localStorage.setItem('kp-admin-sheet:' + id, JSON.stringify(pack)); }
   catch(e){ $('amsg').textContent = 'เครื่องนี้เก็บข้อมูลชั่วคราวไม่ได้ จึงเปิดใบสรุปไม่ได้'; return; }
@@ -255,6 +301,8 @@ function draw(){
   main.innerHTML = html;
 
   main.querySelectorAll('.sheetbtn').forEach(b => b.onclick = e => { e.stopPropagation(); openSheet(cur, b.dataset.u); });
+  const wa = $('wall');
+  if (wa) wa.onclick = () => { allWrong = !allWrong; draw(); };
   const m = $('amore');
   if (m) m.onclick = () => { limit += PAGE; draw(); };
   main.querySelectorAll('tr.exrow').forEach(tr => {
