@@ -12,14 +12,21 @@ const PASS = 100, MIN_TRIES = 5, NEED = 150;     /* ตรงกับ RULE ใ�
 
 const h = decodeURIComponent(location.hash.slice(1)), cut = h.lastIndexOf('/');
 const topic = cut > 0 ? h.slice(0, cut) : h, focus = cut > 0 ? h.slice(cut + 1) : '*';
-let pack = null;
-try{ pack = JSON.parse(localStorage.getItem('kp-admin-sheet:' + topic) || 'null'); }catch(e){}
+/* ใบของครูอ่าน pack ที่หน้าผลนักเรียนของแอดมินวางไว้ใน localStorage
+   ใบของนักเรียน (หน้า /drill/my/) เตรียม pack ของตัวเองคนเดียวไว้ใน window.KP_SHEET_PACK แล้วโหลดไฟล์นี้ต่อ */
+let pack = window.KP_SHEET_PACK || null;
+if (!pack) try{ pack = JSON.parse(localStorage.getItem('kp-admin-sheet:' + topic) || 'null'); }catch(e){}
 if (!pack || !pack.rows || !pack.rows.length) return;
+/* ใบของนักเรียน — ครูสั่ง 11 ธ.ค. 2569 ให้นักเรียนเห็นแค่ส่วนที่ 1-3
+   ส่วนที่ 4 เวลาที่ใช้รายข้อ และ 5 สิ่งที่ควรดู เป็นของแอดมินเท่านั้น
+   และเพราะมีแค่ข้อมูลของตัวเอง (อ่านของเพื่อนไม่ได้) จึงไม่เทียบตัวเลขรายด่านกับกลุ่ม */
+const STU = pack.scope === 'student';
+const WHO = STU ? 'ของเรา' : 'ของนักเรียนคนนี้';
 
 const thDate = ms => ms ? new Date(ms).toLocaleDateString('th-TH', {day:'numeric', month:'short', year:'numeric'}) : '—';
 const eduYear = () => { const d = new Date(); return d.getFullYear() + 543 - (d.getMonth() < 4 ? 1 : 0); };
 document.title = 'ใบสรุป · ' + pack.title + ' · KP Science';
-$('ttl').textContent = 'ใบสรุปผลรายบุคคล · ' + pack.title;
+$('ttl').textContent = (STU ? 'ใบรายงานผลของฉัน · ' : 'ใบสรุปผลรายบุคคล · ') + pack.title;
 
 function people(rows, label){
   $('who').innerHTML = '<option value="*">ทุกคน (' + rows.length + ')</option>' + rows.map((r, i) =>
@@ -84,7 +91,7 @@ const mean = sk.reduce((a, b) => a + b, 0) / n;
 const sd = Math.sqrt(sk.reduce((a, b) => a + (b - mean) * (b - mean), 0) / n);
 const G = {n, mean, sd, lo:Math.min(...sk), hi:Math.max(...sk),
   avg:{}, med:{}};                     /* avg = ความชำนาญเฉลี่ยรายด่าน · med = จำนวนข้อกลาง ๆ ที่คนผ่านด่านนั้นใช้ */
-L.forEach(l => {
+if (!STU) L.forEach(l => {
   G.avg[l.n] = rows.reduce((a, r) => a + mOf(r, l.n), 0) / n;
   G.med[l.n] = median(rows.filter(r => passed(r, l.n) && tOf(r, l.n) > 0).map(r => tOf(r, l.n)));
 });
@@ -111,11 +118,11 @@ function notes(r){
     const weak = L.filter(l => { const a = cnt(r, 'ok', l.n), b = cnt(r, 'bad', l.n); return a + b >= 5 && a < b; });
     if (weak.length) o.push('<b>ด่านที่ตอบผิดมากกว่าถูก</b>: ' + weak.map(l => 'ด่าน ' + l.n + (l.t ? ' ' + E(l.t) : '') +
       ' (ถูก ' + cnt(r, 'ok', l.n) + ' ผิด ' + cnt(r, 'bad', l.n) + ')').join(', ') + ' — ควรทบทวนเนื้อหาเหล่านี้');
-  } else o.push('ยังไม่มีข้อมูลถูก/ผิดของนักเรียนคนนี้ (เกมเริ่มเก็บตั้งแต่ ' + STATS_FROM + ' จะขึ้นเมื่อนักเรียนเล่นอีกครั้ง)');
+  } else o.push('ยังไม่มีข้อมูลถูก/ผิด' + WHO + ' (เกมเริ่มเก็บตั้งแต่ ' + STATS_FROM + ' จะขึ้นเมื่อ' + (STU ? 'เราเล่น' : 'นักเรียนเล่น') + 'อีกครั้ง)');
   if (r.downs) o.push('เคยเลือดหมด ' + r.downs + ' ครั้ง (ตอบผิดสะสมจนเลือดหมด แล้วตกลงไปด่านก่อนหน้า) แสดงว่ามีช่วงที่ตอบผิดติดกันหลายข้อ' +
     (r.downs >= 3 ? ' ค่อนข้างบ่อย ควรฝึกให้อ่านคำใบ้และคิดก่อนตอบ แทนการเดา' : ''));
   const idle = r.ts ? Math.floor((Date.now() - r.ts) / 86400000) : 0;
-  if (idle >= 14 && !doneAll(r)) o.push('ไม่ได้ฝึกมา ' + idle + ' วัน ควรกระตุ้นให้กลับมาฝึกต่อจากด่าน ' + r.lv);
+  if (idle >= 14 && !doneAll(r)) o.push('ไม่ได้ฝึกมา ' + idle + ' วัน ' + (STU ? 'กลับมาฝึกต่อที่ด่าน ' + r.lv + ' ได้เลย' : 'ควรกระตุ้นให้กลับมาฝึกต่อจากด่าน ' + r.lv));
   if (n >= 3){
     const p = pctile(r);
     o.push('ความชำนาญรวมสูงกว่าหรือเท่ากับประมาณ ' + p + '% ของผู้ฝึกเรื่องนี้ ' + n + ' คน' +
@@ -126,8 +133,8 @@ function notes(r){
 
 /* ไดอะแกรม: แท่งเขียวขึ้น = ตอบถูก · แท่งแดงลง = ตอบผิด · จุดส้ม = ถูกติดกันสูงสุด (สเกลเดียวกับแท่งเขียว) */
 function chart(r){
-  if (!hasStats(r)) return '<div class="nochart">ยังไม่มีข้อมูลถูก/ผิดรายด่านของนักเรียนคนนี้<br><small>เกมเริ่มเก็บตั้งแต่ ' + STATS_FROM +
-    ' ข้อมูลจะขึ้นเมื่อนักเรียนเล่นเรื่องนี้อีกครั้ง</small></div>';
+  if (!hasStats(r)) return '<div class="nochart">ยังไม่มีข้อมูลถูก/ผิดรายด่าน' + WHO + '<br><small>เกมเริ่มเก็บตั้งแต่ ' + STATS_FROM +
+    ' ข้อมูลจะขึ้นเมื่อ' + (STU ? 'เรา' : 'นักเรียน') + 'เล่นเรื่องนี้อีกครั้ง</small></div>';
   const W = 1000, top = 18, bottom = 34, H = 250, ns = L.map(l => l.n);
   const ok = ns.map(n => cnt(r, 'ok', n)), bad = ns.map(n => cnt(r, 'bad', n)), run = ns.map(n => cnt(r, 'run', n));
   const mo = Math.max(1, ...ok), mb = Math.max(0, ...bad), plot = H - top - bottom;
@@ -269,12 +276,12 @@ function wrongTop(r){
 
 function gameOne(r){
   const s = skill(r), x = v => Math.max(0, Math.min(100, v));
-  const t = tlOf(r), pages = t.length ? 3 : 2;
+  const t = STU ? [] : tlOf(r), pages = t.length ? 3 : 2;   /* STU: ไม่มีส่วนที่ 4-5 จึงเหลือ 2 หน้า */
   let o = '<div class="page"><div class="top"></div>';
   o += '<div class="hd"><div class="brand"><b>KP Science</b><i>ฝึกทำโจทย์ ครูโกเมน</i><div class="ring">ฝึก<br>โจทย์</div>' +
     '<div class="yr">ปีการศึกษา ' + eduYear() + '</div></div><div class="ttl"><h1>รายงานผลการฝึกรายบุคคล</h1>' +
     '<h2>' + E(pack.title) + '</h2><div class="pill"><b>ชื่อ</b><span>' + E(r.name) + '</span></div>' +
-    '<div class="pill"><b>บัญชี</b><span>' + E(r.email || '—') + '</span></div>' +
+    (STU ? '' : '<div class="pill"><b>บัญชี</b><span>' + E(r.email || '—') + '</span></div>') +
     '<div class="pills"><div class="pill"><b>ฝึกล่าสุด</b><span>' + thDate(r.ts) + '</span></div>' +
     '<div class="pill"><b>พิมพ์เมื่อ</b><span>' + thDate(Date.now()) + '</span></div></div></div></div>';
   /* คะแนนรวม + เทียบกลุ่ม */
@@ -298,6 +305,10 @@ function gameOne(r){
   if (n >= 2) o += '<div class="leg"><span>● ของฉัน</span><span>┊ เฉลี่ยผู้ฝึกเรื่องนี้ ' + n + ' คน</span>' +
     '<span>● ต่ำสุด ' + Math.round(G.lo) + '% / สูงสุด ' + Math.round(G.hi) + '%</span>' +
     '<span style="color:#2e9e5b">▬ เฉลี่ย ± S.D.</span></div>';
+  /* ใบของนักเรียนเทียบกลุ่มจากกระดานอันดับ (ชื่อ ด่าน แต้ม) เท่านั้น เหมือนปุ่มเช็คอันดับในเกม */
+  if (STU && pack.peer && pack.peer.n >= 2)
+    o += '<div class="leg"><span>อันดับแต้มของเรา <b>' + pack.peer.at + '</b> จาก ' + pack.peer.n + ' คนในเรื่องนี้</span>' +
+      (pack.peer.lvMed ? '<span>ด่านกลาง ๆ ของเพื่อน ' + pack.peer.lvMed + '</span>' : '') + '</div>';
   o += '</div>';
   /* เส้นทางด่าน */
   o += '<h3><em>1</em>เส้นทางการฝึก <small>ด่านละ 100 ความชำนาญ และทำอย่างน้อย ' + MIN_TRIES + ' ข้อจึงผ่าน</small></h3><div class="steps g">' +
@@ -320,9 +331,11 @@ function gameOne(r){
         '<td>' + tOf(r, l.n) + (G.med[l.n] ? ' <small>(' + Math.round(G.med[l.n]) + ')</small>' : '') + '</td></tr>';
     }).join('') + '</table>';
   o += '<p class="gnote">ความชำนาญ = หลอด EXP ของด่าน (ครบ 100 และทำอย่างน้อย ' + MIN_TRIES + ' ข้อจึงผ่าน) · ถูก/ผิด นับตามด่านของโจทย์แต่ละข้อ รวมข้อที่กลับไปเล่นด่านเก่า ไม่นับข้อฝึกซ้ำหลังดูเฉลยและข้อปรับพื้น · ' +
-    '“ข้อที่นับขึ้นด่าน (y)” = ข้อที่ทำในด่านประจำเลเวล เทียบค่ากลางของคนที่ผ่านด่านนั้น · แถวสีชมพู = ตอบผิดมากกว่าถูก · ข้อมูลถูก/ผิดเริ่มเก็บ ' + STATS_FROM +
+    (STU ? '“ข้อที่นับขึ้นด่าน” = ข้อที่ทำในด่านประจำเลเวล · '
+         : '“ข้อที่นับขึ้นด่าน (y)” = ข้อที่ทำในด่านประจำเลเวล เทียบค่ากลางของคนที่ผ่านด่านนั้น · ') +
+    'แถวสีชมพู = ตอบผิดมากกว่าถูก · ข้อมูลถูก/ผิดเริ่มเก็บ ' + STATS_FROM +
     /* gen = จำนวนครั้งที่กดล้าง + layoutGen (1000 ต่อการจัดด่านใหม่หนึ่งครั้ง) จึงนับเฉพาะเศษ 1000 */
-    ((r.gen || 0) % 1000 ? ' · นักเรียนเคยกดเริ่มใหม่ ' + (r.gen % 1000) + ' ครั้ง' : '') + '</p>';
+    ((r.gen || 0) % 1000 ? ' · ' + (STU ? 'เคย' : 'นักเรียนเคย') + 'กดเริ่มใหม่ ' + (r.gen % 1000) + ' ครั้ง' : '') + '</p>';
   o += '<div class="foot"><span>' + E(pack.title) + ' · KP Science</span><span>' + E(r.name) + ' · หน้า 2 / ' + pages + '</span></div></div>';
   if (t.length) o += timePage(r, t, 3, pages);
   return o;
@@ -339,7 +352,9 @@ const draw = () => {
     while (t.rows.length > 2 && t.getBoundingClientRect().bottom > f.getBoundingClientRect().top - 4) t.deleteRow(t.rows.length - 1);
     if (t.getBoundingClientRect().bottom > f.getBoundingClientRect().top - 4){ t.previousElementSibling.remove(); t.remove(); }
   });
-  $('info').textContent = 'ผู้ฝึก ' + n + ' คน · ความชำนาญเฉลี่ย ' + Math.round(mean) + '% · แสดง ' + list.length + ' คน';
+  $('info').textContent = STU
+    ? 'ด่านที่อยู่ ' + rows[0].lv + ' / ' + L.length + ' · ความชำนาญรวม ' + Math.round(skill(rows[0])) + '%'
+    : 'ผู้ฝึก ' + n + ' คน · ความชำนาญเฉลี่ย ' + Math.round(mean) + '% · แสดง ' + list.length + ' คน';
 };
 $('who').onchange = draw;
 draw();

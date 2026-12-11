@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ใบรายงานผลของฉัน · KP Science</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" id="css" href="../exam/moment-m3-pre/report/report.css?v=sheet1">
+<link rel="stylesheet" href="../assets/sheet.css?v=sheet1">
+<style>
+/* ปุ่มบัญชีมุมขวาของแถบเครื่องมือ (ชุดเดียวกับหน้ารายงานของฉันของพรีเทส) */
+.acct{position:relative;font-size:15pt}
+.acct button,.acct input{font:inherit;padding:2px 12px;border-radius:6px;border:0;margin:2px}
+.acct-pop{position:absolute;right:0;top:110%;background:#fff;color:#1c2b24;border-radius:8px;padding:12px;width:270px;box-shadow:0 6px 24px rgba(0,0,0,.3);display:grid;gap:6px;z-index:20}
+.acct-pop input{border:1px solid #bbb;width:100%}.acct-pop button{background:#14532d;color:#fff}
+.acct-err{color:#c0392b}.acct-note,.acct-or,.acct-h{font-size:13pt}
+/* ใบของนักเรียนมีคนเดียว ตัวเลือกคนและช่องแนบเฉลยจึงไม่ต้องใช้ แต่ต้องมีอยู่ให้ sheet.js เขียนลงได้ */
+#whow,#exw{display:none}
+</style>
+</head>
+<body>
+<div class="tool"><b id="ttl">ใบรายงานผลของฉัน</b><span id="info"></span><span class="sp"></span>
+<label id="whow">คน <select id="who"></select></label>
+<label id="exw" hidden><input type="checkbox" id="explain"> แนบเฉลยข้อที่ผิด</label>
+<button id="print" hidden>พิมพ์ หรือบันทึกเป็น PDF</button><div class="acct" id="acct"></div></div>
+<div id="out"><div class="empty">กำลังตรวจสอบการเข้าสู่ระบบ</div></div>
+<script src="../assets/auth.js?v=1t10tl1"></script>
+<script src="../assets/mysheet.js?v=my1"></script>
+</body>
+</html>

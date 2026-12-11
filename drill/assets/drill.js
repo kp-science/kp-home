@@ -1352,6 +1352,18 @@ async function useAccount(u){
 }
 
 /* ---------- เริ่มเกมของหัวข้อหนึ่ง ---------- */
+/* ลิงก์ใบรายงานผลของตัวเอง — ใส่ให้ทุกหัวข้อจากที่นี่ ไม่ต้องแก้หน้าเรื่องทีละหน้า (ครูสั่ง 11 ธ.ค. 2569)
+   หน้า /drill/my/ แสดงส่วนที่ 1-3 ของใบเดียวกับที่ครูใช้ · ส่วนที่ 4-5 เป็นของแอดมินเท่านั้น */
+function mySheetLink(){
+  const f=document.querySelector('footer'); if(!f || $('mysheet') || TOPIC_ID==='unset') return;
+  const a=document.createElement('a');
+  a.id='mysheet'; a.className='site'; a.href='/drill/my/#'+encodeURIComponent(TOPIC_ID);
+  a.target='_blank'; a.rel='noopener';
+  a.textContent='ใบรายงานผลของฉัน';
+  const rk=$('rankbtn');
+  if(rk) f.insertBefore(a, rk); else f.appendChild(a);
+}
+
 function start(topic){
   LEVELS = topic.levels; T = topic.templates; FIGS = topic.figs || {};
   LAYOUT = Math.max(0, Math.round(Number(topic.layoutGen) || 0)); OLDN = Math.max(0, Math.round(Number(topic.oldLevels) || 0)); LAYN = Math.max(0, Math.round(Number(topic.layoutLevels) || 0));
@@ -1415,6 +1427,7 @@ function start(topic){
   if(sh) sh.onclick=()=>{ const b=$('sharebox'); if(b && !b.hidden){ b.hidden=true; } else { shareUI(); } };
   const rb2=$('rankbtn');
   if(rb2) rb2.onclick=()=>{ const b=$('rankbox'); if(b && !b.hidden){ b.hidden=true; } else { rankUI(); } };
+  mySheetLink();
   next({});
 }
 
