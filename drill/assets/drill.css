@@ -217,6 +217,9 @@ footer .site{color:var(--steel);text-decoration:none;font-family:var(--font-d);f
   border:1px solid var(--line);border-radius:var(--r);padding:.32rem .75rem;background:var(--card);
   transition:border-color .15s,color .15s}
 footer .site:hover{border-color:var(--steel);text-decoration:none}
+/* ใบรายงานผลของฉัน เป็นทางเข้าของนักเรียนเอง จึงใช้กรอบสีส้มให้เด่นกว่าลิงก์อื่น (ครูสั่ง 11 ธ.ค. 2569) */
+footer #mysheet{border-color:var(--accent);color:var(--accent)}
+footer #mysheet:hover{border-color:var(--accent);background:var(--accent-bg)}
 
 @media (max-width:430px){
   header .t{font-size:1.2rem}
