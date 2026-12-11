@@ -788,8 +788,26 @@ body.has-kt{padding-bottom:104px}
 .kt-keys .eq{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .kt-keys .eq:hover{color:#fff;filter:brightness(1.06)}
 .kt-keys .wide4{grid-column:span 4}
+/* ขนาดกระดานทด: ใหญ่ · เต็มจอ · ลากเอง (เฉพาะตอนเปิดกระดาน เครื่องคิดเลขขนาดเดิม) */
+.kt-grip{position:absolute;left:0;top:0;width:26px;height:26px;z-index:2;cursor:nwse-resize;touch-action:none;display:none;
+  color:var(--accent);opacity:.85;border-top-left-radius:var(--r)}
+.kt-grip svg{position:absolute;left:5px;top:5px;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.kt-panel.pad-on .kt-grip{display:block}
+.kt-grip:hover{opacity:1}
+.kt-panel.pad-on .kt-head{padding-left:1.6rem}
+.kt-panel.pad-on.kt-l{width:min(760px,calc(100vw - 32px))}
+.kt-panel.pad-on.kt-l #kt-cv{height:min(62vh,640px)}
+.kt-panel.pad-on.kt-c{width:min(var(--kt-w),calc(100vw - 24px))}
+.kt-panel.pad-on.kt-c #kt-cv{height:min(var(--kt-ch),calc(100vh - 170px))}
+.kt-panel.pad-on.kt-f{top:8px;left:8px;right:8px;bottom:8px;width:auto;display:flex;flex-direction:column;z-index:80}
+.kt-panel.pad-on.kt-f .kt-body{flex:1;display:flex;flex-direction:column;min-height:0}
+.kt-panel.pad-on.kt-f .kt-pad{flex:1;display:flex;min-height:0}
+.kt-panel.pad-on.kt-f #kt-cv{height:auto;flex:1}
+.kt-panel.pad-on.kt-f .kt-grip{display:none}
+.kt-panel.pad-on.kt-f .kt-head{padding-left:.8rem}
 @media (max-width:430px){
   .kt-panel{right:8px;left:8px;width:auto;bottom:76px}
+  .kt-panel.pad-on.kt-l,.kt-panel.pad-on.kt-c{width:auto}
   .kt-dock{right:10px;bottom:10px;flex-direction:row}
   .kt-fab{width:46px;height:46px}
 }

@@ -11,6 +11,8 @@ const ICO = {
   x:   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
   pen: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg>',
   er:  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20h12"/><path d="M15.5 6.5l3 3-8 8h-4l-2-2z"/></svg>',
+  big: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>',
+  sml: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 11h-6V5M5 13h6v6M13 11l7-7M11 13l-7 7"/></svg>',
   bin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13"/></svg>',
 };
 
@@ -25,6 +27,7 @@ const panel = document.createElement('section');
 panel.className = 'kt-panel';
 panel.hidden = true;
 panel.innerHTML =
+  '<div class="kt-grip" title="ลากมุมนี้เพื่อปรับขนาดกระดาน" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M2 8L8 2M2 13L13 2"/></svg></div>' +
   '<div class="kt-head">' +
     '<strong class="kt-title">กระดานทด</strong>' +
     '<div class="kt-act" id="kt-act"></div>' +
@@ -50,7 +53,7 @@ let view = null;
    วาดด้วย pointer event ตัวเดียว จึงใช้ได้ทั้งเมาส์ นิ้ว และปากกา */
 const cv = $('#kt-cv');
 const ctx = cv.getContext('2d');
-let drawing = false, erase = false, sized = false, inked = false, last = null;
+let drawing = false, erase = false, sized = false, inked = false, last = null, cw = 0, ch = 0;
 
 function sizeCanvas(){
   const r = cv.getBoundingClientRect();
@@ -63,7 +66,9 @@ function sizeCanvas(){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   sized = true;
-  if (old){ const im = new Image(); im.onload = () => ctx.drawImage(im,0,0,w,h); im.src = old; }
+  /* วางรอยเดิมขนาดเท่าเดิม ไม่ยืดตามกระดาน (ขยายกระดานแล้วตัวหนังสือที่ทดไว้ต้องไม่บิด) */
+  const ow = cw, oh = ch; cw = w; ch = h;
+  if (old){ const im = new Image(); im.onload = () => ctx.drawImage(im,0,0,ow,oh); im.src = old; }
 }
 
 function ink(){ return getComputedStyle(panel).getPropertyValue('--ink').trim() || '#222'; }
@@ -104,16 +109,68 @@ function wipe(){
 const PAD_ACT =
   '<button type="button" class="kt-tb on" data-t="pen" title="ปากกา" aria-label="ปากกา">'+ICO.pen+'</button>' +
   '<button type="button" class="kt-tb" data-t="er" title="ยางลบ" aria-label="ยางลบ">'+ICO.er+'</button>' +
-  '<button type="button" class="kt-tb" data-t="clr" title="ล้างกระดาน" aria-label="ล้างกระดาน">'+ICO.bin+'</button>';
+  '<button type="button" class="kt-tb" data-t="clr" title="ล้างกระดาน" aria-label="ล้างกระดาน">'+ICO.bin+'</button>' +
+  '<button type="button" class="kt-tb" data-t="size" id="kt-size">'+ICO.big+'</button>';
 
 act.addEventListener('click', e => {
   const b = e.target.closest('.kt-tb'); if (!b) return;
   const t = b.dataset.t;
   if (t === 'clr'){ wipe(); return; }
+  if (t === 'size'){ cycleSize(); return; }
   erase = (t === 'er');
   act.querySelectorAll('.kt-tb[data-t="pen"],.kt-tb[data-t="er"]')
      .forEach(x => x.classList.toggle('on', x.dataset.t === t));
 });
+
+/* ---------- ขนาดกระดาน (ครูสั่ง 12 ธ.ค. 2569 ให้ใหญ่ขึ้นหรือปรับขนาดได้) ----------
+   ปุ่มวนขนาด ปกติ → ใหญ่ → เต็มจอ · หรือลากมุมซ้ายบนของแผ่นเพื่อปรับเองตามใจ
+   ขนาดจำไว้ในเครื่อง เปิดครั้งหน้าได้ขนาดเดิม · เครื่องคิดเลขใช้ขนาดเดิมเสมอ */
+const SIZE_KEY = 'kp-drill-pad-size';
+const SIZES = ['n', 'l', 'f'];
+const SIZE_NAME = {n:'ขนาดปกติ', l:'ขนาดใหญ่', f:'เต็มจอ'};
+let size = {m:'n', w:0, h:0};
+try { size = Object.assign(size, JSON.parse(localStorage.getItem(SIZE_KEY) || '{}')); } catch(e){}
+function applySize(){
+  panel.classList.toggle('kt-l', size.m === 'l');
+  panel.classList.toggle('kt-f', size.m === 'f');
+  panel.classList.toggle('kt-c', size.m === 'c');
+  if (size.m === 'c'){ panel.style.setProperty('--kt-w', size.w+'px'); panel.style.setProperty('--kt-ch', size.h+'px'); }
+  else { panel.style.removeProperty('--kt-w'); panel.style.removeProperty('--kt-ch'); }
+  const b = act.querySelector('#kt-size');
+  if (b){
+    const nx = SIZES[(SIZES.indexOf(size.m)+1) % SIZES.length] || 'l';
+    b.innerHTML = size.m === 'f' ? ICO.sml : ICO.big;
+    b.title = 'เปลี่ยนเป็น' + SIZE_NAME[nx]; b.setAttribute('aria-label', b.title);
+  }
+  if (view === 'pad') requestAnimationFrame(sizeCanvas);
+}
+function saveSize(){ try { localStorage.setItem(SIZE_KEY, JSON.stringify(size)); } catch(e){} }
+function cycleSize(){
+  const i = SIZES.indexOf(size.m);
+  size.m = SIZES[(i < 0 ? 0 : i+1) % SIZES.length];   /* ขนาดที่ลากเองกดแล้วไปขนาดปกติก่อน */
+  saveSize(); applySize();
+}
+/* ลากมุมซ้ายบน (แผ่นติดมุมขวาล่าง ลากขึ้นซ้ายคือขยาย) ใช้ได้ทั้งเมาส์ นิ้ว ปากกา */
+const grip = $('.kt-grip');
+let drag = null;
+grip.addEventListener('pointerdown', e => {
+  if (view !== 'pad') return;
+  const pr = panel.getBoundingClientRect(), cr = cv.getBoundingClientRect();
+  drag = {x:e.clientX, y:e.clientY, w:pr.width, h:cr.height};
+  try { grip.setPointerCapture(e.pointerId); } catch(err){}
+  e.preventDefault();
+});
+grip.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const maxW = window.innerWidth - 24, maxH = window.innerHeight - 170;
+  size = {m:'c',
+    w: Math.round(Math.max(260, Math.min(maxW, drag.w + drag.x - e.clientX))),
+    h: Math.round(Math.max(160, Math.min(maxH, drag.h + drag.y - e.clientY)))};
+  applySize(); e.preventDefault();
+});
+const endDrag = () => { if (drag){ drag = null; saveSize(); } };
+grip.addEventListener('pointerup', endDrag);
+grip.addEventListener('pointercancel', endDrag);
 
 /* ---------- เครื่องคิดเลข ----------
    คิดเฉพาะเลขคณิตและรากที่สอง พอกับโจทย์โมเมนต์ และไม่ต้องพึ่งไลบรารีข้างนอก */
@@ -168,7 +225,8 @@ function show(v){
   title.textContent = v === 'pad' ? 'กระดานทด' : 'เครื่องคิดเลข';
   act.innerHTML = v === 'pad' ? PAD_ACT : '';
   dock.querySelectorAll('.kt-fab').forEach(b => b.classList.toggle('on', b.dataset.v === v));
-  if (v === 'pad') requestAnimationFrame(sizeCanvas); else out.focus();
+  panel.classList.toggle('pad-on', v === 'pad');
+  if (v === 'pad') applySize(); else out.focus();
 }
 function close(){
   view = null; panel.hidden = true;
