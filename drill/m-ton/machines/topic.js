@@ -1187,6 +1187,7 @@ window.TOPIC = {
   levels: LEVELS,
   layoutGen: 1000,      /* ความคืบหน้าที่ gen ต่ำกว่านี้เป็นของโครงด่านเดิม ให้ drill.js เทียบด่านให้ */
   oldLevels: 8,
+  layoutLevels: 6,     /* โครงด่านตอน layoutGen มี 6 ด่าน ด่าน 7–8 ข้อสอบเข้า ม.4 เติมทีหลัง */
   templates: T,
   figs: FIGS,
   cards: CARDS,

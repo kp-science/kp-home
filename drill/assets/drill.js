@@ -315,10 +315,12 @@ function load(){
    ด่านที่ต่ำกว่าถือว่าผ่านแล้ว ด่านปัจจุบันเริ่ม EXP ใหม่ แต้มสะสมเก็บไว้เหมือนเดิม แล้วบวก layoutGen เข้าไปใน gen
    cloud เก็บได้เฉพาะช่องเดิม จึงใช้ gen เป็นเครื่องหมาย: ของที่ย้ายแล้ว gen สูงกว่าเสมอ
    ตามกติกา gen ของ mergeCloud เครื่องเก่าที่ยังถือของโครงเดิมจึงดันค่าเดิมกลับขึ้นไปทับไม่ได้ */
-let LAYOUT = 0, OLDN = 0;
+let LAYOUT = 0, OLDN = 0, LAYN = 0;
 function migrate(o){
   if(!o || !LAYOUT || genOf(o) >= LAYOUT) return o;
-  const N = LEVELS.length, oldLv = Math.max(1, Math.round(Number(o.lv) || 1));
+  /* layoutLevels = จำนวนด่านของโครงที่ layoutGen หมายถึง ด่านข้อสอบเข้า ม.4 ที่เติมต่อท้ายทีหลังจึงไม่ถูกนับ
+     ไม่งั้นความคืบหน้าเก่าจะถูกยืดไปถึงด่านใหม่ แล้วเด็กข้ามด่านข้อสอบเข้าไปเลย */
+  const N = Math.min(LEVELS.length, LAYN || LEVELS.length), oldLv = Math.max(1, Math.round(Number(o.lv) || 1));
   const lv = OLDN > 1 ? Math.max(1, Math.min(N, 1 + Math.round((Math.min(oldLv, OLDN) - 1) * (N - 1) / (OLDN - 1)))) : 1;
   const m = {}, tries = {}, cards = {};
   LEVELS.forEach(l => { m[l.n] = l.n < lv ? RULE.pass : 0; tries[l.n] = l.n < lv ? RULE.minTries : 0; if(l.n < lv) cards[l.n] = 1; });
@@ -1352,7 +1354,7 @@ async function useAccount(u){
 /* ---------- เริ่มเกมของหัวข้อหนึ่ง ---------- */
 function start(topic){
   LEVELS = topic.levels; T = topic.templates; FIGS = topic.figs || {};
-  LAYOUT = Math.max(0, Math.round(Number(topic.layoutGen) || 0)); OLDN = Math.max(0, Math.round(Number(topic.oldLevels) || 0));
+  LAYOUT = Math.max(0, Math.round(Number(topic.layoutGen) || 0)); OLDN = Math.max(0, Math.round(Number(topic.oldLevels) || 0)); LAYN = Math.max(0, Math.round(Number(topic.layoutLevels) || 0));
   UNITS = topic.units || UNITS_DEFAULT;
   CARDS = topic.cards || [];
   TOPIC_ID = topic.id;
