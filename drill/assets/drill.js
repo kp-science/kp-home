@@ -33,6 +33,8 @@ const FW=340, FX0=44, FX1=296;
 const FS=2.65;                     /* ตัวคูณจากพิกัดเล่มเรียนไปเป็นพิกัดภาพจริง */
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 const n1=v=>Math.round(v*10)/10;
+/* ป้ายในรูปที่คำนวณจากการลบทศนิยม เช่น 1.2 − 0.4 ได้ 0.7999999999999999 ให้ปัดกลับเป็น 0.8 */
+const fx=s=>String(s).replace(/\d+\.\d{7,}/g, m=>String(+parseFloat(m).toFixed(6)));
 const C_INK='#22201C', C_MUTE='#8A8173', C_DIM='#0F766E', C_F='#D9480F';
 const COL={ft:C_INK, fts:C_MUTE, fdt:C_DIM, ff2:C_F, fbt:C_INK};
 let FQ=[];                        /* คิวคำสั่งวาดของรูปที่กำลังประกอบอยู่ */
@@ -48,9 +50,24 @@ const G={
     {size:(size||10.5)*FS, wt:+(weight||400), c:COL[cls]||C_INK, align:AL(anchor)})),
  beam:(x,y,w,h)=>q(()=>blk((x+w/2)*FS,(y+h/2)*FS, w*FS, h*FS, '#E6DECB','')),
  ful:(cx,yt)=>q(()=>poly([[cx*FS,yt*FS],[(cx-13)*FS,(yt+19)*FS],[(cx+13)*FS,(yt+19)*FS]],'#D6CCB6','ลิ่ม')),
- hang:(cx,yt,lab)=>{ const yb=yt+24; return q(()=>{
+ hang:(cx,yt,lab,drop)=>{ const yb=yt+24+(drop||0); return q(()=>{
     ln(cx*FS,yt*FS,cx*FS,yb*FS,{w:4});
-    blk(cx*FS,(yb+10.5)*FS, 50*FS, 21*FS, '#CFE0F0', String(lab)); }); },
+    /* ป้ายยาวอย่าง "แผ่นปูน 60 kg" ไม่พอดีกล่อง ให้แยกชื่อกับมวลเป็นสองบรรทัดในกล่องที่สูงขึ้น
+       กล่องจึงไม่ล้นและไม่กว้างจนไปทับลิ่มหรือป้ายจุดหมุนข้าง ๆ */
+    const L=fx(lab), bw0=50*FS; font(38,700);
+    const sp=L.indexOf(' ');
+    if(ctx.measureText(L).width+20<=bw0 || sp<0 || !/[\u0E00-\u0E7F]/.test(L)){   // ตัวเลขล้วนอย่าง "480 N" ไม่แยก ขยายกล่องแทน
+      const bw=Math.max(bw0, ctx.measureText(L).width+30);
+      blk(cx*FS,(yb+10.5)*FS, bw, 21*FS, '#CFE0F0', L); return; }
+    const l1=L.slice(0,sp), l2=L.slice(sp+1); font(34,700);
+    const bw=Math.max(bw0, Math.max(ctx.measureText(l1).width, ctx.measureText(l2).width)+26), bh=38*FS;
+    /* แขวนที่ปลายคาน ให้กล่องยื่นออกไปทางนอกคาน จะได้ไม่บังลิ่มและป้ายจุดหมุนที่มักอยู่ใกล้ปลาย */
+    let bx=cx*FS;
+    if(cx<=FX0+1) bx=Math.max(bw/2+6, bx-bw*0.3);
+    else if(cx>=FX1-1) bx=Math.min(FW*FS-bw/2-6, bx+bw*0.3);
+    blk(bx,(yb+bh/FS/2)*FS, bw, bh, '#CFE0F0', '');
+    W(l1, bx, (yb+16)*FS, {align:'center', size:34, wt:700, free:1});
+    W(l2, bx, (yb+32)*FS, {align:'center', size:34, wt:700, free:1}); }); },
  /* ป้ายแรงของลูกศรแนวดิ่ง ด้านที่ขอมาถ้าไม่พอที่ ให้สลับไปอีกด้านแทนการโดนตัด */
  force:(x,y1,y2,lab,side)=>{
    /* side 't' = ป้ายอยู่เหนือหัวลูกศร ใช้ตอนซ้ายขวาของลูกศรมีป้ายอื่นจับจองอยู่แล้ว */
@@ -82,7 +99,7 @@ const G={
    ln(x1*FS,Y-5*FS,x1*FS,Y+5*FS,{c:C_DIM,w:2.5}); ln(x2*FS,Y-5*FS,x2*FS,Y+5*FS,{c:C_DIM,w:2.5});
    arrow(m,Y,x1*FS,Y,{c:C_DIM,w:2.5,head:11}); arrow(m,Y,x2*FS,Y,{c:C_DIM,w:2.5,head:11});
    /* ป้ายระยะอยู่เหนือเส้นเสมอ แต่ไม่ให้ขึ้นไปเกินขอบบนจนโดนตัด */
-   W(String(lab), m, Math.max(13,y-10)*FS, {size:10*FS, wt:700, c:C_DIM, align:'center'});
+   W(fx(lab), m, Math.max(13,y-10)*FS, {size:10*FS, wt:700, c:C_DIM, align:'center'});
  }),
  dimv:(x,y1,y2,lab)=>q(()=>{
    const X=x*FS, m=(y1+y2)/2*FS;
@@ -131,7 +148,12 @@ function beamFig(o){
   if(o.ropes||(o.ceil!==undefined&&o.ceil!==null)) base=Math.max(base,76);
   if(has('person')) base=74;
   const yb=Math.max(o.ybeam||78, base + Math.max(0,dims.length-1)*24 + 24);
-  const bottom=yb+th+ (has('hang')?62:48) + (o.support&&o.support[1]!=='ลิ่ม'?22:0);
+  /* ของแขวนสองชิ้นที่อยู่ใกล้กันจนกล่องชนกัน ให้ชิ้นหลังห้อยต่ำลงอีกระดับ
+     ถ้าแขวนจุดเดียวกัน ชิ้นหลังจะห้อยต่อใต้ชิ้นแรก จึงเห็นครบทั้งสองกล่อง */
+  const hx=items.map((it,i)=>[i,X(it[0])]).filter(a=>items[a[0]][1]==='hang').sort((a,b)=>a[1]-b[1]), drop={};
+  for(let i=1;i<hx.length;i++) if(hx[i][1]-hx[i-1][1]<54 && !drop[hx[i-1][0]]) drop[hx[i][0]]=34;
+  const stag=Object.keys(drop).length?34:0;
+  const bottom=yb+th+ (has('hang')?62:48) + stag + (o.support&&o.support[1]!=='ลิ่ม'?22:0);
   const h=Math.max(o.h||170, bottom + 24);
   let s='';
   dims.forEach((d,i)=>{ s+=G.dim(X(d[0]),X(d[1]),yb-base-i*24,d[2]); });
@@ -142,7 +164,7 @@ function beamFig(o){
   if(o.support){ const sp=X(o.support[0]);
     /* คำว่าจุดหมุนใต้ลิ่ม ถ้าตรงนั้นมีของแขวนหรือลูกศรอยู่ด้วย ต้องหย่อนลงไปใต้ของนั้น */
     if(o.support[1]==='ลิ่ม') s+=G.ful(sp,yb+th)+
-      G.t(sp, yb+th+(items.some(it=>['hang','down'].indexOf(it[1])>=0 && Math.abs(X(it[0])-sp)<46)?62:32),
+      G.t(sp, yb+th+(items.some(it=>['hang','down'].indexOf(it[1])>=0 && Math.abs(X(it[0])-sp)<46)?62+(items.some((it,i)=>drop[i] && Math.abs(X(it[0])-sp)<60)?34:0):32),
           'จุดหมุน',8.8,'fts');
     /* ป้ายจุดหมุนหลบไปด้านที่ว่าง ถ้ามีของแขวนหรือลูกศรคร่อมอยู่ทั้งสองข้าง ก็ลงไปอยู่ใต้ของนั่น */
     else {
@@ -155,8 +177,8 @@ function beamFig(o){
         : freeR ? G.dot(sp,yb+th/2,'จุดหมุน',30)
         : G.dot(sp,yb+th/2,'')+G.t(sp,yb+th+58,'จุดหมุน',9.5,'ft');
     } }
-  items.forEach(it=>{ const x=X(it[0]), k=it[1], lab=it[2];
-    if(k==='hang') s+=G.hang(x,yb+th,lab);
+  items.forEach((it,ii)=>{ const x=X(it[0]), k=it[1], lab=it[2];
+    if(k==='hang') s+=G.hang(x,yb+th,lab,drop[ii]||0);
     else if(k==='down') s+=G.force(x,yb+th,yb+th+36,lab);
     else if(k==='downtop') s+=G.force(x,yb-34,yb,lab,it[3]||'l');
     else if(k==='up') s+=G.force(x,yb,yb-36,lab,it[3]);
