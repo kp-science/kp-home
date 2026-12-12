@@ -228,6 +228,18 @@ function timeChart(r, t, fl){
 function midHalf(a){ const s = a.slice().sort((x, y) => x - y), q = p => s[Math.min(s.length - 1, Math.floor(p * s.length))];
   return fmtSec(q(0.25)) + '–' + fmtSec(q(0.75)); }
 function fmtSec(v){ v = Math.round(v); return v < 60 ? v + ' วิ' : Math.floor(v / 60) + ':' + String(v % 60).padStart(2, '0') + ' น.'; }
+/* แอดมิน: คนที่ยังไม่มีเวลารายข้อก็ต้องเห็นส่วนที่ 4-5 พร้อมเหตุผล ไม่ใช่หน้าหายไปเฉย ๆ */
+function timeEmpty(r, pages){
+  const played = L.some(l => cnt(r, 'ok', l.n) + cnt(r, 'bad', l.n) > 0);
+  return '<div class="page"><div class="top"></div><h3 style="margin-top:3mm"><em>4</em>เวลาที่ใช้รายข้อ <small>' + E(r.name) + ' · ' + E(pack.title) + '</small></h3>' +
+    '<div class="card"><p style="margin:0"><b>ยังไม่มีข้อมูลเวลารายข้อของคนนี้</b><br>เกมเริ่มจับเวลา 10 ธ.ค. 2569 ช่วงบ่าย และย้อนเก็บข้อที่ทำก่อนหน้านั้นไม่ได้</p></div>' +
+    '<h3><em>5</em>สิ่งที่ควรดู</h3><div class="plan"><ol>' +
+    '<li>ยังบอกไม่ได้ว่ามีสัญญาณน่าสงสัยหรือไม่ เพราะไม่มีข้อมูลเวลา</li>' +
+    (played ? '' : '<li>ยังไม่มีผลถูก/ผิดตั้งแต่เริ่มเก็บ ' + STATS_FROM + ' ด้วย ' + triesAll(r).toLocaleString('th-TH') + ' ข้อที่เห็นในหน้า 1 จึงน่าจะทำไว้ก่อนหน้านั้น หรือทำบนหน้าเกมที่เปิดค้างไว้ตั้งแต่ก่อนอัปเดต</li>') +
+    '<li>วันที่ “ฝึกล่าสุด” ขยับเมื่อเปิดหน้าเกมด้วย แม้ยังไม่ได้ตอบข้อใด</li>' +
+    '<li>ให้นักเรียนโหลดหน้าเกมใหม่แล้วทำต่อ ส่วนที่ 4–5 จะขึ้นเองหลังตอบข้อที่คิดคะแนน</li></ol></div>' +
+    '<div class="foot"><span>' + E(pack.title) + ' · KP Science</span><span>' + E(r.name) + ' · หน้า 3 / ' + pages + '</span></div></div>';
+}
 function timePage(r, t, pageNo, pages){
   const fl = tlFlags(t), med = median(t.map(a => a.sec));
   const left = t.filter(a => a.left).length, copy = t.filter(a => a.copy).length;
@@ -276,7 +288,7 @@ function wrongTop(r){
 
 function gameOne(r){
   const s = skill(r), x = v => Math.max(0, Math.min(100, v));
-  const t = STU ? [] : tlOf(r), pages = t.length ? 3 : 2;   /* STU: ไม่มีส่วนที่ 4-5 จึงเหลือ 2 หน้า */
+  const t = STU ? [] : tlOf(r), pages = STU ? 2 : 3;   /* นักเรียนไม่มีส่วนที่ 4-5 · แอดมินมีทุกคนเสมอ (ครูสั่ง 12 ธ.ค. 2569) */
   let o = '<div class="page"><div class="top"></div>';
   o += '<div class="hd"><div class="brand"><b>KP Science</b><i>ฝึกทำโจทย์ ครูโกเมน</i><div class="ring">ฝึก<br>โจทย์</div>' +
     '<div class="yr">ปีการศึกษา ' + eduYear() + '</div></div><div class="ttl"><h1>รายงานผลการฝึกรายบุคคล</h1>' +
@@ -337,7 +349,7 @@ function gameOne(r){
     /* gen = จำนวนครั้งที่กดล้าง + layoutGen (1000 ต่อการจัดด่านใหม่หนึ่งครั้ง) จึงนับเฉพาะเศษ 1000 */
     ((r.gen || 0) % 1000 ? ' · ' + (STU ? 'เคย' : 'นักเรียนเคย') + 'กดเริ่มใหม่ ' + (r.gen % 1000) + ' ครั้ง' : '') + '</p>';
   o += '<div class="foot"><span>' + E(pack.title) + ' · KP Science</span><span>' + E(r.name) + ' · หน้า 2 / ' + pages + '</span></div></div>';
-  if (t.length) o += timePage(r, t, 3, pages);
+  if (!STU) o += t.length ? timePage(r, t, 3, pages) : timeEmpty(r, pages);
   return o;
 }
 

@@ -87,7 +87,7 @@ async function show(u){
   $('out').innerHTML = '';
   $('print').hidden = false;
   const s = document.createElement('script');
-  s.src = '../assets/sheet.js?v=sheet11';
+  s.src = '../assets/sheet.js?v=sheet12';
   s.onerror = () => say('โหลดแบบฟอร์มใบรายงานไม่ได้ ลองโหลดหน้านี้ใหม่');
   document.body.appendChild(s);
   drawn = true;
