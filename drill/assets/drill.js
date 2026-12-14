@@ -1248,10 +1248,44 @@ function gateUI(){
    สลับบัญชี — ล็อกอิน ออกจากระบบ หรือเปลี่ยนคน ต้องเปลี่ยนทั้งคีย์และ S
    ถ้าเปลี่ยนแค่คีย์ คนถัดไปจะยังเห็นความคืบหน้าของคนเดิมที่ค้างอยู่ในหน่วยความจำ
    ====================================================================== */
+function resetLevel(){
+  S.gen = genOf(S) + 1;
+  S.lv = 1; S.map = 1; S.m = {}; S.tries = {};
+  LEVELS.forEach(l => { S.m[l.n] = 0; S.tries[l.n] = 0; });
+  S.hp = RULE.hp; S.wrong = 0; S.streak = 0; S.since = 0; S.cur = {};
+  save();
+  if(window.KPAUTH && CLOUDOK) { try{ KPAUTH.flush(); }catch(e){} }   /* ส่งทันที เด็กมักปิดหน้าต่อเลย */
+  head(); questUI(); cardsUI(); next({});
+}
+function closeReset(){ const o=$('rsdlg'); if(o) o.remove(); }
+function resetAsk(){
+  closeReset();
+  if(!document.getElementById('rsdlg-css')){
+    const st=document.createElement('style'); st.id='rsdlg-css';
+    st.textContent='#rsdlg{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:1rem}'+
+      '#rsdlg .bx{background:var(--card,#fff);color:var(--ink,#222);border-radius:14px;max-width:380px;width:100%;padding:1.3rem 1.3rem 1.1rem;box-shadow:0 10px 40px rgba(0,0,0,.3)}'+
+      '#rsdlg h3{margin:0 0 .6rem;font-size:1.15rem}#rsdlg p{margin:.35rem 0;font-size:.92rem;line-height:1.55}'+
+      '#rsdlg .rw{display:flex;gap:.6rem;justify-content:flex-end;margin-top:1rem}#rsdlg .rw button{font-size:.95rem;padding:.5rem 1.1rem}'+
+      '#rsdlg .go{background:var(--bad,#d9534f);border-color:var(--bad,#d9534f);color:#fff}';
+    document.head.appendChild(st);
+  }
+  const o=document.createElement('div'); o.id='rsdlg';
+  o.innerHTML='<div class="bx" role="dialog" aria-modal="true" aria-labelledby="rsdlg-h">'+
+    '<h3 id="rsdlg-h">มั่นใจไหมว่าจะรีเซตเลเวล</h3>'+
+    '<p>ตอนนี้อยู่เลเวล <b>'+S.lv+'</b> ถ้ารีเซต จะกลับไปเริ่มด่าน 1 และ EXP ของทุกด่านจะเป็นศูนย์ ย้อนกลับไม่ได้</p>'+
+    '<p>แต้มสะสม การ์ดที่เก็บได้ และผลที่ส่งให้ครูยังอยู่เหมือนเดิม</p>'+
+    '<div class="rw"><button type="button" class="no">ยกเลิก</button><button type="button" class="go">รีเซตเลเวล</button></div></div>';
+  document.body.appendChild(o);
+  o.querySelector('.no').onclick=closeReset;
+  o.querySelector('.go').onclick=()=>{ closeReset(); resetLevel(); };
+  o.onclick=e=>{ if(e.target===o) closeReset(); };
+  o.onkeydown=e=>{ if(e.key==='Escape') closeReset(); };
+  o.querySelector('.no').focus();
+}
 function redrawAll(){
   head(); questUI(); cardsUI();
   const rb=$('reset');
-  if(rb && rb.dataset.c){ rb.textContent='ล้างความคืบหน้า'; delete rb.dataset.c; }
+  closeReset();
   const sb=$('sharebox'); if(sb) sb.hidden=true;
   const rkb=$('rankbox'); if(rkb) rkb.hidden=true;
   if(!gateUI()) next({});            /* ข้อที่ค้างอยู่ของคนเดิมต้องทิ้ง ขึ้นข้อใหม่ */
@@ -1379,20 +1413,12 @@ function start(topic){
   const set=(id,v)=>{const el=$(id); if(el&&v) el.textContent=v;};
   set('title', topic.title); set('sub', topic.sub); set('note', topic.note);
   if(topic.title) document.title = topic.title + ' · KP Science';
+  /* ---------- รีเซตเลเวล (ครูสั่ง 14 ธ.ค. 2569) ----------
+     กลับไปด่าน 1 และล้าง EXP ของทุกด่าน แต่เก็บแต้มสะสม การ์ด สถิติถูก/ผิด และเวลารายข้อไว้
+     เพราะครูยังต้องดูใบผลข้อ 4–5 ย้อนหลัง และเด็กไม่ควรลบร่องรอยของตัวเองได้
+     ต้องยืนยันในกล่องกลางจอก่อนทุกครั้ง · gen เพิ่มหนึ่ง เครื่องอื่นจะได้ไม่ดันเลเวลเดิมกลับขึ้นมา */
   const rb=$('reset');
-  if(rb) rb.onclick=()=>{
-    if(rb.dataset.c){
-      /* รุ่นใหม่ทุกครั้งที่ล้าง เครื่องอื่นที่ยังมีของเก่าจะได้รู้ว่าของตัวเองเป็นรุ่นก่อน
-         และส่งขึ้นทันทีไม่รอคิว เพราะเด็กมักปิดหน้าต่อจากกดล้างเลย */
-      const g = genOf(S) + 1;
-      S = fresh(); S.gen = g;
-      save();
-      if(window.KPAUTH && CLOUDOK) { try{ KPAUTH.flush(); }catch(e){} }
-      head(); questUI(); cardsUI(); next({});
-      rb.textContent='ล้างความคืบหน้า'; delete rb.dataset.c;
-    }
-    else { rb.dataset.c=1; rb.textContent='กดอีกครั้งเพื่อยืนยันการล้าง'; }
-  };
+  if(rb){ rb.textContent='รีเซตเลเวล'; rb.onclick=resetAsk; }
   /* นับวันที่เข้ามาทำ สะสมอย่างเดียว ขาดวันไม่รีเซ็ต จะได้ไม่กลายเป็นภาระ
      (ถ้ามีระบบบัญชี useAccount() จะนับให้อีกครั้งด้วยคีย์ของบัญชีที่ถูกต้อง) */
   S.days=S.days||[];
