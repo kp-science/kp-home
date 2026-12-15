@@ -136,7 +136,10 @@ h1{margin-top:8px;font:700 clamp(40px,5.6vw,72px)/1.3 var(--font)}
 .pc:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .pc-cv{position:relative;aspect-ratio:16/9;background:linear-gradient(135deg,var(--a),var(--b))}
 .pc-cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pc-kind{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:980px;background:rgba(255,255,255,.92);color:var(--ink);font:600 12.5px/1.5 var(--font)}
+.pc-badges{position:absolute;top:10px;left:10px;display:flex;gap:6px}
+.pc-kind{padding:3px 10px;border-radius:980px;background:rgba(255,255,255,.92);color:var(--ink);font:600 12.5px/1.5 var(--font)}
+.pc-kind.new{background:var(--eyebrow);color:#fff}
+.pc-trial{color:#0a7d3c;font:600 14px/1.5 var(--font)}
 .pc-b{display:flex;flex:1;flex-direction:column;gap:6px;padding:16px 18px 18px}
 .pc-tag{color:var(--ink2);font-size:13.5px;line-height:1.5}
 .pc h3{display:-webkit-box;overflow:hidden;font:600 18px/1.4 var(--font);-webkit-box-orient:vertical;-webkit-line-clamp:2}
@@ -147,7 +150,22 @@ h1{margin-top:8px;font:700 clamp(40px,5.6vw,72px)/1.3 var(--font)}
 .pc-go{color:var(--link);font:600 15px/1.5 var(--font)}
 .pc.more{align-items:center;justify-content:center;gap:10px;padding:24px;background:var(--bg);box-shadow:none;text-align:center}
 .pc.more b{font:600 18px/1.4 var(--font)}
-@media (max-width:640px){.shop{--pad:16px}.shop-nav{display:none}.shop-row{grid-auto-columns:78%}.shop-hd .btn{flex:0 0 auto}}
+.pc.more span{color:var(--ink2);font-size:15px}
+.pc.more .pc-go{color:var(--link)}
+.shop-tools{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:calc(clamp(22px,3vw,36px) * -.4) 0 clamp(24px,3vw,36px)}
+.shop-tools[hidden]{display:none}
+.shop-q{position:relative;flex:0 1 340px}
+.shop-q svg{position:absolute;top:50%;left:15px;width:17px;height:17px;transform:translateY(-50%);color:var(--ink2);pointer-events:none}
+.shop-q input{width:100%;height:42px;padding:0 16px 0 41px;border:0;border-radius:980px;background:var(--bg);color:var(--ink);font:400 16px/1.2 var(--font);-webkit-appearance:none;appearance:none}
+.shop-q input::placeholder{color:var(--ink2)}
+.shop-q input:focus{outline:none;box-shadow:0 0 0 3px rgba(0,113,227,.35)}
+.chips{display:flex;flex:1 1 auto;gap:8px;min-width:0;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;height:38px;padding:0 16px;border:0;border-radius:980px;background:var(--bg);color:var(--ink);font:500 15px/1 var(--font);white-space:nowrap;cursor:pointer;transition:background .2s,color .2s}
+.chips button:hover{background:#e8e8ed}
+.chips button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.chips button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (max-width:640px){.shop{--pad:16px}.shop-q{flex-basis:100%}.chips{margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad)}.shop-nav{display:none}.shop-row{grid-auto-columns:78%}.shop-hd .btn{flex:0 0 auto}}
 @media (prefers-reduced-motion:reduce){.shop-row,.pc{transition:none}.pc:hover{transform:none}}
 </style>
 </head>
@@ -173,6 +191,10 @@ h1{margin-top:8px;font:700 clamp(40px,5.6vw,72px)/1.3 var(--font)}
   </nav>
   <section class="sec shop" id="shop" aria-labelledby="shopT"><div class="wrap">
     <div class="sec-h reveal"><div class="eyebrow">เรียนต่อกับครู</div><h2 id="shopT">คอร์สและใบงาน</h2><p>คอร์สคลิปทีละบทพร้อมแบบทดสอบ และใบงานไว้ฝึกต่อ ลองเรียนบทฟรีได้ก่อนตัดสินใจ</p></div>
+    <div class="shop-tools" hidden>
+      <label class="shop-q"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg><input type="search" id="shopQ" placeholder="ค้นหาคอร์สหรือใบงาน" aria-label="ค้นหาคอร์สหรือใบงาน" autocomplete="off"></label>
+      <div class="chips" id="shopLv" role="group" aria-label="กรองตามระดับชั้น"></div>
+    </div>
     <div class="shop-grp">
       <div class="shop-hd"><h3>คอร์สออนไลน์</h3><span class="shop-nav" hidden><button type="button" data-dir="-1" aria-label="เลื่อนไปทางซ้าย">‹</button><button type="button" data-dir="1" aria-label="เลื่อนไปทางขวา">›</button></span><a class="btn" href="https://course.kpscience.com/#/courses">ดูคอร์สทั้งหมด</a></div>
       <div class="shop-row" data-kind="course" aria-label="คอร์สออนไลน์"></div>
@@ -209,7 +231,7 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
   const API = 'https://firestore.googleapis.com/v1/projects/kp-course/databases/(default)/documents:runQuery?key=AIzaSyA1j8oFaZR33GIxaGccBzd1j65GrhnbrcY';
   const PAL = { 'ฟิสิกส์': ['#0a84ff', '#64d2ff'], 'ดาราศาสตร์': ['#a66cff', '#ff8ec4'], 'เคมี': ['#00c7a8', '#7df0c8'], 'ชีววิทยา': ['#34c759', '#c4ec6a'] };
   const val = v => !v ? undefined : 'stringValue' in v ? v.stringValue : 'integerValue' in v ? Number(v.integerValue)
-    : 'doubleValue' in v ? v.doubleValue : 'booleanValue' in v ? v.booleanValue
+    : 'doubleValue' in v ? v.doubleValue : 'booleanValue' in v ? v.booleanValue : 'timestampValue' in v ? v.timestampValue
     : 'arrayValue' in v ? (v.arrayValue.values || []).map(val) : 'mapValue' in v ? obj(v.mapValue.fields) : undefined;
   const obj = f => { const o = {}; for (const k in f || {}) o[k] = val(f[k]); return o; };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -225,26 +247,39 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
     const F = Array.isArray(c.files) ? c.files.length : 0;
     const meta = sheet ? [F ? F + ' ไฟล์' : '', c.pages ? c.pages + ' หน้า' : ''].filter(Boolean).join(' · ') : c.lessonCount ? c.lessonCount + ' บทเรียน' : '';
     const price = c.price > 0 ? `<span class="pc-price">${baht(c.price)}</span>` : '<span class="pc-price free">ฟรี</span>';
-    return `<a class="pc" href="${href}"><div class="pc-cv" style="--a:${a};--b:${b}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${sheet ? '<span class="pc-kind">ใบงาน</span>' : ''}</div>`
-      + `<div class="pc-b"><div class="pc-tag">${esc([tag, meta].filter(Boolean).join(' · '))}</div><h3>${esc(c.title)}</h3>${c.summary ? `<p>${esc(c.summary)}</p>` : ''}`
+    const badges = (sheet ? '<span class="pc-kind">ใบงาน</span>' : '') + (c.isNew ? '<span class="pc-kind new">ใหม่</span>' : '');
+    // บทฟรี = ผู้เยี่ยมชมเปิดดูได้โดยไม่ต้องสมัคร (ไม่แสดงถ้าฟรีทุกบท)
+    const trial = !sheet && c.freeN > 0 && !(c.lessonCount && c.freeN >= c.lessonCount) ? `<div class="pc-trial">ลองเรียนฟรี ${c.freeN} บท ไม่ต้องสมัคร</div>` : '';
+    return `<a class="pc" href="${href}"><div class="pc-cv" style="--a:${a};--b:${b}">${img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}${badges ? `<div class="pc-badges">${badges}</div>` : ''}</div>`
+      + `<div class="pc-b"><div class="pc-tag">${esc([tag, meta].filter(Boolean).join(' · '))}</div><h3>${esc(c.title)}</h3>${c.summary ? `<p>${esc(c.summary)}</p>` : ''}${trial}`
       + `<div class="pc-f">${price}<span class="pc-go">${sheet ? 'ดูใบงาน' : 'ดูคอร์ส'}</span></div></div></a>`;
   };
   const ctl = new AbortController(); setTimeout(() => ctl.abort(), 10000);
   fetch(API, { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ structuredQuery: {
     from: [{ collectionId: 'courses' }],
     where: { fieldFilter: { field: { fieldPath: 'published' }, op: 'EQUAL', value: { booleanValue: true } } },
-    select: { fields: ['title', 'summary', 'subject', 'level', 'price', 'cover', 'kind', 'order', 'files', 'pages', 'lessonCount'].map(f => ({ fieldPath: f })) }
+    select: { fields: ['title', 'summary', 'subject', 'level', 'price', 'cover', 'kind', 'order', 'files', 'pages', 'lessonCount', 'createdAt', 'outline'].map(f => ({ fieldPath: f })) }
   } }) })
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
     .then(res => {
-      const all = res.filter(r => r.document).map(r => Object.assign(obj(r.document.fields), { id: r.document.name.split('/').pop() }))
-        .filter(c => c.title).sort((x, y) => (x.order || 0) - (y.order || 0));
-      const lists = { sheet: all.filter(c => c.kind === 'sheet').slice(0, 10), course: all.filter(c => !c.kind).slice(0, 10) };
-      rows.forEach(row => {
-        const L = lists[row.dataset.kind] || [];
-        row.innerHTML = L.length ? L.map(card).join('')
-          : `<a class="pc more" href="${SITE}#/sheets"><b>ใบงานชุดใหม่ เร็ว ๆ นี้</b><span class="pc-go">ไปที่ร้านใบงาน ›</span></a>`;
-        requestAnimationFrame(() => row.classList.add('in'));
+      const NEW = 30 * 864e5, now = Date.now();
+      const all = res.filter(r => r.document).map(r => {
+        const c = Object.assign(obj(r.document.fields), { id: r.document.name.split('/').pop() });
+        c.freeN = Array.isArray(c.outline) ? c.outline.filter(l => l && l.free).length : 0; delete c.outline;
+        c.isNew = !!c.createdAt && now - Date.parse(c.createdAt) < NEW;
+        c.hay = [c.title, c.summary, c.subject, c.level].join(' ').toLowerCase();
+        return c;
+      }).filter(c => c.title).sort((x, y) => (y.isNew - x.isNew) || (x.order || 0) - (y.order || 0));
+      const hasSheets = all.some(c => c.kind === 'sheet');
+      // ปุ่มระดับชั้น: เรียง ป. → ม.ต้น → ม.1–3 → ม.ปลาย → ม.4–6 → อื่น ๆ
+      const rank = l => { let m = /^ป\.?\s*(\d)/.exec(l); if (m) return +m[1]; if (/^ม\.?\s*ต้น/.test(l)) return 6.5;
+        if (/^ม\.?\s*ปลาย/.test(l)) return 9.5; m = /^ม\.?\s*(\d)/.exec(l); return m ? 6 + +m[1] + (+m[1] > 3 ? .6 : 0) : 99; };
+      const levels = [...new Set(all.map(c => c.level).filter(Boolean))].sort((x, y) => rank(x) - rank(y) || x.localeCompare(y, 'th'));
+      const lv = document.getElementById('shopLv'), qIn = document.getElementById('shopQ');
+      let LV = '', Q = '';
+      lv.innerHTML = levels.length > 1 ? ['', ...levels].map(l => `<button type="button" data-lv="${esc(l)}" aria-pressed="${!l}">${l ? esc(l) : 'ทั้งหมด'}</button>`).join('') : '';
+      document.querySelector('.shop-tools').hidden = false;
+      const setups = [...rows].map(row => {
         // ปุ่มเลื่อนซ้าย/ขวาของแถวนี้ (จอใหญ่ · ซ่อนเมื่อการ์ดพอดีจอ)
         const nav = row.parentNode.querySelector('.shop-nav'), [prev, next] = nav.querySelectorAll('button');
         const upd = () => {
@@ -252,8 +287,27 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
           nav.hidden = max < 4; prev.disabled = row.scrollLeft < 4; next.disabled = row.scrollLeft > max - 4;
         };
         nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) row.scrollBy({ left: b.dataset.dir * row.clientWidth * .85, behavior: 'smooth' }); });
-        row.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+        row.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd);
+        return { row, upd };
       });
+      const draw = () => {
+        const words = Q.toLowerCase().split(/\s+/).filter(Boolean);
+        const hit = c => (!LV || c.level === LV) && words.every(w => c.hay.includes(w));
+        setups.forEach(({ row, upd }) => {
+          const sheet = row.dataset.kind === 'sheet', L = all.filter(c => (c.kind === 'sheet') === sheet && hit(c)).slice(0, 12);
+          row.innerHTML = L.length ? L.map(card).join('')
+            : sheet && !hasSheets ? `<a class="pc more" href="${SITE}#/sheets"><b>ใบงานชุดใหม่ เร็ว ๆ นี้</b><span class="pc-go">ไปที่ร้านใบงาน ›</span></a>`
+            : `<div class="pc more"><b>ไม่พบ${sheet ? 'ใบงาน' : 'คอร์ส'}ที่ตรงกัน</b><span>ลองเปลี่ยนคำค้นหรือระดับชั้น</span></div>`;
+          row.scrollLeft = 0; upd();
+        });
+      };
+      lv.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        LV = b.dataset.lv; lv.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); draw();
+      });
+      qIn.addEventListener('input', () => { Q = qIn.value.trim(); draw(); });
+      draw();
+      requestAnimationFrame(() => rows.forEach(r => r.classList.add('in')));
     })
     .catch(() => {});   // โหลดไม่ได้: เหลือหัวข้อและลิงก์ไปเว็บคอร์ส
 })();
