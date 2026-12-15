@@ -117,11 +117,12 @@ h1{margin-top:8px;font:700 clamp(40px,5.6vw,72px)/1.3 var(--font)}
 @media (max-width:640px){.apps{grid-template-columns:minmax(0,1fr)}.app-soon{display:none}}
 /* คอร์สและใบงาน: ดึงจาก Firestore โปรเจกต์ kp-course (อ่านสาธารณะเฉพาะที่เผยแพร่) · โหลดไม่ได้ = เหลือหัวข้อ + ลิงก์ */
 .shop{--pad:28px;padding-top:0}
-.shop .sec-h{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px}
-.shop-links{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;font:600 16px/1.5 var(--font)}
-.shop-links a{color:var(--link)}
-.shop-links a:hover{text-decoration:underline}
+.shop-grp+.shop-grp{margin-top:clamp(28px,3.5vw,44px)}
+.shop-hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:14px}
+.shop-hd h3{margin-right:auto;font:700 clamp(22px,2.2vw,28px)/1.35 var(--font)}
+.shop-hd .btn{min-height:38px;padding:0 18px;font-size:15px}
 .shop-nav{display:flex;gap:8px}
+.shop-nav[hidden]{display:none}
 .shop-nav button{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer;transition:background .2s,opacity .2s}
 .shop-nav button:hover{background:#e8e8ed}
 .shop-nav button:disabled{opacity:.35;cursor:default}
@@ -146,7 +147,7 @@ h1{margin-top:8px;font:700 clamp(40px,5.6vw,72px)/1.3 var(--font)}
 .pc-go{color:var(--link);font:600 15px/1.5 var(--font)}
 .pc.more{align-items:center;justify-content:center;gap:10px;padding:24px;background:var(--bg);box-shadow:none;text-align:center}
 .pc.more b{font:600 18px/1.4 var(--font)}
-@media (max-width:640px){.shop{--pad:16px}.shop-nav{display:none}.shop-row{grid-auto-columns:78%}}
+@media (max-width:640px){.shop{--pad:16px}.shop-nav{display:none}.shop-row{grid-auto-columns:78%}.shop-hd .btn{flex:0 0 auto}}
 @media (prefers-reduced-motion:reduce){.shop-row,.pc{transition:none}.pc:hover{transform:none}}
 </style>
 </head>
@@ -171,11 +172,15 @@ h1{margin-top:8px;font:700 clamp(40px,5.6vw,72px)/1.3 var(--font)}
     <a class="door k reveal" style="--d:.3s" href="https://kids.kpscience.com/"><small>ประถม เริ่มที่ ป.1</small><h2>ห้องเรียนที่บ้าน</h2><span class="go">ไปที่ห้องเรียนเด็ก</span></a>
   </nav>
   <section class="sec shop" id="shop" aria-labelledby="shopT"><div class="wrap">
-    <div class="sec-h reveal">
-      <div><div class="eyebrow">เรียนต่อกับครู</div><h2 id="shopT">คอร์สและใบงาน</h2><p>คอร์สคลิปทีละบทพร้อมแบบทดสอบ และใบงานไว้ฝึกต่อ ลองเรียนบทฟรีได้ก่อนตัดสินใจ</p></div>
-      <div class="shop-links"><a href="https://course.kpscience.com/#/courses">ดูคอร์สทั้งหมด ›</a><a href="https://course.kpscience.com/#/sheets">ร้านใบงาน ›</a><span class="shop-nav" hidden><button type="button" data-dir="-1" aria-label="เลื่อนไปทางซ้าย">‹</button><button type="button" data-dir="1" aria-label="เลื่อนไปทางขวา">›</button></span></div>
+    <div class="sec-h reveal"><div class="eyebrow">เรียนต่อกับครู</div><h2 id="shopT">คอร์สและใบงาน</h2><p>คอร์สคลิปทีละบทพร้อมแบบทดสอบ และใบงานไว้ฝึกต่อ ลองเรียนบทฟรีได้ก่อนตัดสินใจ</p></div>
+    <div class="shop-grp">
+      <div class="shop-hd"><h3>คอร์สออนไลน์</h3><span class="shop-nav" hidden><button type="button" data-dir="-1" aria-label="เลื่อนไปทางซ้าย">‹</button><button type="button" data-dir="1" aria-label="เลื่อนไปทางขวา">›</button></span><a class="btn" href="https://course.kpscience.com/#/courses">ดูคอร์สทั้งหมด</a></div>
+      <div class="shop-row" data-kind="course" aria-label="คอร์สออนไลน์"></div>
     </div>
-    <div class="shop-row" id="shopRow" aria-label="คอร์สและใบงาน"></div>
+    <div class="shop-grp">
+      <div class="shop-hd"><h3>ใบงาน</h3><span class="shop-nav" hidden><button type="button" data-dir="-1" aria-label="เลื่อนไปทางซ้าย">‹</button><button type="button" data-dir="1" aria-label="เลื่อนไปทางขวา">›</button></span><a class="btn" href="https://course.kpscience.com/#/sheets">ดูใบงานทั้งหมด</a></div>
+      <div class="shop-row" data-kind="sheet" aria-label="ใบงาน"></div>
+    </div>
   </div></section>
   <section class="sec tint" id="apps" aria-labelledby="appsT"><div class="wrap">
     <div class="sec-h reveal"><div class="eyebrow">เครื่องมือฟรีสำหรับครูและนักเรียน</div><h2 id="appsT">แอปพลิเคชัน</h2><p>เปิดในเบราว์เซอร์ได้ทันที ไม่ต้องติดตั้ง ใช้ได้ทั้งคอม iPad และมือถือ</p></div>
@@ -199,7 +204,7 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 
 /* คอร์สและใบงานจากเว็บคอร์ส (Firestore REST ไม่ต้องล็อกอิน · คีย์เว็บของ Firebase เปิดเผยได้ สิทธิ์คุมด้วย rules) */
 (function () {
-  const row = document.getElementById('shopRow'); if (!row) return;
+  const rows = document.querySelectorAll('.shop-row'); if (!rows.length) return;
   const SITE = 'https://course.kpscience.com/';
   const API = 'https://firestore.googleapis.com/v1/projects/kp-course/databases/(default)/documents:runQuery?key=AIzaSyA1j8oFaZR33GIxaGccBzd1j65GrhnbrcY';
   const PAL = { 'ฟิสิกส์': ['#0a84ff', '#64d2ff'], 'ดาราศาสตร์': ['#a66cff', '#ff8ec4'], 'เคมี': ['#00c7a8', '#7df0c8'], 'ชีววิทยา': ['#34c759', '#c4ec6a'] };
@@ -231,22 +236,24 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
     select: { fields: ['title', 'summary', 'subject', 'level', 'price', 'cover', 'kind', 'order', 'files', 'pages', 'lessonCount'].map(f => ({ fieldPath: f })) }
   } }) })
     .then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(rows => {
-      const all = rows.filter(r => r.document).map(r => Object.assign(obj(r.document.fields), { id: r.document.name.split('/').pop() }))
+    .then(res => {
+      const all = res.filter(r => r.document).map(r => Object.assign(obj(r.document.fields), { id: r.document.name.split('/').pop() }))
         .filter(c => c.title).sort((x, y) => (x.order || 0) - (y.order || 0));
-      const sheets = all.filter(c => c.kind === 'sheet').slice(0, 6), courses = all.filter(c => !c.kind).slice(0, 8);
-      if (!sheets.length && !courses.length) return;
-      row.innerHTML = sheets.concat(courses).map(card).join('')
-        + `<div class="pc more"><b>ยังมีอีก</b><a class="pc-go" href="${SITE}#/courses">ดูคอร์สทั้งหมด ›</a><a class="pc-go" href="${SITE}#/sheets">ร้านใบงาน ›</a></div>`;
-      requestAnimationFrame(() => row.classList.add('in'));
-      // ปุ่มเลื่อนซ้าย/ขวา (จอใหญ่ · ซ่อนเมื่อการ์ดพอดีจอ)
-      const nav = document.querySelector('.shop-nav'), [prev, next] = nav.querySelectorAll('button');
-      const upd = () => {
-        const max = row.scrollWidth - row.clientWidth;
-        nav.hidden = max < 4; prev.disabled = row.scrollLeft < 4; next.disabled = row.scrollLeft > max - 4;
-      };
-      nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) row.scrollBy({ left: b.dataset.dir * row.clientWidth * .85, behavior: 'smooth' }); });
-      row.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+      const lists = { sheet: all.filter(c => c.kind === 'sheet').slice(0, 10), course: all.filter(c => !c.kind).slice(0, 10) };
+      rows.forEach(row => {
+        const L = lists[row.dataset.kind] || [];
+        row.innerHTML = L.length ? L.map(card).join('')
+          : `<a class="pc more" href="${SITE}#/sheets"><b>ใบงานชุดใหม่ เร็ว ๆ นี้</b><span class="pc-go">ไปที่ร้านใบงาน ›</span></a>`;
+        requestAnimationFrame(() => row.classList.add('in'));
+        // ปุ่มเลื่อนซ้าย/ขวาของแถวนี้ (จอใหญ่ · ซ่อนเมื่อการ์ดพอดีจอ)
+        const nav = row.parentNode.querySelector('.shop-nav'), [prev, next] = nav.querySelectorAll('button');
+        const upd = () => {
+          const max = row.scrollWidth - row.clientWidth;
+          nav.hidden = max < 4; prev.disabled = row.scrollLeft < 4; next.disabled = row.scrollLeft > max - 4;
+        };
+        nav.addEventListener('click', e => { const b = e.target.closest('button'); if (b) row.scrollBy({ left: b.dataset.dir * row.clientWidth * .85, behavior: 'smooth' }); });
+        row.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd();
+      });
     })
     .catch(() => {});   // โหลดไม่ได้: เหลือหัวข้อและลิงก์ไปเว็บคอร์ส
 })();
