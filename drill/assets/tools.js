@@ -226,18 +226,40 @@ const KEYS = [
 keys.innerHTML = KEYS.map(([t,c]) =>
   '<button type="button" class="'+c+'" data-k="'+t+'">'+t+'</button>').join('');
 
+/* อ่านนิพจน์เองตามลำดับที่เด็กเรียน: วงเล็บ → √ และยกกำลัง → คูณหาร → บวกลบ
+   √ คลุมแค่ตัวเลขหรือวงเล็บที่ตามมาติดกัน √16×3 = 12 ถ้าจะคลุมทั้งก้อนให้ใส่วงเล็บ √(16×3)
+   เขียนติดกันคือคูณ เช่น 2√9 หรือ 2(3+1) · วงเล็บที่ลืมปิดตอนท้ายปิดให้เอง */
+function evaluate(s){
+  const t = s.match(/\d+\.?\d*|\.\d+|[-+*/^()√]/g) || [];
+  if (t.join('') !== s) throw new Error('อ่านไม่ได้');
+  let i = 0;
+  const sum = () => { let v = prod(); while (t[i]==='+' || t[i]==='-') v = t[i++]==='+' ? v+prod() : v-prod(); return v; };
+  const prod = () => { let v = sign();
+    for(;;){
+      if (t[i]==='*'){ i++; v *= sign(); }
+      else if (t[i]==='/'){ i++; v /= sign(); }
+      else if (t[i]==='(' || t[i]==='√' || (/^[\d.]/.test(t[i]||'') && t[i-1]===')')) v *= pow();
+      else return v;
+    } };
+  const sign = () => { if (t[i]==='-'){ i++; return -sign(); } if (t[i]==='+'){ i++; return sign(); } return pow(); };
+  const pow = () => { const v = atom(); if (t[i]==='^'){ i++; return Math.pow(v, sign()); } return v; };
+  const atom = () => {
+    const k = t[i++];
+    if (k==='√') return Math.sqrt(atom());
+    if (k==='('){ const v = sum(); if (t[i]===')') i++; else if (i < t.length) throw new Error('วงเล็บ'); return v; }
+    if (k===undefined || !/^[\d.]/.test(k)) throw new Error('ขาดตัวเลข');
+    return parseFloat(k);
+  };
+  const v = sum();
+  if (i < t.length) throw new Error('เกิน');
+  return v;
+}
 function calc(){
-  let s = out.value.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-')
-                   .replace(/√/g,'S(').replace(/,/g,'');
-  /* ปิด ( ที่ค้างให้เอง เด็กลืมปิดวงเล็บบ่อยและไม่ควรเจอคำว่า error เพราะเรื่องนี้ */
-  const open = (s.match(/\(/g)||[]).length - (s.match(/\)/g)||[]).length;
-  if (open > 0) s += ')'.repeat(open);
-  if (!/^[0-9+\-*/().^ S]*$/.test(s) || !s.trim()) { out.value = ''; return; }
-  s = s.replace(/\^/g,'**');
+  const s = out.value.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/[,\s]/g,'');
+  if (!s) { out.value = ''; return; }
   let v;
-  try { v = new Function('S','"use strict";return ('+s+')')(Math.sqrt); }
-  catch(err){ return flash(); }
-  if (typeof v !== 'number' || !isFinite(v)) return flash();
+  try { v = evaluate(s); } catch(err){ return flash(); }
+  if (!isFinite(v)) return flash();
   out.value = String(Math.round(v*1e10)/1e10);
 }
 function flash(){ out.classList.add('bad'); setTimeout(()=>out.classList.remove('bad'), 320); }
@@ -288,5 +310,5 @@ window.addEventListener('resize', () => { if (view === 'pad') sizeCanvas(); });
    แต่ไม่แตะเครื่องคิดเลข เพราะเด็กมักเอาเลขจากข้อก่อนมาใช้ต่อ */
 function newq(){ wipe(); }
 
-return {open: show, close, wipe, newq};
+return {open: show, close, wipe, newq, evaluate};
 })();
