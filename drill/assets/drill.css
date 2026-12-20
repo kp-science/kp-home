@@ -1028,3 +1028,7 @@ dialog.figzoom::backdrop{background:#FAF6EC}
 .figzoom.big .fz-in canvas{cursor:zoom-out}
 .fz-x{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-width:120px;min-height:44px;border-radius:12px;border:1px solid #1F1D1A;background:#1F1D1A;color:#fff;font:600 1rem var(--font-b);cursor:pointer}
 .fz-tip{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:.85rem;color:#5d574c;pointer-events:none}
+/* กระดานทดลื่น: แยกชั้นวาดของแผ่นออกจากหน้า ไม่ให้เลือกข้อความตอนเขียน และพักภาพเคลื่อนไหวของหน้าไว้ก่อน */
+.kt-panel.pad-on{contain:layout paint style;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.kt-panel.pad-on #kt-cv{will-change:transform;-webkit-tap-highlight-color:transparent}
+body.kt-writing .hp-bar i,body.kt-writing .bar.hp i{animation-play-state:paused!important}

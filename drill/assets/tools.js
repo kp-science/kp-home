@@ -52,57 +52,96 @@ let view = null;
 /* ---------- กระดานทด ----------
    วาดด้วย pointer event ตัวเดียว จึงใช้ได้ทั้งเมาส์ นิ้ว และปากกา */
 const cv = $('#kt-cv');
-const ctx = cv.getContext('2d');
-let drawing = false, erase = false, sized = false, inked = false, last = null, cw = 0, ch = 0;
+/* desynchronized: ให้เบราว์เซอร์ที่รองรับส่งเส้นขึ้นจอทันที ไม่ต้องรอคิววาดพร้อมทั้งหน้า (ตัวที่ไม่รองรับจะข้ามไปเอง) */
+const ctx = cv.getContext('2d', {desynchronized:true}) || cv.getContext('2d');
+let erase = false, sized = false, inked = false, cw = 0, ch = 0;
+
+/* ความละเอียดเกิน 2 เท่าตาแยกไม่ออก แต่ทำให้มือถือวาดช้าลง */
+const ratio = () => Math.min(2, window.devicePixelRatio || 1);
 
 function sizeCanvas(){
-  const r = cv.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  const w = Math.max(240, Math.round(r.width)), h = Math.max(180, Math.round(r.height));
-  if (sized && cv.width === Math.round(w*dpr) && cv.height === Math.round(h*dpr)) return;
-  /* เก็บรอยเดิมไว้ก่อนเปลี่ยนขนาด ไม่งั้นที่ทดไว้หายตอนหมุนจอ */
-  const old = sized && inked ? cv.toDataURL() : null;
-  cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+  const dpr = ratio();
+  const w = Math.max(240, cv.clientWidth), h = Math.max(160, cv.clientHeight);
+  const W = Math.round(w*dpr), H = Math.round(h*dpr);
+  if (sized && cv.width === W && cv.height === H) return;
+  /* เก็บรอยเดิมไว้ก่อนเปลี่ยนขนาด ไม่งั้นที่ทดไว้หายตอนหมุนจอ
+     ก๊อปลง canvas อีกใบตรง ๆ (เดิมแปลงเป็นไฟล์ PNG ทุกครั้ง ลากปรับขนาดแล้วกระตุก) */
+  let old = null;
+  if (sized && inked){ old = document.createElement('canvas'); old.width = cv.width; old.height = cv.height; old.getContext('2d').drawImage(cv,0,0); }
+  const ow = cw, oh = ch;
+  cv.width = W; cv.height = H;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  sized = true;
+  sized = true; cw = w; ch = h;
   /* วางรอยเดิมขนาดเท่าเดิม ไม่ยืดตามกระดาน (ขยายกระดานแล้วตัวหนังสือที่ทดไว้ต้องไม่บิด) */
-  const ow = cw, oh = ch; cw = w; ch = h;
-  if (old){ const im = new Image(); im.onload = () => ctx.drawImage(im,0,0,ow,oh); im.src = old; }
+  if (old) ctx.drawImage(old,0,0,ow,oh);
+  if (cur) pen();        /* ตั้งขนาดใหม่ล้างค่าปากกาไปด้วย ถ้ากำลังเขียนอยู่ต้องตั้งคืน */
 }
 
 function ink(){ return getComputedStyle(panel).getPropertyValue('--ink').trim() || '#222'; }
-
-function pt(e){ const r = cv.getBoundingClientRect(); return [e.clientX-r.left, e.clientY-r.top]; }
-
-cv.addEventListener('pointerdown', e => {
-  cv.setPointerCapture(e.pointerId);
-  drawing = true; last = pt(e);
+function pen(){
   ctx.strokeStyle = ink();
   ctx.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
   ctx.lineWidth = erase ? 18 : 2.2;
+}
+
+/* เส้นที่กำลังเขียน: จำว่ามาจากนิ้วหรือปากกาอันไหน (id) และตำแหน่งกระดาน (วัดครั้งเดียวตอนจรดปากกา) */
+let cur = null, penAt = -1e9;
+const PALM = 20000;    /* ใช้ปากกาอยู่ ภายใน 20 วินาทีนี้ไม่รับนิ้ว เพราะมักเป็นฝ่ามือที่วางบนจอ */
+
+function begin(e){
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  if (e.pointerType === 'pen') penAt = e.timeStamp;
+  else if (e.pointerType === 'touch' && e.timeStamp - penAt < PALM) return;
+  if (cur && !(e.pointerType === 'pen' && cur.type !== 'pen')) return;   /* นิ้วที่สองไม่รับ แต่ปากกามาทีหลังให้ปากกาแทน */
+  const r = cv.getBoundingClientRect();
+  cur = {id:e.pointerId, type:e.pointerType, ox:r.left+cv.clientLeft, oy:r.top+cv.clientTop, x:0, y:0, px:0, py:0, ts:e.timeStamp};
+  cur.x = cur.px = e.clientX-cur.ox; cur.y = cur.py = e.clientY-cur.oy;
+  try { cv.setPointerCapture(e.pointerId); } catch(err){}
+  pen();
   /* แตะทีเดียวให้เป็นจุด ไม่ใช่ไม่มีอะไรเกิดขึ้น */
-  ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(last[0]+0.01, last[1]); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cur.x, cur.y); ctx.lineTo(cur.x+0.01, cur.y); ctx.stroke();
   if (!erase) inked = true;
-  e.preventDefault();
-});
-cv.addEventListener('pointermove', e => {
-  if (!drawing) return;
-  const p = pt(e);
-  ctx.beginPath(); ctx.moveTo(last[0], last[1]); ctx.lineTo(p[0], p[1]); ctx.stroke();
-  last = p; e.preventDefault();
-});
-const stop = () => { drawing = false; };
-cv.addEventListener('pointerup', stop);
-cv.addEventListener('pointercancel', stop);
-cv.addEventListener('pointerleave', stop);
+}
+/* เก็บทุกจุดที่ปากกาส่งมาระหว่างเฟรม (จอบางรุ่นส่ง 240 จุดต่อวินาที) แล้วลากเป็นเส้นโค้งในครั้งเดียว
+   ปลายเส้นไปถึงจุดล่าสุดเสมอ เส้นจึงไม่ตามหลังปากกา */
+function trace(e){
+  if (!cur || e.pointerId !== cur.id) return;
+  if (cur.type === 'pen') penAt = e.timeStamp;
+  let list = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+  if (!list || !list.length) list = [e];
+  let n = 0;
+  for (const q of list){
+    if (q.timeStamp < cur.ts) continue;              /* จุดที่วาดไปแล้วจาก pointerrawupdate */
+    const x = q.clientX-cur.ox, y = q.clientY-cur.oy, dx = x-cur.x, dy = y-cur.y, d = Math.hypot(dx,dy);
+    cur.ts = q.timeStamp;
+    if (d < 0.2) continue;
+    if (!n++){ ctx.beginPath(); ctx.moveTo(cur.x, cur.y); }
+    const ax = cur.x-cur.px, ay = cur.y-cur.py, a = Math.hypot(ax,ay);
+    /* ออกจากจุดเดิมตามทิศที่ลากมา มุมจึงมน แต่ถ้าหักมุมจริง (เช่น เลข 7) ให้คมตามที่เขียน */
+    if (a > 0.2 && ax*dx+ay*dy > 0.3*a*d){ const k = d/a/3; ctx.bezierCurveTo(cur.x+ax*k, cur.y+ay*k, x-dx/3, y-dy/3, x, y); }
+    else ctx.lineTo(x, y);
+    cur.px = cur.x; cur.py = cur.y; cur.x = x; cur.y = y;
+  }
+  if (n) ctx.stroke();
+}
+function end(e){ if (cur && e.pointerId === cur.id){ if (e.type === 'pointerup') trace(e); cur = null; } }
+
+cv.addEventListener('pointerdown', e => { begin(e); e.preventDefault(); });
+/* pointerrawupdate มาทันทีที่ปากกาขยับ ไม่ต้องรอเฟรมถัดไป (มีใน Chrome/Edge) ที่อื่นใช้ pointermove */
+if ('onpointerrawupdate' in window) cv.addEventListener('pointerrawupdate', trace);
+cv.addEventListener('pointermove', trace);
+cv.addEventListener('pointerup', end);
+cv.addEventListener('pointercancel', end);
+cv.addEventListener('lostpointercapture', end);
+/* iPad/iPhone: กันระบบรอดูว่าจะเลื่อนหน้า ซูม เลือกข้อความ หรือแปลงลายมือเป็นตัวพิมพ์ ซึ่งทำให้เส้นออกช้าหรือขาด */
+['touchstart','touchmove'].forEach(t => cv.addEventListener(t, e => { if (e.cancelable) e.preventDefault(); }, {passive:false}));
+cv.addEventListener('contextmenu', e => e.preventDefault());
 
 function wipe(){
   if (!sized) return;
-  const dpr = window.devicePixelRatio || 1;
   ctx.save(); ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,cv.width,cv.height); ctx.restore();
-  ctx.setTransform(dpr,0,0,dpr,0,0);
   inked = false;
 }
 
@@ -130,6 +169,7 @@ const SIZES = ['n', 'l', 'f'];
 const SIZE_NAME = {n:'ขนาดปกติ', l:'ขนาดใหญ่', f:'เต็มจอ'};
 let size = {m:'n', w:0, h:0};
 try { size = Object.assign(size, JSON.parse(localStorage.getItem(SIZE_KEY) || '{}')); } catch(e){}
+let sizing = 0;
 function applySize(){
   panel.classList.toggle('kt-l', size.m === 'l');
   panel.classList.toggle('kt-f', size.m === 'f');
@@ -142,7 +182,7 @@ function applySize(){
     b.innerHTML = size.m === 'f' ? ICO.sml : ICO.big;
     b.title = 'เปลี่ยนเป็น' + SIZE_NAME[nx]; b.setAttribute('aria-label', b.title);
   }
-  if (view === 'pad') requestAnimationFrame(sizeCanvas);
+  if (view === 'pad' && !sizing) sizing = requestAnimationFrame(() => { sizing = 0; if (view === 'pad') sizeCanvas(); });
 }
 function saveSize(){ try { localStorage.setItem(SIZE_KEY, JSON.stringify(size)); } catch(e){} }
 function cycleSize(){
@@ -224,12 +264,15 @@ function show(v){
   padBox.hidden = v !== 'pad'; calcBox.hidden = v !== 'calc';
   title.textContent = v === 'pad' ? 'กระดานทด' : 'เครื่องคิดเลข';
   act.innerHTML = v === 'pad' ? PAD_ACT : '';
+  erase = false;         /* ปุ่มที่สร้างใหม่ไฮไลต์ปากกา ต้องเป็นปากกาจริง */
   dock.querySelectorAll('.kt-fab').forEach(b => b.classList.toggle('on', b.dataset.v === v));
   panel.classList.toggle('pad-on', v === 'pad');
+  document.body.classList.toggle('kt-writing', v === 'pad');
   if (v === 'pad') applySize(); else out.focus();
 }
 function close(){
-  view = null; panel.hidden = true;
+  view = null; panel.hidden = true; cur = null;
+  document.body.classList.remove('kt-writing');
   dock.querySelectorAll('.kt-fab').forEach(b => b.classList.remove('on'));
 }
 
