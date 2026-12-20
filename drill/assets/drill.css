@@ -1016,3 +1016,15 @@ table.eqs td.ef{padding:.35rem 0 .5rem}
 .solfig .fig{margin:0}
 .solfig .solcap{font-size:.84rem;line-height:1.5;color:var(--ink-soft);text-align:center;padding:.3rem .3rem 0}
 .solidea{margin:.55rem 0 .2rem;line-height:1.7}
+/* แตะภาพเพื่อขยาย */
+.fig canvas.kpfig{cursor:zoom-in}
+.fig canvas.kpfig:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.zoomtip{display:none;font-size:.78rem;line-height:1.4;text-align:center;color:var(--ink-soft);margin:.15rem 0 .1rem}
+@media (max-width:640px){ .zoomtip{display:block} }
+dialog.figzoom{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#FAF6EC;overflow:hidden;cursor:zoom-out}
+dialog.figzoom::backdrop{background:#FAF6EC}
+.fz-in{position:absolute;inset:44px 0 76px;overflow:auto;display:flex;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.fz-in canvas{display:block;flex:none;margin:auto;cursor:zoom-in}
+.figzoom.big .fz-in canvas{cursor:zoom-out}
+.fz-x{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);min-width:120px;min-height:44px;border-radius:12px;border:1px solid #1F1D1A;background:#1F1D1A;color:#fff;font:600 1rem var(--font-b);cursor:pointer}
+.fz-tip{position:absolute;top:12px;left:0;right:0;text-align:center;font-size:.85rem;color:#5d574c;pointer-events:none}

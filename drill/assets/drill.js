@@ -754,6 +754,55 @@ function head(){
   }).join('');
 }
 
+/* แตะภาพเพื่อขยาย ใช้กับภาพโจทย์และภาพเฉลยทุกภาพ
+   เปิดมาเห็นทั้งภาพก่อน (ตัดขอบว่างรอบภาพออกแล้ว) แตะภาพซ้ำจึงขยายตรงจุดที่แตะ และเลื่อนดูส่วนอื่นได้ */
+function inkBox(c){
+  const w=c.width, h=c.height, all={x:0,y:0,w,h};
+  try{
+    const d=c.getContext('2d').getImageData(0,0,w,h).data, r0=d[0], g0=d[1], b0=d[2];
+    let x1=w, y1=h, x2=-1, y2=-1;
+    for(let y=0;y<h;y+=2) for(let x=0;x<w;x+=2){
+      const i=(y*w+x)*4;
+      if(Math.abs(d[i]-r0)+Math.abs(d[i+1]-g0)+Math.abs(d[i+2]-b0)>24){ if(x<x1)x1=x; if(x>x2)x2=x; if(y<y1)y1=y; if(y>y2)y2=y; }
+    }
+    if(x2<0) return all;
+    const p=Math.round(w*0.03); x1=Math.max(0,x1-p); y1=Math.max(0,y1-p); x2=Math.min(w,x2+p); y2=Math.min(h,y2+p);
+    return {x:x1, y:y1, w:x2-x1, h:y2-y1};
+  }catch(e){ return all; }
+}
+function zoomFig(src){
+  if(document.querySelector('.figzoom')) return;
+  const b=inkBox(src), k=src.width/(+src.dataset.w||900);
+  const dlg=document.createElement('dialog'); dlg.className='figzoom'; dlg.setAttribute('aria-label','ภาพขยาย');
+  dlg.innerHTML='<div class="fz-tip"></div><div class="fz-in"></div><button type="button" class="fz-x">ปิด</button>';
+  const tip=dlg.children[0], box=dlg.children[1], c=document.createElement('canvas');
+  c.width=b.w; c.height=b.h; c.getContext('2d').drawImage(src,b.x,b.y,b.w,b.h,0,0,b.w,b.h);
+  box.appendChild(c);
+  let big=false;
+  const fit=(px,py)=>{ const W=b.w/k, H=b.h/k;
+    const z0=Math.min(2, (innerWidth-24)/W, (innerHeight-130)/H), z=big ? Math.min(2.4, Math.max(0.95, z0*1.8)) : z0;
+    c.style.width=Math.round(W*z)+'px'; c.style.height=Math.round(H*z)+'px';
+    box.scrollLeft=c.offsetWidth*(px==null?.5:px)-box.clientWidth/2; box.scrollTop=c.offsetHeight*(py==null?.5:py)-box.clientHeight/2;
+    dlg.classList.toggle('big',big); tip.textContent=big ? 'เลื่อนดูส่วนอื่นได้ · แตะภาพเพื่อย่อ' : 'แตะภาพเพื่อขยายอีก'; };
+  const refit=()=>fit();
+  const shut=()=>{ removeEventListener('resize',refit); if(dlg.open && dlg.close) dlg.close(); dlg.remove(); src.focus({preventScroll:true}); };
+  c.addEventListener('click',e=>{ e.stopPropagation(); const q=c.getBoundingClientRect(); big=!big; fit((e.clientX-q.left)/q.width,(e.clientY-q.top)/q.height); });
+  dlg.addEventListener('click',shut);              /* แตะนอกภาพหรือปุ่มปิด */
+  dlg.addEventListener('cancel',e=>{ e.preventDefault(); shut(); });   /* ปุ่ม Esc หรือปุ่มย้อนกลับของ Android */
+  document.body.appendChild(dlg);
+  if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open','');
+  addEventListener('resize',refit); fit();
+}
+function zoomable(root){
+  root.querySelectorAll('.fig canvas.kpfig').forEach(c=>{
+    if(c.dataset.zoom) return; c.dataset.zoom='1';
+    c.tabIndex=0; c.setAttribute('role','button'); c.setAttribute('aria-label','แตะเพื่อขยายภาพ'); c.title='แตะเพื่อขยายภาพ';
+    c.addEventListener('click',()=>zoomFig(c));
+    c.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); zoomFig(c); } });
+    c.closest('.fig').insertAdjacentHTML('afterend','<div class="zoomtip" aria-hidden="true">แตะภาพเพื่อขยาย</div>');
+  });
+}
+
 function render(){
   head();
   const tpl=Q.tpl, env=Q.env;
@@ -806,6 +855,7 @@ function render(){
 
   /* รูปที่วาดด้วย kpfig เป็น canvas วาดได้ต่อเมื่อ element อยู่ในหน้าแล้ว จึงสั่งวาดตอนนี้ */
   if(window.KPFIG) KPFIG.flush();
+  zoomable($('stage'));
 
   $('go').onclick=check;
   $('skip').onclick=()=>{ S.streak=0; S.cur=S.cur||{}; S.cur[qlv]=0; save(); next({}); };
@@ -1053,6 +1103,7 @@ function showFb(ok, fields, want, notes, noScore){
   }
   $('fb').innerHTML=html;
   if(window.KPFIG) KPFIG.flush();   /* ภาพเฉลยเป็น canvas วาดได้ต่อเมื่ออยู่ในหน้าแล้ว */
+  zoomable($('fb'));
   $('go').disabled=true; if($('hint'))$('hint').disabled=true;
   $('skip').remove();
 
