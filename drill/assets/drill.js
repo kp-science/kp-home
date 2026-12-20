@@ -4,6 +4,7 @@
 (function(){
 "use strict";
 let LEVELS = [], T = [], FIGS = {};
+let SOLFIGS = {}, CONCEPTS = {};   /* ภาพประกอบเฉลย และแนวคิดของข้อเลือกตอบ มีเฉพาะหัวข้อที่ใส่มา หัวข้ออื่นแสดงเหมือนเดิม */
 
 const U = {N:'N', NM:'N·m', M:'m', CM:'cm', KG:'kg', X:'เท่า',
            J:'J', WATT:'W', MS:'m/s', S:'s', PCT:'%',
@@ -980,14 +981,25 @@ function statline(ok){
    แบบเดิม: รายการข้อความล้วน แสดงเป็นขั้นเรียงเลข
    แบบเฉลยละเอียด (หัวข้อที่มีไฟล์ sol.js): รายการปนกันระหว่าง ข้อความ = ย่อหน้า · ข้อความขึ้นต้นด้วย # = หัวข้อย่อย ·
    [ซ้าย, ขวา, ที่มา, เครื่องหมาย] = บรรทัดสมการ ทั้งข้ออยู่ในตารางเดียว เครื่องหมายเท่ากับจึงตรงกันทุกบรรทัด · [บน|ล่าง] คือเศษส่วน */
-function stepsHtml(steps, env){
+/* ภาพประกอบเฉลย: topic.solfigs[รหัสแบบ] = [[ขั้นที่วางภาพ, ฟังก์ชันวาด, คำบรรยาย], ...]
+   ขั้น 0 = ใต้แนวคิด · ขั้น k = ใต้หัวข้อ "ขั้นที่ k" · วาดไม่ได้ก็ข้ามไป เฉลยส่วนอื่นต้องยังขึ้น */
+function solFigs(id, env){
+  return (SOLFIGS[id]||[]).map(x=>{
+    try{ return {at:x[0], html:'<div class="solfig"><div class="fig">'+x[1](env)+'</div>'+(x[2]?'<div class="solcap">'+x[2]+'</div>':'')+'</div>'}; }catch(e){ return null; }
+  }).filter(Boolean);
+}
+
+function stepsHtml(steps, env, figs){
+  figs = figs || [];
   if(steps.every(x=>typeof x==='string' && x[0]!=='#'))
     return '<ol class="steps">'+steps.map(x=>'<li>'+fill(x,env)+'</li>').join('')+'</ol>';
   const fr=t=>{ for(let i=0;i<2;i++) t=t.replace(/\[([^\[\]|]+)\|([^\[\]|]+)\]/g,'<span class="efr"><span>$1</span><span>$2</span></span>'); return t; };
   /* ค่าติดลบที่เติมลงวิธีทำ แสดงเป็นเครื่องหมายลบจริง (−) ไม่ใช่ขีด */
   const fillM=t=>String(t).replace(/\{(\w+)\}/g,(m,k)=>k in env?String(fmt(env[k])).replace(/^-(?=\d)/,'\u2212'):m);
   const F=t=>fr(fillM(t==null?'':t));
-  return '<table class="eqs">'+steps.map(x=>{
+  const figRow=k=>figs.filter(f=>f.at===k).map(f=>'<tr><td class="ef" colspan="4">'+f.html+'</td></tr>').join('');
+  let step=0, zero=false;
+  const row=x=>{
     if(typeof x==='string'){
       if(x[0]==='#') return '<tr><td class="eh" colspan="4">'+F(x.slice(1))+'</td></tr>';
       const m=/^แนวคิด:\s*/.exec(x);
@@ -995,6 +1007,13 @@ function stepsHtml(steps, env){
     }
     const note=F(x[2]);
     return '<tr><td class="el">'+F(x[0])+'</td><td class="eo">'+(x[3]||'=')+'</td><td class="er">'+F(x[1])+(note?'<div class="en2">'+note+'</div>':'')+'</td><td class="en">'+note+'</td></tr>';
+  };
+  return '<table class="eqs">'+steps.map(x=>{
+    let pre='', post='';
+    /* ภาพขั้น 0 วางก่อนหัวข้อย่อยแรก คือใต้แนวคิดพอดี */
+    if(!zero && !(typeof x==='string' && x[0]!=='#')){ zero=true; pre=figRow(0); }
+    if(typeof x==='string' && /^#ขั้นที่ \d/.test(x)) post=figRow(++step);
+    return pre+row(x)+post;
   }).join('')+'</table>';
 }
 
@@ -1023,14 +1042,17 @@ function showFb(ok, fields, want, notes, noScore){
       '<div>'+ansLine+'</div>'+why+'</div>';
   }else{
     const steps=(subMode||noScore)?null:tpl.s;
+    const sf=(subMode||noScore)?[]:solFigs(tpl.id, env);
+    const idea=(isMC && CONCEPTS[tpl.id]) ? '<div class="solidea"><b>แนวคิด</b> '+fill(CONCEPTS[tpl.id],env)+'</div>' : '';
     html='<div class="fb bad"><div class="h">✕ ยังไม่ถูก</div>'+
       stats+
       (notes.length?'<div>'+notes.join(' · ')+'</div>':'')+
-      '<div>คำตอบที่ถูกคือ '+ansLine+'</div>'+why+
-      (steps?stepsHtml(steps,env):'')+
+      '<div>คำตอบที่ถูกคือ '+ansLine+'</div>'+idea+(isMC?sf.map(f=>f.html).join(''):'')+why+
+      (steps?stepsHtml(steps,env,sf):'')+
       '</div>';
   }
   $('fb').innerHTML=html;
+  if(window.KPFIG) KPFIG.flush();   /* ภาพเฉลยเป็น canvas วาดได้ต่อเมื่ออยู่ในหน้าแล้ว */
   $('go').disabled=true; if($('hint'))$('hint').disabled=true;
   $('skip').remove();
 
@@ -1400,6 +1422,7 @@ function mySheetLink(){
 
 function start(topic){
   LEVELS = topic.levels; T = topic.templates; FIGS = topic.figs || {};
+  SOLFIGS = topic.solfigs || {}; CONCEPTS = topic.concepts || {};
   LAYOUT = Math.max(0, Math.round(Number(topic.layoutGen) || 0)); OLDN = Math.max(0, Math.round(Number(topic.oldLevels) || 0)); LAYN = Math.max(0, Math.round(Number(topic.layoutLevels) || 0));
   UNITS = topic.units || UNITS_DEFAULT;
   CARDS = topic.cards || [];

@@ -1010,3 +1010,9 @@ table.eqs .en2{display:none;white-space:normal;color:var(--ink-soft);font-size:.
   table.eqs td.el{min-width:0;white-space:normal;max-width:9.5em}
   table.eqs td.er{white-space:normal}
 }
+/* ภาพประกอบเฉลยและแนวคิดของข้อเลือกตอบ (ขึ้นตอนตอบผิด เฉพาะหัวข้อที่มีข้อมูลภาพ) */
+table.eqs td.ef{padding:.35rem 0 .5rem}
+.solfig{margin:.5rem 0 .35rem}
+.solfig .fig{margin:0}
+.solfig .solcap{font-size:.84rem;line-height:1.5;color:var(--ink-soft);text-align:center;padding:.3rem .3rem 0}
+.solidea{margin:.55rem 0 .2rem;line-height:1.7}
