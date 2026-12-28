@@ -565,11 +565,11 @@ function login(err,seen){ S=null; me=null; document.body.removeAttribute('data-s
  const t='<h2>เริ่มสอน</h2><p>ห้องที่ยังไม่เคยสอน|ให้เริ่มห้องใหม่ คาบถัดไปของห้องเดิม|ให้เลือกจากรายการข้างล่าง</p>'+cls('gr','cl')+'<button class="go" id="nr">เริ่มห้องใหม่</button>'+list();
  const s=''+fld('rm','รหัสห้อง 5 ตัว',5)+'<div class="gc">'+fld('gr','ชั้น ม.',1)+fld('cl','ห้อง',2)+fld('no','เลขที่',2)+'</div><button class="go" id="in">เข้าเรียน</button>'+list();
  document.body.htm='<div class="hero"><div class="hcard"><div class="hpic" role="img" aria-label="กาแล็กซีนับพันจากกล้องเจมส์ เว็บบ์"></div><div class="hin"><p class="st">ดาราศาสตร์ ม.1 หน่วยที่ 4'+(TEACH?' หน้าครู':'')+'</p><h1>'+D.title+'</h1><p class="sub">'+D.sub+'</p>'+(TEACH?t:s)+'<p id="er" role="alert" class="err">'+(err||'')+'</p><p class="hcap">ภาพ NASA, ESA, CSA, STScI</p></div></div></div>'; $('.hpic').style.backgroundImage='url('+IMGS.webb+')';
- digits(document.body); const A=past(); $$('[data-r]').forEach(b=>b.onclick=()=>{ const x=A[+b.dataset.r]; TEACH?f(x.room):enter({role:'s',room:x.room,no:x.no,key:x.key}); }); $$('[data-n]').forEach(b=>b.onclick=()=>rename(A[+b.dataset.n]));
+ digits(document.body); const A=past(); $$('[data-r]').forEach(b=>b.onclick=()=>{ const x=A[+b.dataset.r]; TEACH?f(x.room):(enter({role:'s',room:x.room,no:x.no,key:x.key}),window.SEND&&SEND.on&&SEND.hello()); }); $$('[data-n]').forEach(b=>b.onclick=()=>rename(A[+b.dataset.n]));
  function f(r,name){ enter({role:'t',room:r,no:0,key:'t'+r}); if(name){ note({name}); bar(); } big('รหัสห้อง',r,'นักเรียนใส่รหัสนี้กับเลขที่ของตัวเอง',[[S.i?'ไปหน้า '+(S.i+1):'เริ่มหน้าแรก',null]]); }
  if(TEACH){ $('#nr').onclick=()=>{ const c=getc('gr','cl'); if(c.er) return $('#er').textContent=c.er; const L=past(),was=L.find(x=>x.name===c.n),mk=()=>{ let r; do r=D.room(1000+Math.floor(Math.random()*9000)); while(L.some(x=>x.room===r)); f(r,c.n); };
   if(was) return big(c.n+' เคยสอนแล้ว',was.room,'ถ้าเป็นคาบถัดไป|ให้สอนต่อ|ด้วยรหัสเดิม งานของนักเรียนจะอยู่ครบ',[['ขอรหัสใหม่',mk],['สอนต่อห้องเดิม',()=>f(was.room)]]); mk(); }; if(!seen) pull().then(n=>{ if(n&&!S&&!$('.dlg')&&!$('#gr').value&&!$('#cl').value) login(err,true); }); return; }
- const go_=()=>{ const r=$('#rm').value.trim(),n=+$('#no').value; if(!D.isRoom(r)) return $('#er').textContent='รหัสห้องไม่ถูก ลองดูบนจออีกครั้ง'; const c=getc('gr','cl'); if(c.er) return $('#er').textContent=c.er; if(!(n>=1&&n<=60)) return $('#er').textContent='ใส่เลขที่ 1 ถึง 60'; enter({role:'s',room:r,no:n,key:r+'-'+n}); note({name:c.n}); bar(); }; $('#in').onclick=go_; $('#no').onkeydown=e=>{ if(e.key==='Enter') go_(); }; }
+ const go_=()=>{ const r=$('#rm').value.trim(),n=+$('#no').value; if(!D.isRoom(r)) return $('#er').textContent='รหัสห้องไม่ถูก ลองดูบนจออีกครั้ง'; const c=getc('gr','cl'); if(c.er) return $('#er').textContent=c.er; if(!(n>=1&&n<=60)) return $('#er').textContent='ใส่เลขที่ 1 ถึง 60'; enter({role:'s',room:r,no:n,key:r+'-'+n}); note({name:c.n}); bar(); if(window.SEND&&SEND.on) SEND.hello(); }; $('#in').onclick=go_; $('#no').onkeydown=e=>{ if(e.key==='Enter') go_(); }; }
 function big(t,code,sub,bt){ const d=document.createElement('div'); d.className='dlg'; d.htm='<div class="box bigc" role="dialog" aria-modal="true" aria-label="'+esc(t)+'"><h2>'+t+'</h2><div class="cnum">'+code+'</div><p>'+sub+'</p><p>'+bt.map((b,i)=>'<button data-b="'+i+'"'+(i===bt.length-1?' class="go"':'')+'>'+b[0]+'</button>').join(' ')+'</p></div>'; document.body.append(d); $$('[data-b]',d).forEach((x,i)=>x.onclick=()=>{ d.remove(); if(bt[i][1]) bt[i][1](); }); $$('[data-b]',d).pop().focus(); }
 function enter(m){ me=m; LS.set(ME,m); S=LS.get(m.key)||{i:0,top:0,pg:{},v:{},txt:{}}; from=Date.now(); codes=D.codes(m.room); note(); shell(); }
 function shell(){ document.body.htm='<header><b id="pg"></b><div class="dots" id="dots"></div><button id="bk">'+ic('book')+'สมุดคำศัพท์ <b id="vn"></b></button></header><main id="m"></main><footer><button id="pv">'+ic('back')+'ย้อนกลับ</button><span class="sp"></span><span id="info" class="soft"></span>'+(TEACH?'<button id="rc">รหัสหน้านี้</button><button id="hs"></button><button id="dt">สรุปผล</button>':window.SEND&&SEND.on?'<button id="sd"></button>':'')+'<button id="ex">'+(TEACH?'ออก':'เปลี่ยนห้อง')+'</button><button class="go" id="nx">หน้าต่อไป</button></footer>';
@@ -835,8 +835,8 @@ return {run,done}; })();
 </script><script>/* ส่งงานให้ครู (ไฟล์นักเรียนบนเว็บเท่านั้น) · ระหว่างเรียนเก็บในเครื่อง ส่งเมื่อเด็กกดเอง
    หนึ่งเอกสารต่อบัญชี+ห้อง+เลขที่ ที่ Firestore class_work · ส่งซ้ำทับของเดิมโดยไม่ทิ้งหน้าที่เคยทำจบจากเครื่องอื่น */
 window.SEND=(function(){ "use strict";
-const {$,esc,save}=BK,LESSON='astro-m1-universe',on=/^http/.test(location.protocol); let user=null,known=false,busy=false,ld=null;
-function boot(){ if(ld) return ld; ld=new Promise(ok=>{ const s=document.createElement('script'); s.src='/drill/assets/auth.js'; s.onload=()=>{ KPAUTH.onChange(u=>{ user=u; known=true; if($('#sdl')&&!busy) show(); }); ok(true); }; s.onerror=()=>{ s.remove(); ld=null; ok(false); }; document.head.append(s); }); return ld; }
+const {$,esc,save}=BK,LESSON='astro-m1-universe',on=/^http/.test(location.protocol); let first=false,user=null,known=false,busy=false,ld=null;
+function boot(){ if(ld) return ld; ld=new Promise(ok=>{ const s=document.createElement('script'); s.src='/drill/assets/auth.js'; s.onload=()=>{ KPAUTH.onChange(u=>{ user=u; known=true; if($('#sdl')&&!busy) (first?hi:show)(); }); ok(true); }; s.onerror=()=>{ s.remove(); ld=null; ok(false); }; document.head.append(s); }); return ld; }
 if(on) boot();
 /* ลายนิ้วมือของงาน ใช้ดูว่ามีอะไรเพิ่มหลังส่งหรือยัง ไม่นับเวลา */
 const mark=()=>{ const S=BK.S(),t=JSON.stringify([S.pg,S.txt,S.v],(k,v)=>k==='ms'?undefined:v); let h=5381; for(let i=0;i<t.length;i++) h=(h*33^t.charCodeAt(i))>>>0; return h; };
@@ -847,7 +847,7 @@ const why=e=>{ const c=e&&e.code; return c==='permission-denied'?'ครูย�
 const when=t=>new Date(t).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' น.';
 const state=()=>{ const s=BK.S().sent; return !s?'':s.h===mark()?'ok':'more'; };
 function btn(){ const b=$('#sd'); if(b) b.htm=state()==='ok'?ic('check')+'ส่งแล้ว':ic('send')+'ส่งงาน'; }
-function show(er){ let d=$('#sdl'); if(!d){ d=document.createElement('div'); d.className='dlg'; d.id='sdl'; document.body.append(d); }
+function show(er){ first=false; let d=$('#sdl'); if(!d){ d=document.createElement('div'); d.className='dlg'; d.id='sdl'; document.body.append(d); }
  const me=BK.me(),S=BK.S(),s=S.sent,n=D9.pages.filter(p=>(S.pg[p.id]||{}).done).length,fb=known&&window.firebase&&window.firebase.firestore,x='<button id="sx">ปิด</button> ';
  const top='<h2>ส่งงานให้ครู</h2><p><b>'+esc(BK.name()||'ห้อง '+me.room)+' เลขที่ '+me.no+'</b><br>ทำจบแล้ว '+n+' จาก '+D9.pages.length+' หน้า</p>'+(s?'<p class="got">ส่งล่าสุด '+when(s.at)+(state()==='more'?'|มีงานเพิ่มหลังจากนั้น กดส่งอีกครั้งได้':'')+'</p>':'');
  let b; if(!BK.name()) b='<p>ยังไม่ได้ใส่ชั้นและห้อง |กดเปลี่ยนห้อง |แล้วเข้าใหม่ด้วยรหัสเดิม งานจะยังอยู่ครบ</p><p>'+x+'</p>';
@@ -865,8 +865,20 @@ function show(er){ let d=$('#sdl'); if(!d){ d=document.createElement('div'); d.c
    await lim(r.set({uid:u.uid,name:String(u.displayName||'').slice(0,100),lesson:LESSON,room:m.room,cls,no:m.no,s:JSON.stringify(w),at:F.FieldValue.serverTimestamp()}));
    if(BK.S()&&BK.me().key===m.key){ BK.S().sent={at:Date.now(),h}; save(); } }catch(e){ er=why(e); }
   busy=false; if(BK.S()){ btn(); show(er); if(!er) { $('#sm9').className='got'; $('#sm9').textContent='ส่งถึงครูแล้ว'; } } }; }
+/* ขั้นล็อกอินหลังเข้าห้อง ข้ามได้เสมอ เน็ตไม่มีก็เริ่มเรียนได้ · ล็อกอินค้างอยู่แล้วให้เช็กชื่อก่อน เผื่อใช้เครื่องร่วมกัน */
+function hi(off){ first=true; let d=$('#sdl'); if(!d){ d=document.createElement('div'); d.className='dlg'; d.id='sdl'; document.body.append(d); }
+ const fb=known&&window.firebase&&window.firebase.firestore,skip='<button id="hs9">ข้ามไปก่อน</button> '; let h,b;
+ if(user){ h='เช็กชื่อก่อนเริ่ม'; b='<p>เครื่องนี้ล็อกอินในชื่อ<br><b>'+esc(user.displayName||user.email||'')+'</b></p><p class="sbs"><button id="so">ไม่ใช่บัญชีฉัน</button> <button class="go" id="hs9">ใช่ เริ่มเรียน</button></p>'; }
+ else if(off===true||navigator.onLine===false||(known&&!fb)){ h='ตอนนี้ต่อเน็ตไม่ได้'; b='<p>เริ่มเรียนก่อนได้เลย |แล้วค่อยล็อกอินตอนส่งงาน</p><p class="sbs"><button class="go" id="hs9">เริ่มเรียน</button></p>'; }
+ else if(!known){ h='ล็อกอินก่อนเริ่มเรียน'; b='<p>กำลังต่อระบบล็อกอิน</p><p class="sbs">'+skip+'</p>'; }
+ else { h='ล็อกอินก่อนเริ่มเรียน'; b='<p>ล็อกอินไว้ตอนนี้ |ท้ายคาบจะได้กดส่งงานได้เลย</p><p class="soft">ข้ามได้ แล้วค่อยล็อกอินตอนส่งงาน</p><p class="sbs">'+skip+'<button class="go" id="sg">ล็อกอินด้วย Google</button></p>'; }
+ d.htm='<div class="box" role="dialog" aria-modal="true" aria-label="ล็อกอินก่อนเริ่มเรียน"><h2>'+h+'</h2>'+b+'<p id="sm9" role="status" class="err"></p></div>';
+ const say=t=>{ const m=$('#sm9'); if(m) m.textContent=t; }; $('#hs9').onclick=()=>{ first=false; d.remove(); };
+ if($('#sg')) $('#sg').onclick=()=>{ say('กำลังเปิดหน้าล็อกอิน'); KPAUTH.loginGoogle().catch(e=>say(e.message)); };
+ if($('#so')) $('#so').onclick=()=>KPAUTH.logout().catch(()=>say('ออกจากบัญชีไม่ได้ ลองอีกครั้ง')); }
+const hello=()=>{ hi(); boot().then(ok=>{ if(!ok&&first&&$('#sdl')) hi(true); }); };
 const open=()=>{ show(); boot().then(ok=>{ if(!ok){ known=true; show(); known=false; } }); };
-return {on,open,btn,merge}; })();
+return {on,open,btn,merge,hello}; })();
 </script><script>/* หน้าตาและของเล่นของแต่ละหน้า */
 window.PAGES=(function(){ "use strict";
 const {$,$$,esc,save,count,seen}=BK,wd=(k,t)=>'<button class="wd" data-w="'+k+'">'+(t||D9.vocab[k][1])+'</button>';
