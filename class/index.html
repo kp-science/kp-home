@@ -40,6 +40,8 @@ a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 @media(max-width:640px){.list a{grid-template-columns:30px minmax(0,1fr);padding:18px;background-size:cover}.list i{grid-column:2;justify-self:start}.off{grid-template-columns:44px minmax(0,1fr)}}
 footer{padding:22px 0 32px;background:var(--bg);color:var(--ink2);font-size:13px}
 @media(max-width:640px){.wrap{padding-inline:16px}.top{gap:14px}}
+footer .tc{display:inline-block;margin-left:14px;padding:10px 0}
+footer .tc:hover{text-decoration:underline}
 </style>
 </head>
 <body>
@@ -58,7 +60,7 @@ footer{padding:22px 0 32px;background:var(--bg);color:var(--ink2);font-size:13px
     <li class="off"><b>9</b><span><strong>เทคโนโลยีอวกาศ</strong><em>ยังไม่เปิด</em></span></li>
   </ol>
 </main>
-<footer><div class="wrap">© KP Science</div></footer>
+<footer><div class="wrap">© KP Science <a class="tc" href="/class/teacher/">สำหรับครู</a></div></footer>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/class/sw.js',{scope:'/class/'}).catch(()=>{});</script>
 </body>
 </html>

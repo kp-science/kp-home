@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>หน้าครู · ห้องเรียน KP Science</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d1d1f;--ink2:#6e6e73;--blue:#0071e3;--line:#d2d2d7;--font:-apple-system,BlinkMacSystemFont,"IBM Plex Sans Thai","Segoe UI",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+[hidden]{display:none!important}
+body{background:#fff;color:var(--ink);font:400 17px/1.55 var(--font)}
+main,header{max-width:760px;margin:0 auto;padding-inline:20px}
+header{display:flex;align-items:center;height:56px}
+header a{color:#0066cc;font-weight:600;text-decoration:none;padding:10px 0}
+h1{margin:clamp(20px,4vw,44px) 0 6px;font:700 clamp(36px,5vw,56px)/1.3 var(--font)}
+p{color:var(--ink2);text-wrap:pretty}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+button,.pick{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border:0;border-radius:980px;background:#f0f0f3;color:var(--ink);font:600 17px/1.3 var(--font);cursor:pointer}
+.main{background:var(--blue);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,.pick:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+.pick input{position:absolute;opacity:0;width:1px;height:1px}
+section{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
+h2{font:700 26px/1.4 var(--font)}
+#msg{margin-top:18px;color:var(--ink);font-weight:600}
+</style>
+</head>
+<body>
+<header><a href="/class/">ห้องเรียน</a></header>
+<main>
+  <h1>หน้าครู</h1>
+  <p id="who">กำลังตรวจบัญชี</p>
+  <div class="row"><button class="main" id="in" hidden>เข้าสู่ระบบด้วย Google</button><button id="out" hidden>ออกจากระบบ</button></div>
+  <section id="box" hidden>
+    <h2>กำเนิดเอกภพ</h2>
+    <p id="ver"></p>
+    <div class="row"><button class="main" id="open" hidden>เปิดหน้าครู</button><label class="pick"><span id="upl">เลือกไฟล์ครูจากเครื่อง</span><input type="file" id="file" accept=".html,text/html"></label></div>
+  </section>
+  <p id="msg" role="status"></p>
+</main>
+<script src="/drill/assets/auth.js"></script>
+<script>
+/* หน้านี้ไม่มีเฉลยอยู่ในโค้ด ตัวไฟล์ครูอยู่ใน Firestore /class_private ซึ่งกฎฐานข้อมูลให้อ่านเขียนได้เฉพาะแอดมิน
+   บัญชีอื่นแม้แก้หน้านี้ในเบราว์เซอร์ก็อ่านไม่ได้ เพราะเซิร์ฟเวอร์เป็นผู้ปฏิเสธ */
+(function(){
+'use strict';
+const $=i=>document.getElementById(i), ID='astro-m1-universe', PART=700000;
+let now=0;
+const say=t=>{ $('msg').textContent=t||''; }, col=()=>window.firebase.firestore().collection('class_private');
+const pipe=(b,s)=>new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer();
+const why=e=>e&&e.code==='permission-denied'?'บัญชีนี้ไม่มีสิทธิ์เปิดหน้าครู':e&&e.code==='unavailable'?'ต่อเน็ตไม่ได้ ใช้ไฟล์ครูในเครื่องไปก่อน':'ทำไม่สำเร็จ '+((e&&e.message)||'');
+function meta(m){ $('open').hidden=!m; $('upl').textContent=m?'อัปเดตไฟล์ครู':'เลือกไฟล์ครูจากเครื่อง'; $('ver').textContent=m?'ไฟล์ล่าสุด '+new Date(m.at).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'})+' น.':'ยังไม่มีไฟล์ครูบนเว็บ'; }
+KPAUTH.onChange(async u=>{
+  const me=++now; $('box').hidden=true; say(''); $('in').hidden=!!u; $('out').hidden=!u; $('who').textContent=u?(u.email||''):'เปิดได้เฉพาะบัญชีแอดมิน';
+  if(!u){ if(!window.firebase) say('โหลดระบบล็อกอินไม่ได้ ใช้ไฟล์ครูในเครื่องไปก่อน'); return; }
+  try{ const d=await col().doc(ID).get({source:'server'}); if(me!==now) return; meta(d.exists?d.data():null); $('box').hidden=false; }
+  catch(e){ if(me===now) say(why(e)); }
+});
+$('in').onclick=()=>KPAUTH.loginGoogle().catch(e=>say(e.message));
+$('out').onclick=()=>KPAUTH.logout();
+$('open').onclick=async()=>{
+  $('open').disabled=true; say('กำลังเปิด');
+  try{
+    const m=(await col().doc(ID).get({source:'server'})).data();
+    const ps=await Promise.all(Array.from({length:m.n},(_,i)=>col().doc(ID+'.'+m.at+'.'+i).get({source:'server'})));
+    const html=new TextDecoder().decode(await pipe(new Blob(ps.map(p=>p.data().b.toUint8Array())),new DecompressionStream('gzip')));
+    if(html.length!==m.len) throw new Error('ไฟล์มาไม่ครบ ลองใหม่อีกครั้ง');
+    document.open(); document.write(html); document.close();
+  }catch(e){ say(why(e)); $('open').disabled=false; }
+};
+$('file').onchange=async()=>{
+  const f=$('file').files[0]; $('file').value=''; if(!f) return; say('กำลังส่งขึ้น');
+  try{
+    const html=await f.text(); if(!html.includes('window.ROLE="t"')) return say('ไฟล์นี้ไม่ใช่ไฟล์ครู เลือกไฟล์ที่ชื่อลงท้ายว่า ครู');
+    const z=new Uint8Array(await pipe(html,new CompressionStream('gzip'))), at=Date.now(), n=Math.ceil(z.length/PART);
+    const db=window.firebase.firestore(), old=(await col().doc(ID).get({source:'server'})).data(), w=db.batch();
+    for(let i=0;i<n;i++) w.set(col().doc(ID+'.'+at+'.'+i),{b:window.firebase.firestore.Blob.fromUint8Array(z.slice(i*PART,(i+1)*PART))});
+    const m={at,n,len:html.length}; w.set(col().doc(ID),m); if(old) for(let i=0;i<old.n;i++) w.delete(col().doc(ID+'.'+old.at+'.'+i));
+    await w.commit(); meta(m); say('ส่งขึ้นแล้ว');
+  }catch(e){ say(why(e)); }
+};
+})();
+</script>
+</body>
+</html>
