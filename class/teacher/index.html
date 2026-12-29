@@ -3,37 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หน้าครู · KP Science</title>
 <meta name="robots" content="noindex">
-<title>หน้าครู · ห้องเรียน KP Science</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1d1d1f;--ink2:#6e6e73;--blue:#0071e3;--line:#d2d2d7;--font:-apple-system,BlinkMacSystemFont,"IBM Plex Sans Thai","Segoe UI",sans-serif}
+:root{--ink:#1d1d1f;--ink2:#6e6e73;--bg:#f5f5f7;--blue:#0071e3;--link:#0066cc;--line:#d2d2d7;--font:-apple-system,BlinkMacSystemFont,"IBM Plex Sans Thai","Segoe UI",sans-serif}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
-body{background:#fff;color:var(--ink);font:400 17px/1.55 var(--font)}
-main,header{max-width:760px;margin:0 auto;padding-inline:20px}
-header{display:flex;align-items:center;height:56px}
-header a{color:#0066cc;font-weight:600;text-decoration:none;padding:10px 0}
-h1{margin:clamp(20px,4vw,44px) 0 6px;font:700 clamp(36px,5vw,56px)/1.3 var(--font)}
-p{color:var(--ink2);text-wrap:pretty}
-.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:980px;font:600 17px/1.3 var(--font);text-decoration:none}
-.main{background:var(--blue);color:#fff}
+body{background:#fff;color:var(--ink);font:400 17px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:28px}
+.top{display:flex;align-items:center;gap:22px;height:56px}
+.brand{display:flex;align-items:center;gap:9px;margin-right:auto;font-weight:600;font-size:16px}
+.mark{display:grid;place-items:center;width:26px;height:26px;border-radius:7px;background:var(--ink);color:#fff;font:700 11px/1 var(--font)}
+.top>a:not(.brand){display:inline-flex;align-items:center;min-height:44px;font-size:14px;color:#424245}
+.nb{white-space:nowrap}
 a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-section{margin-top:26px;padding-top:22px;border-top:1px solid var(--line)}
-h2{font:700 26px/1.4 var(--font)}
+.hd{padding-block:clamp(28px,4vw,56px) clamp(22px,3vw,36px)}
+.hd small{display:block;font-size:18px;color:var(--ink2)}
+.hd h1{font:700 clamp(36px,4.6vw,56px)/1.3 var(--font)}
+.hd p{color:var(--ink2);font-size:19px}
+.h2{padding-top:clamp(8px,1.5vw,18px)}
+[hidden]{display:none!important}
+em{font-style:normal}
+.subs{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:24px;padding-bottom:clamp(48px,7vw,96px)}
+.subs a{display:block;height:100%;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.subs a:hover{border-color:var(--ink2)}
+.subs .pic{display:block;height:190px;background:#0d1020 center/cover}
+.subs .tx{display:block;padding:18px 20px 22px}
+.subs strong{display:block;font:700 26px/1.4 var(--font)}
+.subs em{color:var(--ink2)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin-top:10px;color:var(--link);font-weight:600}
+.back:hover{text-decoration:underline}
+.btn,button,.btn2{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border:0;border-radius:980px;background:#f0f0f3;color:var(--ink);font:600 17px/1.3 var(--font);white-space:nowrap;cursor:pointer}
+.btn{background:var(--blue);color:#fff}
+.btn:hover{background:#0077ed}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.list{list-style:none}
+.list li{border-top:1px solid var(--line)}
+.list li:last-child{border-bottom:1px solid var(--line)}
+.off,.on{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;min-height:72px;padding:12px 4px}
+.list b{font:700 22px/1.3 var(--font)}
+.list h2{font:500 20px/1.45 var(--font)}
+.list em{font-size:15px;color:var(--ink2)}
+.off b,.off h2{color:var(--ink2);font-weight:500}
+.list .on{position:relative;isolation:isolate;overflow:hidden;min-height:170px;margin-block:10px;padding:22px 26px;border:0;border-radius:12px;background:#0d1020;color:#fff}
+.ph{position:absolute;z-index:-1;inset:0 0 0 38%;background:#0d1020 center/cover}
+.ph::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0d1020,rgba(13,16,32,.35))}
+.on h2{font:700 clamp(28px,3.2vw,38px)/1.35 var(--font)}
+.on em{color:#d9dcec;font-size:17px}
+.two{display:flex;flex-wrap:wrap;gap:12px}
+.alt,.alt:hover{background:#fff;color:var(--ink)}
+.on .btn:focus-visible{outline-color:#fff}
+.cr{margin-top:8px;color:var(--ink2);font-size:13px}
+.how{padding-block:clamp(40px,5vw,72px)}
+.how h2{margin-bottom:14px;font:700 clamp(26px,3vw,34px)/1.35 var(--font)}
+.how ol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 32px;list-style-position:inside}
+.how li{padding-top:14px;border-top:1px solid var(--line)}
+.how li::marker{font-weight:700}
+.next{margin-top:26px}
+.next a{display:inline-block;padding:9px 0;color:var(--link);font-weight:600}
+.next a:hover{text-decoration:underline}
+.ts{padding-bottom:36px}
+.ts>h2{margin-bottom:8px;font:700 26px/1.4 var(--font)}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px 20px;padding:18px 0;border-top:1px solid var(--line)}
+.ts .tr:last-child{border-bottom:1px solid var(--line)}
+.tr h3{font:600 21px/1.45 var(--font)}
+.tr em,.no{color:var(--ink2);font-size:15px}
+.tb{display:flex;flex-wrap:wrap;gap:10px}.lf{margin-top:14px}
+.st{padding:4px 14px;border-radius:980px;background:#f0f0f3;color:#424245;font-size:15px;white-space:nowrap}
+.st.on{display:inline;min-height:0;background:#dff3e4;color:#0b5a26}
+.er{grid-column:1/-1;color:#b3261e;font-size:15px}.er:empty{display:none}
+@media(max-width:860px){.tr{grid-template-columns:minmax(0,1fr) auto}.tr .tb{grid-column:1/-1}}
+@media(max-width:700px){.list .on{grid-template-columns:32px minmax(0,1fr);padding:20px 18px}.on .two{grid-column:1/-1}.ph{inset:0}.ph::after{background:rgba(13,16,32,.72)}.off{grid-template-columns:44px minmax(0,1fr)}.how ol{grid-template-columns:minmax(0,1fr)}}
+footer{padding:22px 0 32px;background:var(--bg);color:var(--ink2);font-size:13px}
+@media(max-width:640px){.wrap{padding-inline:16px}.top{gap:14px}}
+footer .tc{display:inline-block;margin-left:14px;padding:10px 0}
+footer .tc:hover{text-decoration:underline}
 </style>
 </head>
 <body>
-<header><a href="/class/">ห้องเรียน</a></header>
-<main>
-  <h1>หน้าครู</h1>
-  <p>เลือกเรื่องที่จะสอน แล้วล็อกอินด้วยบัญชีแอดมิน</p>
-  <section>
-    <h2>กำเนิดเอกภพ</h2>
-    <p>ดาราศาสตร์ ม.1 หน่วยที่ 4 จำนวน 8 หน้า เรียน 2 คาบ</p>
-    <div class="row"><a class="main btn" href="/class/teacher/universe/">เปิดหน้าครู</a></div>
+<header class="wrap top"><a class="brand" href="/"><span class="mark" aria-hidden="true">KP</span>KP Science</a><a href="/class/">ห้องเรียน</a></header>
+<main class="wrap">
+  <div class="hd h2"><h1>หน้าครู</h1><p id="who">กำลังตรวจบัญชี</p><div class="tb lf"><button id="in" class="btn" hidden>ล็อกอินด้วย Google</button><button id="out" hidden>ออกจากระบบ</button></div></div>
+  <section class="ts"><h2>ดาราศาสตร์ ม.1</h2>
+    <div class="tr" data-l="astro-m1-universe"><div class="nm"><h3>กำเนิดเอกภพ</h3><em class="rm">หน่วยที่ 4</em></div><span class="st" hidden></span><div class="tb"><button class="fl" hidden></button><a class="btn2 sm" href="/class/teacher/universe/#sum" hidden>สรุปผล</a><a class="btn" href="/class/teacher/universe/">เริ่มสอน</a></div><p class="er" role="status"></p></div>
   </section>
+
 </main>
+<footer><div class="wrap">© KP Science</div></footer>
+<script src="/drill/assets/auth.js"></script>
+<script>
+/* หน้ารวมของครู: สถานะ ห้องล่าสุด และสวิตช์คอร์สของทุกเรื่อง ขึ้นหลังล็อกอินแอดมินเท่านั้น เซิร์ฟเวอร์เป็นผู้ปฏิเสธบัญชีอื่น
+   ปุ่มเริ่มสอนกดได้เสมอ เพราะหน้าครูแต่ละเรื่องมีด่านล็อกอินของตัวเอง และเปิดได้ตอนเน็ตหลุด */
+(function(){ 'use strict';
+const $=q=>document.querySelector(q),R=[...document.querySelectorAll('.tr')].map(el=>({el,id:el.dataset.l,base:el.querySelector('.rm').textContent,on:null,busy:false})); let un=[],seq=0;
+const col=n=>window.firebase.firestore().collection(n),lim=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'slow'}),15000))]);
+function draw(r){ const q=s=>r.el.querySelector(s),k=r.on!==null; q('.st').hidden=q('.fl').hidden=q('.sm').hidden=!k; if(!k) return; q('.st').textContent=r.on?'เรียนเองเปิดอยู่':'เรียนเองปิดอยู่'; q('.st').classList.toggle('on',r.on); q('.fl').textContent=r.on?'ปิดคอร์ส':'เปิดคอร์ส'; q('.fl').disabled=r.busy; }
+const say=(r,t)=>{ r.el.querySelector('.er').textContent=t; };
+function clear(){ un.forEach(f=>f()); un=[]; R.forEach(r=>{ r.on=null; r.el.querySelector('.rm').textContent=r.base; say(r,''); draw(r); }); }
+if(!window.KPAUTH){ $('#who').textContent='ต่อเน็ตไม่ได้ ยังกดเริ่มสอนได้ ถ้าเครื่องนี้เคยเปิดแล้ว'; return; }
+KPAUTH.onChange(async u=>{ const me=++seq; clear(); $('#in').hidden=!!u; $('#out').hidden=!u; if(!window.firebase||!window.firebase.firestore){ $('#in').hidden=true; $('#who').textContent='ต่อเน็ตไม่ได้ ยังกดเริ่มสอนได้ ถ้าเครื่องนี้เคยเปิดแล้ว'; return; }
+ if(!u){ $('#who').textContent='ล็อกอินด้วยบัญชีแอดมิน เพื่อดูสถานะและเปิดปิดคอร์ส'; return; } $('#who').textContent=u.email||'';
+ for(const r of R) lim(col('class_private').doc(r.id+'-rooms').get({source:'server'})).then(d=>{ if(me!==seq) return; const v=Object.values(d.data()||{}).filter(x=>x&&x.name&&x.at).sort((a,b)=>b.at-a.at)[0]; r.el.querySelector('.rm').textContent=r.base+(v?' ห้องล่าสุด '+String(v.name).slice(0,12):' ยังไม่เคยสอน');
+   un.push(col('class_course').doc(r.id).onSnapshot(s=>{ if(s.metadata.fromCache&&!s.exists) return; r.on=!!(s.exists&&s.data().open===true); draw(r); },()=>say(r,'อ่านสถานะคอร์สไม่ได้'))); })
+  .catch(e=>{ if(me!==seq) return; if(e&&e.code==='permission-denied') $('#who').textContent=(u.email||'')+' บัญชีนี้ไม่มีสิทธิ์ใช้หน้าครู'; else say(r,'ต่อเน็ตไม่ได้ ลองโหลดหน้าใหม่'); }); });
+R.forEach(r=>r.el.querySelector('.fl').onclick=async()=>{ if(r.busy||r.on===null) return; const to=!r.on; r.busy=true; draw(r); say(r,'');
+ try{ const w=window.firebase.firestore().batch(),at=Date.now(); if(to){ const d=(await lim(col('class_private').doc(r.id+'-script').get({source:'server'}))).data(); if(!d) throw {code:'first'}; w.set(col('class_self').doc(r.id),{clips:d.clips||{},at}); } w.set(col('class_course').doc(r.id),{open:to,at}); await lim(w.commit()); }
+ catch(e){ say(r,e&&e.code==='first'?'กดเริ่มสอนเรื่องนี้หนึ่งครั้งก่อน แล้วกลับมาเปิดคอร์ส':e&&e.code==='slow'?'เน็ตช้า รอดูว่าสถานะเปลี่ยนหรือไม่':'เปลี่ยนไม่สำเร็จ เช็กเน็ตแล้วลองอีกครั้ง'); } r.busy=false; draw(r); });
+$('#in').onclick=()=>KPAUTH.loginGoogle().catch(e=>{ $('#who').textContent=e.message; }); $('#out').onclick=()=>KPAUTH.logout().then(()=>{ try{ localStorage.removeItem('kp9bk:script-t'); }catch(e){} }).catch(()=>{ $('#who').textContent='ออกจากระบบไม่สำเร็จ ลองอีกครั้ง'; });
+})();
+</script>
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/class/sw.js',{scope:'/class/'}).catch(()=>{});</script>
 </body>
 </html>

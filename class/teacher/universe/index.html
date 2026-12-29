@@ -570,7 +570,7 @@ const C=window.BK={$,$$,esc,save,clock,S:()=>S,me:()=>me,page,r:()=>rec(page().i
 function selfKey(){ const p=page(),b=$('#pb'); if(SELF&&b&&p.id!=='start'&&rec(p.id).done&&!$('#sk9')) b.insertAdjacentHTML('beforeend',ph('<div class="say" id="sk9"><b>เฉลย</b> '+GAMES.key(p)+'</div>')); }
 const hero=x=>{ document.body.htm='<div class="hero"><div class="hcard"><div class="hpic" role="img" aria-label="กาแล็กซีนับพันจากกล้องเจมส์ เว็บบ์"></div><div class="hin"><p class="st">ดาราศาสตร์ ม.1 หน่วยที่ 4'+(TEACH?' หน้าครู':SELF?' เรียนเอง':'')+'</p><h1>'+D.title+'</h1><p class="sub">'+D.sub+'</p>'+x+'<p id="er" role="alert" class="err"></p><p class="hcap">ภาพ NASA, ESA, CSA, STScI</p></div></div></div>'; $('.hpic').style.backgroundImage='url('+IMGS.webb+')'; };
 /* ---------- เข้าบทเรียน ---------- */
-function login(err,seen){ S=null; me=null; document.body.removeAttribute('data-st'); document.body.classList.remove('mons'); if(SELF) return SELFIN.gate(); if(window.TCH&&!TCH.ok()) return TCH.gate();
+function login(err,seen){ S=null; me=null; document.body.removeAttribute('data-st'); document.body.classList.remove('mons'); if(SELF) return SELFIN.gate(); if(window.TCH){ if(!TCH.ok()) return TCH.gate(); if(location.hash==='#sum') return TCH.pick(); }
  const t='<h2>เริ่มสอน</h2><p>ห้องที่ยังไม่เคยสอน|ให้เริ่มห้องใหม่ คาบถัดไปของห้องเดิม|ให้เลือกจากรายการข้างล่าง</p>'+cls('gr','cl')+'<button class="go" id="nr">เริ่มห้องใหม่</button><p><button id="mo">คอร์สเรียนเอง</button></p>'+list()+(window.TCH?TCH.tools:'');
  const s=''+fld('rm','รหัสห้อง 5 ตัว',5)+'<div class="gc">'+fld('gr','ชั้น ม.',1)+fld('cl','ห้อง',2)+fld('no','เลขที่',2)+'</div><button class="go" id="in">เข้าเรียน</button>'+(window.SEND&&SEND.on?'<p><a class="lk" href="../self/">ไม่มีรหัสห้อง ไปหน้าเรียนเอง</a></p>':'')+list();
  hero(TEACH?t:s); if(err) $('#er').textContent=err;
@@ -621,7 +621,7 @@ function devs(){ const o=[]; try{ for(let i=0;i<localStorage.length;i++){ const 
 const TXK={start:['cat','r1'],two:['b0','q4'],news:['b2','q8'],talk:['chat','peer'],end:['r2']};
 function rows(list){ return list.flatMap(([no,s])=>P.flatMap((p,i)=>{ const r=s.pg[p.id]; if(!r) return []; const g=r.g,j=p.id==='start'?(r.done?{k:'good',t:'เขียนแล้ว',why:''}:{k:'wait',t:'ยังไม่ได้เขียน',why:''}):GUARD.judge(g),f=g.checks[0]; const tx=(TXK[p.id]||[]).filter(k=>s.txt[k]!=null&&s.txt[k]!=='').map(k=>k==='b0'||k==='b2'?(s.txt[k]<3?'เชื่อแนวคิด ก':s.txt[k]>3?'เชื่อแนวคิด ข':'ยังก้ำกึ่ง'):s.txt[k]).join(' / ');
  return [{k:j.k,c:[me.room,no,i+1,Math.round(r.ms/1000),Object.entries(r.c).map(([k,v])=>k+' '+(Array.isArray(v)?v.length:v)).join(', '),p.words.filter(k=>s.v[k]&&s.v[k].ok).length+'/'+p.words.length,g.moves||0,g.checks.length,f?f.ok:'',f?f.n:'',f?f.sec:'',g.gave?1:'',g.conf||'',g.after==null?'':g.after?1:0,j.t,j.why,tx,...READING.row(r)]}]; })); }
-Object.assign(C,{HEAD,rows,devs,draw,name:cname,hero,fld,getc,digits,get:LS.get,set:LS.set,leave:()=>{ save(); login(); },vopen,hasClip:()=>!!vsrc(VIMEO[page().id]),enter:(m,n)=>{ enter(m); if(n){ note({name:n}); bar(); } }}); C.start=()=>{ if(SELF) return SELFIN.start(); const f=()=>{ const m=LS.get(ME); if(m&&m.role===(TEACH?'t':'s')&&D.isRoom(m.room)) enter(m); else login(); }; window.TCH?TCH.start(f):f(); };
+Object.assign(C,{past,pull,when,HEAD,rows,devs,draw,name:cname,hero,fld,getc,digits,get:LS.get,set:LS.set,leave:()=>{ save(); login(); },vopen,hasClip:()=>!!vsrc(VIMEO[page().id]),enter:(m,n)=>{ enter(m); if(n){ note({name:n}); bar(); } }}); C.start=()=>{ if(SELF) return SELFIN.start(); const f=()=>{ const m=LS.get(ME); if(!(window.TCH&&location.hash==='#sum')&&m&&m.role===(TEACH?'t':'s')&&D.isRoom(m.room)) enter(m); else login(); }; window.TCH?TCH.start(f):f(); };
 addEventListener('pagehide',()=>{ if(S) save(); });
 })();
 </script><script>/* เกมกลาง ทุกเกมไม่บอกคำตอบทันทีจนลากมั่วให้ครบได้ และเก็บผลรอบแรกไว้เสมอ · เกณฑ์อยู่ใน กันเดา.js */
@@ -936,7 +936,7 @@ async function who(u){ const me=++seq; user=u; if(!fb()){ if(!yes) to('off'); re
  if(yes&&c&&c.uid!==u.uid) lock('wait'); if(!yes) to('wait');
  try{ const s=await lim(doc().get({source:'server'}),15000); if(me!==seq) return; let o=s.exists?s.data():null; if(!o){ o=await old(); if(me!==seq) return; if(o) await lim(doc().set({say:o.say,clips:o.clips,at:Date.now()}),15000); }
   if(!o){ if(!yes){ apply(null); yes=true; edit('ยังไม่มีบทครูบนเว็บ พิมพ์เอง หรือเลือกไฟล์ครูจากเครื่องให้เติมให้ แล้วกดบันทึก'); } return; }
-  if(dirty) return; apply(o); keep(); if(!yes){ yes=true; begin(); } else if(!BK.S()&&$('#nr')&&!$('.dlg')&&!$('#gr').value&&!$('#cl').value) BK.leave(); }
+  if(dirty) return; apply(o); keep(); if(!yes){ yes=true; begin(); } else if(!BK.S()&&$('#sm7')) BK.leave(); else if(!BK.S()&&$('#nr')&&!$('.dlg')&&!$('#gr').value&&!$('#cl').value) BK.leave(); }
  catch(e){ if(me!==seq) return; if(e&&e.code==='permission-denied') return yes?lock('deny'):to('deny'); if(!yes) to('off'); } }
 /* ย้ายจากไฟล์ครูที่เคยนำเข้าแบบเดิม ทำครั้งแรกครั้งเดียว ไฟล์เดิมไม่ถูกลบ */
 function parse(h){ const v=/window\.VIMEO=(\{[^}]*\})/.exec(h),s=[...h.matchAll(/\n say:'([^'\n]*)'/g)].map(m=>m[1]); if(!v||s.length!==D9.pages.length) return null; const o={say:{},clips:JSON.parse(v[1])}; D9.pages.forEach((p,i)=>o.say[p.id]=s[i]); return o; }
@@ -952,7 +952,11 @@ function gate(){ if(yes) return; const re='<p class="sbs"><button class="go" id=
  on('#tr',()=>location.reload()); on('#tl',()=>{ say('กำลังเปิดหน้าล็อกอิน'); KPAUTH.loginGoogle().catch(e=>say(e.message)); }); on('#to',out); }
 function out(){ const e=$('#er'); if(!window.KPAUTH||!fb()){ return lock('off'); } KPAUTH.logout().then(()=>{ if(yes) lock('login'); }).catch(()=>{ if(e) e.textContent='ออกจากระบบไม่สำเร็จ ลองอีกครั้ง'; }); }
 /* ปุ่มเพิ่มในหน้าเริ่มสอน */
-const tools='<p><button id="ed">แก้บทครูและคลิป</button> <button id="lo">ออกจากระบบ</button></p>';
+const tools='<p><button id="ed">แก้บทครูและคลิป</button> <button id="lo">ออกจากระบบ</button></p><p><a class="lk" href="/class/teacher/">หน้ารวมของครู</a></p>';
+/* มาจากปุ่มสรุปผลในหน้ารวม (#sum): เลือกห้องแล้วเปิดสรุปผลเลย */
+function pick(again){ const A=BK.past(); BK.hero('<div id="sm7"><h2>ดูสรุปผลห้องไหน</h2>'+(A.length?'<div class="rl">'+A.map((x,q)=>'<div><button class="rb" data-p="'+q+'"><b>'+(x.name?esc(x.name):'ห้อง '+x.room)+'</b><span><i>รหัส '+x.room+'</i> <i>'+BK.when(x.at)+'</i></span></button></div>').join('')+'</div>':'<p>ยังไม่มีห้องที่เคยสอน</p>')+'<p><button id="s0">กลุ่มเรียนเอง</button> <button id="s9">ไปหน้าเริ่มสอน</button></p></div><p><a class="lk" href="/class/teacher/">หน้ารวมของครู</a></p>');
+ $$('[data-p]').forEach(b=>b.onclick=()=>{ const x=A[+b.dataset.p]; BK.enter({role:'t',room:x.room,no:0,key:x.key}); SUM.open(); }); $('#s0').onclick=()=>{ BK.enter({role:'t',room:'00000',no:0,key:'t00000',self:1},'เรียนเอง'); document.body.classList.add('mons'); SUM.open(); };
+ $('#s9').onclick=()=>{ history.replaceState(null,'',location.pathname); BK.leave(); }; if(!again) BK.pull().then(n=>{ if(n&&!BK.S()&&$('#sm7')) pick(true); }); }
 function wire(){ $('#ed').onclick=()=>edit(''); $('#lo').onclick=out; }
 /* ---------- แก้บทครูและลิงก์คลิป ---------- */
 function edit(t){ dirty=false; document.body.removeAttribute('data-st'); document.body.htm='<header><b>แก้บทครูและคลิป</b><button id="eb">กลับ</button></header><main id="m"><h1>แก้บทครูและคลิป</h1><p>บทครูเห็นเฉพาะครู |ลิงก์คลิปใช้ทั้งหน้าครู|และคอร์สเรียนเอง</p>'+
@@ -966,7 +970,7 @@ function edit(t){ dirty=false; document.body.removeAttribute('data-st'); documen
   if(!fb()||!user) return say('ต้องต่อเน็ตก่อนจึงบันทึกได้'); const b=$('#es'); b.disabled=true; say('กำลังบันทึก'); const at=Date.now(),w=window.firebase.firestore().batch(),clips={}; for(const k in o.clips) if(o.clips[k]) clips[k]=o.clips[k]; w.set(doc(),{say:o.say,clips,at}); w.set(col('class_self').doc(ID),{clips,at});
   try{ await lim(w.commit(),15000); apply(o); keep(); dirty=false; say('บันทึกแล้ว'); }catch(e){ say(e&&e.code==='permission-denied'?'บัญชีนี้บันทึกไม่ได้':'บันทึกไม่สำเร็จ เช็กเน็ตแล้วลองอีกครั้ง ที่แก้ยังอยู่ในหน้านี้'); } b.disabled=false; }; }
 addEventListener('beforeunload',e=>{ if(dirty) e.preventDefault(); });
-return {start,gate,ok:()=>yes,tools,wire}; })();
+return {start,gate,ok:()=>yes,tools,wire,pick}; })();
 </script><script>/* หน้าตาและของเล่นของแต่ละหน้า */
 window.PAGES=(function(){ "use strict";
 const {$,$$,esc,save,count,seen}=BK,wd=(k,t)=>'<button class="wd" data-w="'+k+'">'+(t||D9.vocab[k][1])+'</button>';
