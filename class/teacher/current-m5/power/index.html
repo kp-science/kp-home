@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>กำลังไฟฟ้าและพลังงานในวงจร</title>
+<style>
+:root{color-scheme:light;--k:#24313F;--bl:#1D4E89;--gr:#0F766E;--or:#C2410C;--bg:#EEF2F6;--ln:#C5CED8}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--k);font:17px/1.45 Sarabun,"Noto Sans Thai",Thonburi,"Leelawadee UI",Tahoma,sans-serif;display:flex;flex-direction:column;min-height:100dvh;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #E9A23B;outline-offset:2px}
+header{padding:10px 16px 8px;display:flex;flex-direction:column;gap:6px}
+h1{font-size:22px;line-height:1.2;margin:0;color:var(--bl)}
+#lv{display:flex;flex-direction:column;gap:6px}#lv div{display:flex;flex-wrap:wrap;gap:4px}
+#lv button{width:36px;height:36px;border:1.5px solid var(--ln);background:#fff;border-radius:6px;padding:0;font-variant-numeric:tabular-nums}
+#lv .g{width:auto;padding:0 10px;font-size:15px}#lv .g small{font-size:13px;opacity:.8}#lv .g[aria-pressed=true]{background:#DCE6F1;border-color:var(--bl);color:var(--bl);font-weight:700}#lv .ok{background:#DDF0ED;border-color:var(--gr);color:var(--gr);font-weight:700}#lv [aria-current=true]{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:12px;padding:0 16px 14px}
+#board{display:flex;flex-direction:column;min-height:0;background:#fff;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+#top{padding:8px 14px 0}#top b{font-size:18px}#top p{margin:2px 0 0;font-size:18px}
+svg{flex:1 1 300px;min-height:200px;width:100%;display:block}svg text{font-family:inherit}svg .hit{cursor:pointer}
+#msg{min-height:50px;padding:10px 14px;border-top:1px solid var(--ln);display:flex;align-items:center;gap:12px}
+#msg.bad{background:#FCEBE3;color:#8F2D07;font-weight:700}#msg.good{background:#DDF0ED;color:#0A554F;font-weight:700}
+#msg button{margin-left:auto;flex:none}
+#bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--ln)}
+.b{min-height:46px;padding:6px 16px;border:1.5px solid var(--ln);background:#fff;border-radius:6px}.b:disabled{opacity:.42;cursor:default}
+#logs{max-height:112px;overflow:auto;border-top:1px solid var(--ln);padding:4px 14px}#logs h2{font-size:15px;margin:2px 0}
+ol{list-style:none;margin:0;padding:0}li{padding:2px 0;font-variant-numeric:tabular-nums}li b{margin-right:10px}li span{font-size:15px;color:#4B5A69}
+aside{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--ln);font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--ln);text-align:center;padding:0;height:40px}th{font-size:16px;background:#F5F8FB}tbody th{padding:2px 4px;line-height:1.15;cursor:pointer}tbody th small{display:block;font-weight:400;font-size:12px}
+td button{width:100%;height:40px;border:0;background:#fff}td .giv{font-weight:700}td .got{color:var(--gr);font-weight:700;background:#EAF6F4}td .tg{box-shadow:inset 0 0 0 3px #E58A5B;color:var(--or);font-weight:700}td .got.tg{color:var(--gr)}td .on{background:#FFE9BD}td .hn{background:#EFE6FA}tr.cur th{background:#FFE9BD}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pad output{grid-column:1/-1;min-height:46px;background:#fff;border:2px solid var(--bl);border-radius:6px;font-size:21px;padding:6px 12px;font-variant-numeric:tabular-nums}
+#pad button{height:46px;border:1.5px solid var(--ln);background:#fff;border-radius:6px;font-size:20px}#pad .go{grid-row:span 2;height:auto;background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700;font-size:18px}
+.b.main{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700;font-size:18px}#act{display:contents}
+#work[hidden]{display:none}#work{border-top:1px solid var(--ln);padding:6px 14px 8px}#work p{margin:0 0 4px;font-size:15px;color:#4B5A69}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:22px;font-variant-numeric:tabular-nums}.eq i{font-style:normal;font-weight:700;padding:0 4px}
+.eq button{min-height:44px;min-width:44px;padding:2px 10px;border:1.5px solid var(--ln);background:#F5F8FB;border-radius:6px;font-size:22px;font-weight:700}.eq .op{font-size:19px;background:#fff}.eq .on{background:#FFE9BD;border-color:#B7791F}.eq .no{background:#FCEBE3;border-color:#C2410C}
+.shake{animation:sh .38s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media(max-width:820px){html,body{height:auto}main{flex:none;grid-template-columns:minmax(0,1fr)}svg{flex:none;aspect-ratio:1000/540}aside{overflow:visible}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+.fr{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.15;font-size:.88em}.fr span+span{border-top:2px solid currentColor}
+#ex th{padding:2px 8px;line-height:1.15;cursor:pointer;text-align:left}#ex th small{font-weight:400;font-size:12px;margin-left:6px}#ex th,#ex td,#ex td button{height:33px}#ex td{min-width:84px}#ex .u{min-width:64px;font-size:14px}#ex .cur th{background:#FFE9BD}#ex .nt{padding:10px 12px;text-align:left;font-size:15px;height:auto}
+.eq .yes{background:#DDF0ED;border-color:var(--gr);color:var(--gr)}.lp{margin-bottom:6px;font-size:18px}.lp b{min-width:64px}.lp button{font-size:17px;font-weight:400}.lp .yes{font-weight:700}
+.lamp td{padding:0 4px}.lamp #th th{font-size:14px;line-height:1.2}[hidden]{display:none!important}
+</style></head><body>
+<header><script src="/nav.js"></script><h1>กำลังไฟฟ้าและพลังงานในวงจร</h1><nav id="lv" aria-label="เลือกข้อ"></nav></header>
+<main><section id="board"><div id="top"><b id="name"></b><p id="q"></p></div>
+<svg id="s" viewBox="0 0 1000 540" role="img" aria-label="วงจรไฟฟ้า"></svg>
+<div id="work" hidden></div><div id="msg" role="status" aria-live="polite"></div>
+<div id="logs"><h2>วิธีคิดที่ทำมาแล้ว</h2><ol id="log"></ol></div>
+<div id="bar"><span id="act"></span><button class="b" id="hint">ขอคำใบ้</button><button class="b" id="undo">ย้อนกลับ</button><button class="b" id="reset">เริ่มใหม่</button></div></section>
+<aside><table><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table><table><tbody id="ex"></tbody></table><div id="pad"></div></aside></main>
+<script>
+/*ENGINE*/
+// ข้อมูลโจทย์ (ตัวเลขทั้งหมดเป็น [ออกแบบ] ไม่ใช้ชุดตัวเลขของข้อเก็บ ข1 เล่ม 14.3)
+// c วงจร: S อนุกรม P ขนาน ตัวเลขคือความต้านทาน L หลอดไฟ r ความต้านทานภายใน k สวิตช์ M มอเตอร์ · V อีเอ็มเอฟหรือความต่างศักย์ของแหล่งกำเนิด · k ค่าที่บอก · f ค่าที่ให้หา
+// x ค่าอื่นที่ใช้ร่วม · e ความสัมพันธ์ของค่าอื่น (ดู XR) · w ตัวที่คิดพลังงาน · s เรื่องของโจทย์ {xN} แทนด้วยค่า
+// ty rank เลือกหลอดที่สว่างที่สุด · cmp เทียบความสว่างก่อนกับหลังสับสวิตช์ โดย sw 1 คือปิดสวิตช์
+const LV=[
+{g:'ตัวเดียว',t:'รู้ ΔV กับ I หากำลังไฟฟ้า',c:'6',V:12,k:'Vt It',f:'Pt'},
+{g:'ตัวเดียว',t:'รู้ ΔV กับ R หากำลังไฟฟ้า',c:'10',V:20,k:'Vt Rt',f:'Pt'},
+{g:'ตัวเดียว',t:'รู้ I กับ R หากำลังไฟฟ้า',c:'5',V:15,k:'It Rt',f:'Pt'},
+{g:'ตัวเดียว',t:'รู้กำลังกับ ΔV หากระแสไฟฟ้า',c:'8',V:24,k:'Pt Vt',f:'It'},
+{g:'ตัวเดียว',t:'รู้กำลังกับ ΔV หาความต้านทาน',c:'9',V:18,k:'Pt Vt',f:'Rt'},
+{g:'ตัวเดียว',t:'รู้กำลังกับ R หาความต่างศักย์',c:'20',V:30,k:'Pt Rt',f:'Vt'},
+{g:'ตัวเดียว',t:'รู้กำลังกับ R หากระแสไฟฟ้า',c:'12',V:6,k:'Pt Rt',f:'It'},
+{g:'ตัวเดียว',t:'พลังงานไฟฟ้าใน 5 นาที',c:'12',V:24,k:'Vt Rt xN',f:'xW',x:{N:5},e:'N E',s:'ต่อวงจรไว้นาน {xN} นาที'},
+{g:'ตัวเดียว',t:'ใช้พลังงานเท่านี้ ต่อไว้นานเท่าใด',c:'4',V:12,k:'Vt Rt xW',f:'xT',x:{W:4320},e:'E',s:'ตัวต้านทานใช้พลังงานไฟฟ้าไป {xW} J'},
+{g:'ตัวเดียว',t:'หลอดไฟได้ ΔV น้อยกว่าที่ระบุ',c:'L9',V:6,k:'V0 P0 Vt',f:'Pt',r0:18,s:'หลอดไฟระบุ {P0} W {V0} V นำมาต่อกับแบตเตอรี่ {Vt} V ให้ถือว่าความต้านทานของหลอดคงที่'},
+{g:'ตัวเดียว',t:'พลังงานของหลอดที่ได้ ΔV ครึ่งเดียว',c:'L16',V:12,k:'V0 P0 Vt xN',f:'xW',r0:24,x:{N:2},e:'N E',s:'หลอดไฟระบุ {P0} W {V0} V นำมาต่อกับแบตเตอรี่ {Vt} V นาน {xN} นาที ให้ถือว่าความต้านทานของหลอดคงที่'},
+{g:'มีความต้านทานภายใน',t:'กำลังไฟฟ้าที่ตัวต้านทานภายนอก',c:'S(r1,5)',V:12,k:'Vt R*',f:'It P1'},
+{g:'มีความต้านทานภายใน',t:'กำลังที่กลายเป็นความร้อนในแบตเตอรี่',c:'S(r2,6)',V:24,k:'Vt R*',f:'Pr'},
+{g:'มีความต้านทานภายใน',t:'รู้กระแสกับความต่างศักย์ระหว่างขั้ว',c:'S(r1,8)',V:18,k:'It V1 Rr',f:'Vt Pt'},
+{g:'มีความต้านทานภายใน',t:'รู้ความต่างศักย์ระหว่างขั้วกับกำลัง หา r',c:'S(r0.5,7.5)',V:16,k:'Vt V1 P1',f:'Rr'},
+{g:'มีความต้านทานภายใน',t:'รู้กระแสกับกำลังภายนอก หา r',c:'S(r0.5,4.5)',V:10,k:'Vt It P1',f:'Rr'},
+{g:'มีความต้านทานภายใน',t:'ภายนอกต่ออนุกรมสองตัว',c:'S(r1,S(3,4))',V:16,k:'Vt R*',f:'P1 P2'},
+{g:'มีความต้านทานภายใน',t:'ภายนอกต่อขนานสองตัว',c:'S(r1,P(6,3))',V:9,k:'Vt R*',f:'P1 P2'},
+{g:'มีความต้านทานภายใน',t:'พลังงานที่ตัวต้านทานใน 10 นาที',c:'S(r1,9)',V:20,k:'Vt R* xN',f:'xW',x:{N:10},e:'N E',w:'1',s:'ต่อวงจรไว้นาน {xN} นาที ให้ W เป็นพลังงานไฟฟ้าที่ตัวต้านทาน R₁ ใช้'},
+{g:'อนุกรม',t:'กำลังไฟฟ้าของสองตัว',c:'S(2,4)',V:12,k:'Vt R*',f:'P1 P2'},
+{g:'อนุกรม',t:'สามตัว กำลังรวมกับกำลังตัวกลาง',c:'S(3,5,2)',V:20,k:'Vt R*',f:'Pt P2'},
+{g:'อนุกรม',t:'รู้กำลังตัวเดียว หาแบตเตอรี่',c:'S(6,4)',V:20,k:'P1 R*',f:'Vt'},
+{g:'อนุกรม',t:'เลือกตัวต้านทานให้หลอดสว่างปกติ',c:'S(L6,4)',V:10,k:'V1 P1 Vt',f:'R2',s:'หลอดไฟระบุ {P1} W {V1} V ต่ออนุกรมกับ R₂ แล้วสว่างปกติพอดี'},
+{g:'อนุกรม',t:'รู้กำลังรวม หาตัวที่เหลือ',c:'S(4,8)',V:24,k:'Pt Vt R1',f:'R2 P2'},
+{g:'อนุกรม',t:'รู้กำลังทุกตัว หากระแส',c:'S(1,3,4)',V:16,k:'P1 P2 P3 Vt',f:'It R3'},
+{g:'อนุกรม',t:'พลังงานของตัวที่สองใน 3 นาที',c:'S(5,7)',V:24,k:'Vt R* xN',f:'xW',x:{N:3},e:'N E',w:'2',s:'ต่อวงจรไว้นาน {xN} นาที ให้ W เป็นพลังงานไฟฟ้าที่ตัวต้านทาน R₂ ใช้'},
+{g:'ขนาน',t:'กำลังไฟฟ้าของสองกิ่ง',c:'P(12,4)',V:12,k:'Vt R*',f:'P1 P2'},
+{g:'ขนาน',t:'สามกิ่ง กำลังรวมกับกระแสรวม',c:'P(6,12,4)',V:12,k:'Vt R*',f:'Pt It'},
+{g:'ขนาน',t:'รู้กำลังกิ่งเดียว หากำลังอีกกิ่ง',c:'P(9,6)',V:18,k:'P1 R*',f:'P2'},
+{g:'ขนาน',t:'รู้กำลังรวม หาความต้านทานกิ่งที่สอง',c:'P(10,5)',V:20,k:'Pt P1 Vt',f:'R2'},
+{g:'ขนาน',t:'หลอดไฟสองหลอดสว่างปกติ',c:'P(L24,L8)',V:24,k:'P1 P2 Vt',f:'It',s:'หลอดไฟสองหลอดระบุ {P1} W {Vt} V และ {P2} W {Vt} V ต่อขนานกันกับแบตเตอรี่ {Vt} V'},
+{g:'ขนาน',t:'รู้กระแสรวม หากำลังกิ่งเดียว',c:'P(20,5)',V:20,k:'It R*',f:'P1'},
+{g:'ขนาน',t:'พลังงานทั้งวงจรใน 2 นาที',c:'P(10,15)',V:30,k:'Vt R* xN',f:'xW',x:{N:2},e:'N E',s:'ต่อวงจรไว้นาน {xN} นาที ให้ W เป็นพลังงานไฟฟ้าที่ใช้ทั้งวงจร'},
+{g:'ผสม',t:'ตัวหน้าอนุกรมกับคู่ขนาน',c:'S(4,P(6,3))',V:18,k:'Vt R*',f:'P1 P3'},
+{g:'ผสม',t:'คู่ขนานอยู่หน้า',c:'S(P(12,6),2)',V:18,k:'Vt R*',f:'P1 P3'},
+{g:'ผสม',t:'กิ่งบนมีสองตัว',c:'P(S(2,4),3)',V:12,k:'Vt R*',f:'P2 P3'},
+{g:'ผสม',t:'อนุกรมซ้อนในขนาน',c:'S(3,P(S(2,4),6))',V:12,k:'Vt R*',f:'P3 P4'},
+{g:'ผสม',t:'รู้กำลังกิ่งใน หาแบตเตอรี่',c:'S(4,P(6,12))',V:24,k:'P3 R*',f:'Vt'},
+{g:'ผสม',t:'รู้กำลังตัวหน้า หาตัวในคู่ขนาน',c:'S(2,P(6,3))',V:12,k:'Vt P1 R1 R2',f:'R3'},
+{g:'ผสม',t:'มีความต้านทานภายใน ต่อกับวงจรผสม',c:'S(r1,S(2,P(6,3)))',V:15,k:'Vt R*',f:'V123 P3'},
+{g:'ผสม',t:'มีความต้านทานภายใน กิ่งบนสองตัว',c:'S(r1,P(S(2,4),3))',V:9,k:'Vt R*',f:'P2 P3'},
+{g:'ความสว่างของหลอด',t:'หลอดต่างกันต่ออนุกรม',c:'S(L4,L8)',V:12,ty:'rank',s:'หลอดไฟ A และ B มีความต้านทาน 4 Ω และ 8 Ω ต่ออนุกรมกัน หลอดใดสว่างที่สุด'},
+{g:'ความสว่างของหลอด',t:'หลอดต่างกันต่อขนาน',c:'P(L4,L8)',V:12,ty:'rank',s:'หลอดไฟ A และ B มีความต้านทาน 4 Ω และ 8 Ω ต่อขนานกัน หลอดใดสว่างที่สุด'},
+{g:'ความสว่างของหลอด',t:'หลอดเหมือนกัน หลอดหนึ่งอยู่ก่อนแยกกิ่ง',c:'S(L6,P(L6,L6))',V:12,ty:'rank',s:'หลอดไฟทุกหลอดเหมือนกัน หลอดใดสว่างที่สุด'},
+{g:'ความสว่างของหลอด',t:'หลอดเหมือนกัน กิ่งบนมีสองหลอด',c:'P(S(L6,L6),L6)',V:12,ty:'rank',s:'หลอดไฟทุกหลอดเหมือนกัน หลอดใดสว่างที่สุด'},
+{g:'ความสว่างของหลอด',t:'ปิดสวิตช์ เพิ่มหลอดขนานกับ A',c:'P(L6,S(k,L6))',V:12,ty:'cmp',sw:1,f:'1'},
+{g:'ความสว่างของหลอด',t:'ปิดสวิตช์ เพิ่มหลอดขนานกับ B',c:'S(L6,P(L6,S(k,L6)))',V:12,ty:'cmp',sw:1,f:'1 2'},
+{g:'ความสว่างของหลอด',t:'เปิดสวิตช์ ตัดหลอดที่ขนานกับ B',c:'S(L6,P(L6,S(k,L6)))',V:12,ty:'cmp',sw:0,f:'1 2'},
+{g:'ความสว่างของหลอด',t:'ปิดสวิตช์ที่ต่อคร่อมหลอด B',c:'S(L6,P(L6,k))',V:12,ty:'cmp',sw:1,f:'1 2'},
+{g:'ความสว่างของหลอด',t:'ปิดสวิตช์คร่อมหลอดท้ายในสามหลอด',c:'S(L6,L6,P(L6,k))',V:12,ty:'cmp',sw:1,f:'1 2 3'},
+{g:'ความสว่างของหลอด',t:'เพิ่มกิ่งขนานกับสองหลอด',c:'P(S(L6,L6),S(k,L6))',V:12,ty:'cmp',sw:1,f:'1 2'},
+{g:'ความสว่างของหลอด',t:'เพิ่มกิ่งหลังหลอด A',c:'S(L6,P(S(L6,L6),S(k,L6)))',V:12,ty:'cmp',sw:1,f:'1 2 3'},
+{g:'ความร้อนและงาน',t:'ต้มน้ำต้องใช้เวลาเท่าใด',c:'4.2',V:42,k:'Vt Rt xm xc xa xb',f:'xT',x:{m:.5,c:4200,a:25,b:65},e:'E H D',s:'ขดลวดความร้อนต้มน้ำ {xm} kg จาก {xa} °C ถึง {xb} °C พลังงานไฟฟ้าถ่ายโอนให้น้ำทั้งหมด'},
+{g:'ความร้อนและงาน',t:'น้ำร้อนขึ้นกี่องศา',c:'2.1',V:21,k:'Vt Rt xT xm xc',f:'xD',x:{T:200,m:.25,c:4200},e:'E H',s:'ขดลวดความร้อนต้มน้ำ {xm} kg นาน {xT} s พลังงานไฟฟ้าถ่ายโอนให้น้ำทั้งหมด'},
+{g:'ความร้อนและงาน',t:'ต้มน้ำได้กี่กิโลกรัม',c:'4.2',V:42,k:'Vt It xN xD xc',f:'xm',x:{N:10,D:30,c:4200},e:'N E H',s:'ขดลวดความร้อนทำงานนาน {xN} นาที ทำให้น้ำมีอุณหภูมิเพิ่มขึ้น {xD} °C พลังงานไฟฟ้าถ่ายโอนให้น้ำทั้งหมด'},
+{g:'ความร้อนและงาน',t:'หาความต้านทานของขดลวดความร้อน',c:'8',V:24,k:'Vt xT xm xc xD',f:'Rt',x:{T:350,m:.2,c:4200,D:30},e:'E H',s:'ขดลวดความร้อนต้มน้ำ {xm} kg นาน {xT} s น้ำมีอุณหภูมิเพิ่มขึ้น {xD} °C พลังงานไฟฟ้าถ่ายโอนให้น้ำทั้งหมด'},
+{g:'ความร้อนและงาน',t:'น้ำได้รับพลังงานไม่ครบ',c:'3.5',V:35,k:'Vt Rt xN xe xm xc',f:'xD',x:{N:5,e:.8,m:.5,c:4200},e:'N E F Q',s:'ขดลวดความร้อนต้มน้ำ {xm} kg นาน {xN} นาที พลังงานไฟฟ้าถ่ายโอนให้น้ำร้อยละ {%xe}'},
+{g:'ความร้อนและงาน',t:'มอเตอร์ยกมวลได้เท่าใด',c:'M4',V:28,k:'Vt It xe xv xg',f:'xm',x:{e:.5,v:.4,g:9.8},e:'O L',s:'มอเตอร์มีประสิทธิภาพร้อยละ {%xe} ยกวัตถุขึ้นในแนวดิ่งด้วยอัตราเร็วคงตัว {xv} m/s'},
+{g:'ความร้อนและงาน',t:'มอเตอร์ยกวัตถุเร็วเท่าใด',c:'M2.45',V:24.5,k:'Vt It xe xm xg',f:'xv',x:{e:.8,m:40,g:9.8},e:'O L',s:'มอเตอร์มีประสิทธิภาพร้อยละ {%xe} ยกวัตถุ {xm} kg ขึ้นในแนวดิ่งด้วยอัตราเร็วคงตัว'},
+{g:'ความร้อนและงาน',t:'หาประสิทธิภาพของมอเตอร์',c:'M1.4',V:14,k:'Vt It xm xv xg',f:'xe',x:{m:20,v:.6,g:9.8},e:'O L',s:'มอเตอร์ยกวัตถุ {xm} kg ขึ้นในแนวดิ่งด้วยอัตราเร็วคงตัว {xv} m/s ตอบประสิทธิภาพเป็นทศนิยม'},
+{g:'ความร้อนและงาน',t:'มอเตอร์ยกของได้สูงเท่าใด',c:'M14',V:28,k:'Vt It xT xe xm xg',f:'xh',x:{T:20,e:.7,m:8,g:9.8},e:'E U G',s:'มอเตอร์มีประสิทธิภาพร้อยละ {%xe} ยกวัตถุ {xm} kg ขึ้นในแนวดิ่งด้วยอัตราเร็วคงตัวนาน {xT} s'},
+{g:'ความร้อนและงาน',t:'มอเตอร์ใช้กระแสไฟฟ้าเท่าใด',c:'M24.5',V:49,k:'Vt xe xm xv xg',f:'It',x:{e:.5,m:10,v:.5,g:9.8},e:'O L',s:'มอเตอร์มีประสิทธิภาพร้อยละ {%xe} ยกวัตถุ {xm} kg ขึ้นในแนวดิ่งด้วยอัตราเร็วคงตัว {xv} m/s'}
+];
+const SUB=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
+// ค่าอื่น: [ชื่อ, หน่วย, คำอธิบาย]
+const XN={N:['เวลา','นาที','เวลาที่โจทย์บอก'],T:['Δt','s','เวลา'],W:['W','J','พลังงานไฟฟ้า'],Q:['Q','J','ความร้อนที่น้ำได้รับ'],m:['m','kg','มวล'],c:['c','J/(kg K)','ความร้อนจำเพาะของน้ำ'],D:['ΔT','°C','อุณหภูมิที่เพิ่มขึ้น'],a:['T₁','°C','อุณหภูมิเริ่มต้น'],b:['T₂','°C','อุณหภูมิสุดท้าย'],e:['e','','ประสิทธิภาพ'],O:['Pออก','W','กำลังที่ใช้ยก'],U:['Wออก','J','งานที่ใช้ยก'],v:['v','m/s','อัตราเร็ว'],h:['h','m','ความสูง'],g:['g','m/s²','ความเร่งโน้มถ่วง']};
+// พจน์ในสมการ {c ตัวคูณ, d ตัวหาร, p เลขชี้กำลังของแต่ละตัวแปร}
+const tm=(p={},c=1,d=1)=>({c,d,p}),Z=v=>Math.abs(v)<1e-9,other=z=>z==='L'?'R':'L',nk=x=>Object.keys(x.p).length,pk=x=>Object.keys(x.p).sort().map(k=>k+x.p[k]).join();
+const XR={N:[{xT:1},[{xN:1},60],'1 นาทีมี 60 วินาที'],H:[{xW:1},[{xm:1,xc:1,xD:1}],'พลังงานไฟฟ้าเท่ากับความร้อนที่น้ำได้รับ'],Q:[{xQ:1},[{xm:1,xc:1,xD:1}],'ความร้อนที่น้ำได้รับ'],F:[{xQ:1},[{xe:1,xW:1}],'น้ำได้รับพลังงานเพียงบางส่วน'],O:[{xO:1},[{xe:1,Pt:1}],'นิยามของประสิทธิภาพ'],L:[{xO:1},[{xm:1,xg:1,xv:1}],'อัตราเร็วคงตัว แรงยกเท่ากับ mg จึงได้ Pออก = mgv'],U:[{xU:1},[{xe:1,xW:1}],'นิยามของประสิทธิภาพ'],G:[{xU:1},[{xm:1,xg:1,xh:1}],'อัตราเร็วคงตัว แรงยกเท่ากับ mg จึงได้งาน mgh']};
+function parse(src){let i=0,n=0;const go=()=>{if(src[i]==='S'||src[i]==='P'){const o={k:src[i],ch:[]};i+=2;for(;;){o.ch.push(go());if(src[i++]===')')break}o.id=o.ch.filter(c=>c.k!=='k').map(c=>c.id).join('');return o}
+ if(src[i]==='k'){i++;return{k:'k',id:'k'}}const q=/[rLM]/.test(src[i])?src[i++]:'';let s='';while(/[\d.]/.test(src[i]||''))s+=src[i++];return{k:'r',ty:q,R:+s,id:q==='r'?'r':String(++n)}};return go()}
+const walk=(t,f,p)=>{f(t,p);(t.ch||[]).forEach(c=>walk(c,f,t))};
+// คิดวงจรที่มีสวิตช์: คืนกำลังไฟฟ้าของแต่ละหลอด
+function lampP(L,on){const T=parse(L.c),R=t=>t.k==='r'?t.R:t.k==='k'?(on?0:Infinity):t.k==='S'?t.ch.reduce((a,c)=>a+R(c),0):1/t.ch.reduce((a,c)=>a+1/R(c),0),o={};
+ const go=(t,I)=>{if(t.k==='k')return;if(t.k==='r'){o[t.id]={P:I*I*t.R,V:I*t.R,I};return}if(t.k==='S')return t.ch.forEach(c=>go(c,I));const r=R(t);t.ch.forEach(c=>{const q=R(c);go(c,r===0?(q===0?I:0):q===Infinity?0:I*r/q)})};go(T,L.V/R(T));return o}
+const ev=(x,v)=>x.c/x.d*Object.entries(x.p).reduce((a,[k,e])=>a*v[k]**e,1),sideV=(A,v)=>A.reduce((a,x)=>a+ev(x,v),0);
+const keysOf=q=>[...new Set([...q.L,...q.R].flatMap(x=>Object.keys(x.p)))],unknown=(q,K)=>keysOf(q).filter(z=>!K.has(z));
+// หาค่าของตัวแปรเดียวที่เหลือ
+function solve1(q,k,v){let A=0,B=0,e=1;for(const z of['L','R'])for(const x of q[z]){const s=z==='L'?1:-1;if(x.p[k]){e=x.p[k];A+=s*ev(x,{...v,[k]:1})}else B+=s*ev(x,v)}return(-B/A)**(1/e)}
+function build(L){const T=parse(L.c);T.root=true;T.id='t';if(L.ty){const by={};walk(T,t=>by[t.id]=t);return{T,by,N:[],F:(L.f||'').split(' ')}}
+ const res=t=>t.R=t.k==='r'?t.R:t.k==='S'?t.ch.reduce((a,c)=>a+res(c),0):1/t.ch.reduce((a,c)=>a+1/res(c),0);res(T);
+ const N=[],by={},v={};walk(T,(t,p)=>{t.p=p;N.push(t);by[t.id]=t});const mot=T.ty==='M';
+ const flow=(t,V)=>{const I=V/t.R;Object.assign(v,{['V'+t.id]:V,['I'+t.id]:I,['P'+t.id]:V*I});if(!mot)v['R'+t.id]=t.R;(t.ch||[]).forEach(c=>flow(c,t.k==='S'?I*c.R:V))};flow(T,L.V);
+ const M={T,N,by,v,mot,r:!!by.r,L},rel=M.rel=[],add=(l,R,r,o={})=>rel.push({L:l,R,r,...o});
+ N.forEach(t=>{const[V,I,R,P]=['V','I','R','P'].map(q=>q+t.id);add([tm({[P]:1})],[tm({[I]:1,[V]:1})],'กำลังไฟฟ้า P = IΔV');if(!mot){add([tm({[V]:1})],[tm({[I]:1,[R]:1})],'กฎของโอห์ม');add([tm({[P]:1})],[tm({[I]:2,[R]:1})],'กำลังไฟฟ้า P = I²R');add([tm({[P]:1})],[tm({[V]:2,[R]:-1})],'กำลังไฟฟ้า P = (ΔV)²/R')}
+  if(t.ch){const A=q=>t.ch.map(c=>q+c.id),S=t.k==='S',sm=(q,r)=>add([tm({[q+t.id]:1})],A(q).map(z=>tm({[z]:1})),r,{fam:t,q}),eq=(q,r)=>{const all=[q+t.id,...A(q)];all.forEach((a,i)=>all.slice(i+1).forEach(b=>add([tm({[a]:1})],[tm({[b]:1})],r,{fam:t,q,eq:1})))};
+   if(S){sm('V',t.ch.some(c=>c.ty==='r')?'อีเอ็มเอฟเท่ากับความต่างศักย์ระหว่างขั้วบวกกับ Ir ในแบตเตอรี่':'ต่ออนุกรม ΔV รวมเท่ากับผลบวกของแต่ละตัว');eq('I','ต่ออนุกรม กระแสไฟฟ้าเท่ากัน');sm('R','ต่ออนุกรม ความต้านทานบวกกัน')}
+   else{sm('I','ต่อขนาน กระแสรวมเท่ากับผลบวกของแต่ละกิ่ง');eq('V','ต่อขนาน ΔV เท่ากัน');add([tm({['R'+t.id]:-1})],A('R').map(z=>tm({[z]:-1})),'ต่อขนาน ส่วนกลับของความต้านทานบวกกัน',{fam:t,q:'R',fr:1})}
+   sm('P','กำลังไฟฟ้ารวมเท่ากับผลบวกของทุกตัว')}});
+ if(L.r0){v.V0=L.r0;v.P0=L.r0**2/T.R;add([tm({P0:1})],[tm({V0:2,Rt:-1})],'กำลังที่ระบุคู่กับความต่างศักย์ที่ระบุ')}
+ (L.e||'').split(' ').filter(Boolean).forEach(c=>{if(c==='E')return add([tm({xW:1})],[tm({['P'+(L.w||'t')]:1,xT:1})],'พลังงานไฟฟ้า W = PΔt');if(c==='D')return add([tm({xD:1})],[tm({xb:1}),tm({xa:1},-1)],'อุณหภูมิที่เพิ่มขึ้น');const[l,r,w]=XR[c];add([tm(l)],[tm(...r)],w)});
+ Object.entries(L.x||{}).forEach(([k,x])=>v['x'+k]=x);for(let i=0;i<9;i++)rel.forEach(q=>{const u=keysOf(q).filter(k=>v[k]===undefined);if(u.length===1)v[u[0]]=solve1(q,u[0],v)});
+ M.val=k=>v[k];M.ex=[...(L.r0?['V0','P0']:[]),...Object.keys(XN).map(k=>'x'+k).filter(k=>v[k]!==undefined)];
+ const cells=s=>s.split(' ').flatMap(z=>z==='R*'?N.filter(t=>t.k==='r').map(t=>'R'+t.id):[z]);M.K=new Set(cells(L.k));M.F=cells(L.f);return M}
+const allCells=M=>[...M.N.flatMap(t=>(M.mot?['V','I','P']:['V','I','R','P']).map(q=>q+t.id)),...M.ex];
+const ways=(M,k,K)=>M.rel.filter(q=>keysOf(q).includes(k)&&unknown(q,K).every(z=>z===k));
+// ไล่จากที่รู้ไปทีละขั้น คืนลำดับช่องที่ต้องหาก่อนถึงเป้าหมาย
+function plan(M,K,goals){const kn=new Set(K),by={},C=allCells(M);for(let go=true;go;){go=false;const add=[];for(const c of C)if(!kn.has(c)){const w=ways(M,c,kn)[0];if(w)add.push([c,w])}add.forEach(([c,w])=>{kn.add(c);by[c]=w;go=true})}
+ const out=[],see=new Set,go=c=>{if(K.has(c)||see.has(c))return;see.add(c);if(!by[c]){out.push(null);return}keysOf(by[c]).filter(z=>z!==c).forEach(go);out.push(c)};goals.forEach(go);return{out,by}}
+const fmt=v=>String(+(+v).toFixed(3)).replace('-','−');
+function name(M,k){if(k[0]==='x')return XN[k[1]][0];if(k==='V0')return'ΔVระบุ';if(k==='P0')return'Pระบุ';const q=k[0]==='V'?'ΔV':k[0],i=k.slice(1),t=M.by[i];if(M.mot)return q==='P'?'Pเข้า':q;if(M.N.length===1)return q;if(i==='r')return q==='R'?'r':q+'ᵣ';if(i==='t')return M.r&&q==='ΔV'?'ε':q+'รวม';if(M.r&&t.ch&&t.p.root)return q==='ΔV'?'ΔVขั้ว':q+'นอก';return q+SUB(i)}
+const unit=k=>k[0]==='x'?XN[k[1]][1]:{V:'V',I:'A',R:'Ω',P:'W'}[k[0]];
+// คำถามของข้อ แทนค่าลงในเรื่องของโจทย์
+function story(M,L){const s=(L.s||'').replace(/\{(%?)(\w+)\}/g,(_,p,k)=>fmt(M.val(k)*(p?100:1)));const a=M.F.map(k=>{const t=M.by[k.slice(1)];return k[0]==='V'&&t&&M.r&&t.p&&t.p.root&&t.id!=='r'?`ความต่างศักย์ระหว่างขั้ว ${name(M,k)}`:k[0]==='x'?`${XN[k[1]][2]} ${name(M,k)}`:name(M,k)});const g=['xc','xg'].filter(k=>M.K.has(k)).map(k=>`กำหนด ${name(M,k)} = ${fmt(M.val(k))} ${unit(k)} `).join('');return(s?s+' ':'')+g+'จงหา'+(/^[ก-ฮเแโใไ]/.test(a[0])?'':' ')+a.join(' และ ')}
+// สมการที่ให้เลือกสำหรับช่อง k: ไม่มี w คือถูก ถ้ามี w คือสมการลวงพร้อมเหตุผล
+function eqOpts(M,k,K){const q=k[0],t=q==='x'?null:M.by[k.slice(1)],o=[],one=(l,r,w,x={})=>o.push({L:[tm({[l]:1})],R:r,w,...x});
+ for(const e of M.rel){if(!keysOf(e).includes(k))continue;if(e.eq){if(o.some(z=>z.eq&&z.fam===e.fam))continue;const c=M.rel.filter(z=>z.eq&&z.fam===e.fam&&z.q===e.q&&keysOf(z).includes(k));o.push(c.find(z=>unknown(z,K).every(y=>y===k))||c[0]);continue}o.push(e)}
+ const fam=g=>{const S=g.k==='S',A=g.ch.map(c=>q+c.id),G=q+g.id;
+  if(q==='R')o.push(S?{L:[tm({[G]:-1})],R:A.map(z=>tm({[z]:-1})),fr:1,w:'กลุ่มนี้ต่ออนุกรม ความต้านทานบวกกันตรง ๆ'}:{L:[tm({[G]:1})],R:A.map(z=>tm({[z]:1})),w:'กลุ่มนี้ต่อขนาน ความต้านทานบวกกันตรง ๆ ไม่ได้ ต้องบวกส่วนกลับ'});
+  else if(q==='V'&&S){const e=[G,...A].filter(z=>z!==k);one(k,[tm({[e.find(z=>K.has(z))||e[0]]:1})],'ต่ออนุกรมกัน แต่ละตัวแบ่งความต่างศักย์กัน')}
+  else if(q==='V')one(G,A.map(z=>tm({[z]:1})),'กลุ่มนี้ต่อขนาน ทุกกิ่งมีความต่างศักย์เท่ากัน');
+  else if(q==='I'&&S)one(G,A.map(z=>tm({[z]:1})),'กลุ่มนี้ต่ออนุกรม กระแสไฟฟ้าผ่านเท่ากันทุกตัว');
+  else if(q==='I'){const e=[G,...A].filter(z=>z!==k);one(k,[tm({[e.find(z=>K.has(z))||e[0]]:1})],'กลุ่มนี้ต่อขนาน กระแสแยกไปตามกิ่ง')}};
+ if(t&&!M.mot){if('VIR'.includes(q)){if(t.ch)fam(t);if(t.p)fam(t.p)}
+  if(q==='P'&&t.p){const g=t.p;one(k,[g.k==='S'?tm({['V'+g.id]:2,['R'+t.id]:-1}):tm({['I'+g.id]:2,['R'+t.id]:1})],g.k==='S'?`${name(M,'V'+g.id)} ไม่ได้คร่อมตัวนี้ตัวเดียว ต้องใช้ ΔV ที่คร่อมตัวนี้เท่านั้น`:`${name(M,'I'+g.id)} ไม่ได้ผ่านตัวนี้ทั้งหมด ต้องใช้กระแสที่ผ่านตัวนี้เท่านั้น`)}
+  if(k==='Pt'&&M.L.r0)one('Pt',[tm({P0:1})],'กำลังที่ระบุใช้ได้เมื่อหลอดได้ความต่างศักย์ตามที่ระบุเท่านั้น')}
+ if(k==='xW'&&M.v.xN)one('xW',[tm({['P'+(M.L.w||'t')]:1,xN:1})],'เวลาต้องเป็นวินาที จึงจะได้พลังงานเป็นจูล');
+ if((k==='xO'||k==='xe')&&M.v.xO)one('xO',[tm({Pt:1})],'มอเตอร์มีประสิทธิภาพไม่ถึงร้อยละ 100 กำลังที่ใช้ยกจึงน้อยกว่ากำลังที่รับเข้า');
+ if((k==='xQ'||k==='xU')&&M.v.xW)one(k,[tm({xW:1})],'พลังงานไฟฟ้าบางส่วนสูญเสียไป นำมาใช้ได้ไม่ครบ');
+ if(k==='xD'&&M.v.xb)one('xD',[tm({xb:1})],'ต้องใช้อุณหภูมิที่เปลี่ยนไป ไม่ใช่อุณหภูมิสุดท้าย');
+ const j=allCells(M).indexOf(k)*2%o.length;return o.slice(j).concat(o.slice(0,j))}
+// กดกับพจน์ในสมการ ทุกปุ่มทำกับสองข้างเท่ากัน จึงเป็นจริงเสมอ
+const nz=(q,z,i,x)=>{const A=q[z].slice();A[i]=x;return{...q,[z]:A}};
+function eqPut(q,a,k,v){const x=q[a.z][a.i],e=x.p[k],p={...x.p};delete p[k];let c=x.c,d=x.d;if(e>0)c*=v**e;else d*=v**-e;if(!Object.keys(p).length){c/=d;d=1}return{q:nz(q,a.z,a.i,{c,d,p})}}
+function eqJoin(q,a,b){if(a.z!==b.z)return{why:'สองพจน์นี้อยู่คนละข้างของเท่ากับ ย้ายให้มาอยู่ข้างเดียวกันก่อน'};const A=q[a.z],x=A[a.i],y=A[b.i];if(pk(x)!==pk(y))return{why:nk(x)&&nk(y)?'สองพจน์นี้คนละตัวแปร บวกลบกันไม่ได้ แทนค่าที่รู้ก่อน':'พจน์ที่มีตัวแปรกับตัวเลข บวกลบกันไม่ได้'};const i=Math.min(a.i,b.i),j=Math.max(a.i,b.i),c=x.c/x.d+y.c/y.d,n=A.slice();n[i]={c,d:1,p:x.p};n.splice(j,1);if(Z(c))n.splice(i,1);return{q:{...q,[a.z]:n}}}
+function eqMove(q,a){const x=q[a.z][a.i],o=other(a.z);return{q:{...q,[a.z]:q[a.z].filter((_,i)=>i!==a.i),[o]:[...q[o],{...x,c:-x.c}]}}}
+const lone=(q,a)=>{const o=q[other(a.z)];return q[a.z].length===1&&o.length===1&&!nk(o[0])?o[0]:null},NL={why:'ต้องเหลือตัวแปรพจน์เดียวข้างหนึ่ง และตัวเลขพจน์เดียวอีกข้างก่อน'};
+function eqDiv(q,a){const x=q[a.z][a.i],o=lone(q,a);if(!o)return NL;return{q:{...q,[a.z]:[{c:1,d:1,p:x.p}],[other(a.z)]:[tm({},o.c/o.d*x.d/x.c)]}}}
+// คูณสองข้างด้วยตัวแปรที่เป็นตัวหาร
+function eqMul(q,a,k){const x=q[a.z][a.i],o=lone(q,a);if(!o)return NL;const p={...x.p};delete p[k];let{c,d}=x;if(!Object.keys(p).length){c/=d;d=1}return{q:{...q,[a.z]:[{c,d,p}],[other(a.z)]:[{...o,p:{[k]:-x.p[k]}}]}}}
+function eqRoot(q,a){const x=q[a.z][a.i],o=lone(q,a);if(!o)return NL;if(!Z(x.c/x.d-1))return{why:'หารให้ตัวแปรยกกำลังสองเหลืออยู่ตัวเดียวก่อน แล้วค่อยถอดราก'};const k=Object.keys(x.p)[0];return{q:{...q,[a.z]:[tm({[k]:1})],[other(a.z)]:[tm({},Math.sqrt(o.c/o.d))]}}}
+function eqFlip(q){const a=q.L[0],b=q.R[0];if(q.L.length!==1||q.R.length!==1)return{why:'ยังกลับเศษส่วนไม่ได้ ต้องรวมให้เหลือข้างละพจน์เดียวก่อน กลับทีละพจน์แล้วบวกกันจะได้ค่าผิด'};if(!nk(a)===!nk(b))return{why:'แทนค่าที่รู้ให้เหลือตัวแปรตัวเดียวก่อน แล้วค่อยกลับเศษส่วน'};const f=x=>tm(Object.fromEntries(Object.entries(x.p).map(([k,e])=>[k,-e])),x.d/x.c);return{q:{...q,L:[f(a)],R:[f(b)],fr:0}}}
+const eqDone=q=>{for(const z of['L','R']){const A=q[z],B=q[other(z)];if(A.length===1&&B.length===1&&!nk(B[0])&&nk(A[0])===1&&Z(A[0].c/A[0].d-1)&&Object.values(A[0].p)[0]===1)return{s:Object.keys(A[0].p)[0],v:B[0].c/B[0].d}}return null};
+// ปุ่มที่กดได้กับพจน์ที่แตะ
+function acts(q,a,K){const x=q[a.z][a.i],P=Object.entries(x.p),o=[];P.filter(([k])=>K.has(k)).forEach(([k])=>o.push('p:'+k));if(o.length)return[...o,'m'];if(P.length===1&&!q.fr){const[k,e]=P[0];if(e<0)o.push('u:'+k);else if(!Z(x.c/x.d-1))o.push('d');else if(e===2)o.push('s')}return[...o,'m']}
+function run(q,s,val){const a=s.sel[0];return s.a==='j'?eqJoin(q,s.sel[0],s.sel[1]):s.a==='m'?eqMove(q,a):s.a==='d'?eqDiv(q,a):s.a==='s'?eqRoot(q,a):s.a==='f'?eqFlip(q):s.a[0]==='u'?eqMul(q,a,s.a.slice(2)):eqPut(q,a,s.a.slice(2),val(s.a.slice(2)))}
+function nextStep(q,K){const S=['L','R'];for(const z of S)for(let i=0;i<q[z].length;i++){const k=Object.keys(q[z][i].p).find(s=>K.has(s));if(k)return{a:'p:'+k,sel:[{z,i}]}}
+ for(const z of S)for(let i=0;i<q[z].length;i++)for(let j=i+1;j<q[z].length;j++)if(pk(q[z][i])===pk(q[z][j]))return{a:'j',sel:[{z,i},{z,i:j}]};
+ const v=q.L.some(nk)?'L':'R',n=q[v].findIndex(x=>!nk(x));if(n>=0)return{a:'m',sel:[{z:v,i:n}]};if(q.fr)return{a:'f',sel:[]};const s={z:v,i:0};return{a:acts(q,s,K)[0],sel:[s]}}
+const frac=v=>{for(let q=1;q<3000;q++)if(Math.abs(v*q-Math.round(v*q))<1e-7)return q===1?String(Math.round(v)):Math.round(v*q)+'/'+q;return fmt(v)};
+// ข้อความของพจน์: [ตัวเศษ, ตัวส่วน]
+function parts(M,x,fr){const c=Math.abs(x.c),f=(k,e)=>{const n=name(M,k);return e===1?n:(n.length>1?`(${n})`:n)+'²'},up=[],dn=[];Object.entries(x.p).forEach(([k,e])=>(e>0?up:dn).push(f(k,Math.abs(e))));if(!nk(x)&&fr){const[a,b]=frac(c/x.d).split('/');return[a,b||'']}
+ if(!Z(c-1)||!up.length)up.unshift(fmt(c));if(!Z(x.d-1))dn.unshift(fmt(x.d));return[up.join(' '),dn.join(' ')]}
+const tx=(M,x,first,fr)=>{const[a,b]=parts(M,x,fr);return(x.c<0?(first?'−':'− '):first?'':'+ ')+a+(b?'/'+(b.includes(' ')?`(${b})`:b):'')};
+const eqTx=(M,q)=>['L','R'].map(z=>q[z].map((x,i)=>tx(M,x,!i,q.fr)).join(' ')||'0').join(' = ');
+// สาเหตุของคำตอบที่ผิดบ่อย
+function why(M,k,x,K){const v=M.val(k),q=k[0],eq=(a,b)=>Math.abs(a-b)<=.01*Math.abs(b),t=q==='x'?null:M.by[k.slice(1)],a=c=>t?M.v[c+t.id]:0;
+ if(x<0)return'ตารางนี้ใช้ขนาด จึงไม่ติดลบ';
+ if(t&&q==='P'&&!M.mot){if(eq(x,a('V')/a('R')))return'ลืมยกกำลังสองของความต่างศักย์';if(eq(x,a('I')*a('R')))return'ลืมยกกำลังสองของกระแสไฟฟ้า';if(eq(x,a('V')**2*a('R')))return'P = (ΔV)²/R ต้องหารด้วย R ไม่ใช่คูณ';
+  for(let g=t.p;g;g=g.p){if(eq(x,M.v['V'+g.id]**2/a('R')))return`ใช้ ${name(M,'V'+g.id)} ไม่ได้ ต้องใช้ ΔV ที่คร่อมตัวนี้เท่านั้น`;if(eq(x,M.v['I'+g.id]**2*a('R')))return`ใช้ ${name(M,'I'+g.id)} ไม่ได้ ต้องใช้กระแสที่ผ่านตัวนี้เท่านั้น`}}
+ if((q==='V'||q==='I')&&eq(x,v*v))return'ค่านี้ยังเป็นค่ายกกำลังสองอยู่ ต้องถอดรากที่สองก่อน';
+ if(q==='x'&&(eq(x*60,v)||eq(x,v*60)))return'ดูหน่วยเวลาอีกครั้ง ต้องใช้วินาที';if(k==='xe'&&eq(x,v*100))return'ตอบเป็นทศนิยม ไม่ใช่ร้อยละ';if((k==='xm')&&M.v.xg&&eq(x,v*9.8))return'ค่านี้เป็นน้ำหนักในหน่วยนิวตัน ยังไม่ได้หารด้วย g';if(M.v.xe&&(eq(x,v*M.v.xe)||eq(x,v/M.v.xe)))return'ดูประสิทธิภาพอีกครั้ง ค่าที่ออกต้องน้อยกว่าค่าที่รับเข้า';
+ for(const p of[10,100,1000])if(eq(x,v*p)||eq(x,v/p))return'ตัวเลขถูก แต่ตำแหน่งจุดทศนิยมหรือหน่วยผิด';
+ if(t&&q==='R'&&t.k==='P'){if(eq(x,t.ch.reduce((s,c)=>s+c.R,0)))return'กลุ่มนี้ต่อขนาน ความต้านทานบวกกันตรง ๆ ไม่ได้';if(eq(x,1/v))return'ได้ 1/R แล้ว ยังไม่ได้กลับเศษส่วน'}
+ return ways(M,k,K).length?'ช่องนี้หาได้จากค่าที่มีแล้ว ลองเลือกสมการด้านล่างรูป':'ค่าที่มียังไม่พอหาช่องนี้ในขั้นเดียว ลองหาช่องอื่นก่อน'}
+const readNum=s=>{const m=s.replace('−','-').split('/');if(m.length>2||m.some(z=>z===''||isNaN(z)))return NaN;return m.length===2?m[0]/m[1]:+m[0]};
+/*DRAW*/
+function layout(M){const W=[],D=[],E=[],top=M.by.r?M.T.ch.filter(c=>c.ty!=='r'):[M.T];const U=170,H=150,sz=t=>{if(!t.ch)return t.sz=[t.k==='k'?.7:1,1];const z=t.ch.map(sz);return t.sz=t.k==='S'?[z.reduce((a,c)=>a+c[0],0),Math.max(...z.map(c=>c[1]))]:[Math.max(...z.map(c=>c[0]))+.5,z.reduce((a,c)=>a+c[1],0)]};const T=top[0];sz(T);
+ const go=(t,x,y,w)=>{if(!t.ch){const c=x+w/2,h=t.ty==='L'||t.ty==='M'?27:t.k==='k'?30:46;W.push([[x,y],[c-h,y]],[[c+h,y],[x+w,y]]);E.push({id:t.id,ty:t.k==='k'?'k':t.ty,x:c,y});return}
+  if(t.k==='S'){const f=w/t.sz[0];t.ch.forEach(c=>{go(c,x,y,c.sz[0]*f);x+=c.sz[0]*f});return}
+  const a=x+.2*U,b=x+w-.2*U;let h=y-t.sz[1]*H/2;const ys=[];t.ch.forEach(c=>{const m=h+c.sz[1]*H/2;ys.push(m);go(c,a,m,b-a);h+=c.sz[1]*H});W.push([[x,y],[a,y]],[[b,y],[x+w,y]],[[a,ys[0]],[a,ys[ys.length-1]]],[[b,ys[0]],[b,ys[ys.length-1]]]);
+  const dot=Y=>ys.length>2||Math.abs(Y-y)<1;[a,b].forEach(q=>{D.push([q,y]);ys.slice(1,-1).forEach(Y=>D.push([q,Y]))})};
+ const w=Math.max(3,T.sz[0])*U,h=T.sz[1]*H,x0=100,y0=h/2+20,yb=h+115,m=x0+w/2;go(T,x0,y0,w);const bx=M.by.r?m-62:m;
+ if(M.by.r){W.push([[bx+8,yb],[m+24,yb]],[[m+100,yb],[x0+w+45,yb]]);E.push({id:'r',ty:'r',x:m+62,y:yb})}else W.push([[bx+8,yb],[x0+w+45,yb]]);
+ W.push([[x0,y0],[x0-45,y0],[x0-45,yb],[bx-8,yb]],[[x0+w,y0],[x0+w+45,y0],[x0+w+45,yb]]);
+ const Y=[...E.map(e=>e.y-55),0],o={W,D,E,b:{x:bx,y:yb,m},},a=x0-60,b=x0+w+60,c=Math.min(...Y),d=yb+82,s=Math.min(1.35,960/(b-a),520/(d-c));o.t=[s,500-s*(a+b)/2,270-s*(c+d)/2];return o}
+/*END*/
+const $=i=>document.getElementById(i),KEY='kp-power-1';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let li=0,G=LV[0].g,M,O,K,got,log,hist,cur,buf,eq,sel,no,hn,bad,won,miss,row,ans,sw;
+const LN=k=>'ABCD'[k-1],kv=k=>(fmt(M.val(k))+' '+unit(k)).trim(),Lv=()=>LV[li];
+const T0='แตะช่องที่จะหา แล้วเลือกสมการที่ใช้ หรือกรอกค่าเองเลยก็ได้';
+function say(t,c=''){$('msg').className=c;$('msg').textContent=t}
+function start(i){li=i;const L=Lv();G=L.g;M=build(L);O=layout(M);log=[];hist=[];buf='';hn=bad=no=row=null;won=false;miss=0;eq=null;sel=[];ans={};
+ document.body.classList.toggle('lamp',!!L.ty);$('hint').hidden=$('undo').hidden=!!L.ty;
+ if(L.ty){cur=null;K=new Set;got=new Set;sw=L.ty==='cmp'?!L.sw:true;$('q').textContent=L.s||`หลอดไฟทุกหลอดเหมือนกัน เดิมสวิตช์${L.sw?'เปิดอยู่':'ปิดอยู่'} เมื่อ${L.sw?'ปิด':'เปิด'}สวิตช์แล้ว ความสว่างของหลอด ${M.F.map(LN).join(' ')} เปลี่ยนไปอย่างไร ให้ถือว่าความต้านทานของหลอดคงที่`;say(L.ty==='rank'?'แตะหลอดที่คิดว่าสว่างที่สุด':'เลือกคำตอบของแต่ละหลอด')}
+ else{K=new Set(M.K);got=new Set;cur=M.F[0];$('q').textContent=story(M,L);say(T0)}menu();draw()}
+function menu(){const gs=[...new Set(LV.map(l=>l.g))];$('lv').innerHTML='<div>'+gs.map(g=>{const m=LV.filter(l=>l.g===g);return`<button class="g" data-g="${g}" aria-pressed="${g===G}">${g} <small>${m.filter(l=>done[l.t]).length}/${m.length}</small></button>`}).join('')+'</div><div>'+LV.map((l,i)=>l.g!==G?'':`<button data-i="${i}" class="${done[l.t]?'ok':''}" aria-current="${i===li}" aria-label="ข้อ ${i+1} ${l.t}${done[l.t]?' ทำแล้ว':''}">${i+1}</button>`).join('')+'</div>'}
+function win(t){won=true;cur=null;done[Lv().t]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}menu();say(t,'good');if(li<LV.length-1){const b=document.createElement('button');b.className='b';b.id='next';b.textContent='ข้อต่อไป';b.onclick=()=>start(li+1);$('msg').append(b)}}
+// ความสว่างของหลอด
+const OP=['สว่างขึ้น','เท่าเดิม','สว่างน้อยลง','ดับ'],PB=()=>lampP(Lv(),Lv().ty==='cmp'?!Lv().sw:true),PA=()=>lampP(Lv(),Lv().ty==='cmp'?!!Lv().sw:true);
+const chg=(a,b)=>b<1e-9?3:Math.abs(a-b)<1e-9?1:b>a?0:2;
+function pickLamp(k,o){if(won)return;const a=PB(),b=PA(),f=z=>+z.toFixed(2);
+ if(Lv().ty==='rank'){const m=Object.keys(a).sort((x,y)=>a[y].P-a[x].P)[0];if(k!==m){miss++;bad=k;const x=a[k],y=a[m];say(`หลอด ${LN(k)} ยังไม่ใช่ที่สว่างที่สุด `+(Math.abs(x.I-y.I)<1e-9?'ทุกหลอดที่ต่ออนุกรมมีกระแสเท่ากัน ลองใช้ P = I²R':Math.abs(x.V-y.V)<1e-9?'หลอดที่ต่อขนานได้ความต่างศักย์เท่ากัน ลองใช้ P = (ΔV)²/R':'เทียบกระแสที่ผ่านแต่ละหลอด แล้วใช้ P = I²R'),'bad');draw();setTimeout(()=>{bad=null;draw()},600);return}
+  ans[k]=0;Object.keys(a).forEach(z=>log.push([`หลอด ${LN(z)} P = ${f(a[z].P)} W`,`ΔV = ${f(a[z].V)} V  I = ${f(a[z].I)} A`]));win(`ถูกต้อง หลอด ${LN(k)} มีกำลังไฟฟ้ามากที่สุด ตอบผิด ${miss} ครั้ง`);return draw()}
+ if(ans[k]!==undefined)return;const c=chg(a[k].P,b[k].P);if(o!==c){miss++;bad=k+','+o;say(`หลอด ${LN(k)} ยังไม่ถูก หาความต้านทานรวมก่อนกับหลังสับสวิตช์ แล้วดูว่าความต่างศักย์คร่อมหลอดนี้เปลี่ยนไปอย่างไร`,'bad');draw();setTimeout(()=>{bad=null;draw()},600);return}
+ ans[k]=o;log.push([`หลอด ${LN(k)} ${OP[c]}`,`ΔV คร่อมหลอดจาก ${f(a[k].V)} V เป็น ${f(b[k].V)} V`]);
+ if(M.F.every(z=>ans[z]!==undefined)){sw=!!Lv().sw;win(`ถูกต้องครบ ตอบผิด ${miss} ครั้ง ภาพนี้คือหลังสับสวิตช์`)}else say(`ถูกต้อง หลอด ${LN(k)} ${OP[c]}`,'good');draw()}
+function drawLamp(){const L=Lv(),a=PB(),b=PA(),ks=Object.keys(a),f=z=>+z.toFixed(2);$('work').hidden=false;$('act').innerHTML=won&&L.ty==='cmp'?'<button class="b main" data-a="sw">สับสวิตช์ดู</button>':'';
+ $('work').innerHTML=L.ty==='rank'?`<div class="eq">${ks.map(k=>`<button data-l="${k}" class="${bad===k?'no shake':ans[k]!==undefined?'yes':''}">หลอด ${LN(k)}</button>`).join('')}</div>`:M.F.map(k=>`<div class="eq lp"><b>หลอด ${LN(k)}</b>${OP.map((t,i)=>`<button data-l="${k}" data-v="${i}" class="${bad===k+','+i?'no shake':ans[k]===i?'yes':''}">${t}</button>`).join('')}</div>`).join('');
+ const sh=k=>won||ans[k]!==undefined;$('tb').innerHTML=ks.map(k=>`<tr><th>หลอด ${LN(k)}</th>`+(L.ty==='rank'?`<td>${sh('1')&&won?f(a[k].V):'?'}</td><td>${won?f(a[k].I):'?'}</td><td>${f(a[k].V/a[k].I)}</td><td>${won?f(a[k].P):'?'}</td>`:`<td>${sh(k)?f(a[k].V):'?'}</td><td>${sh(k)?f(b[k].V):'?'}</td><td>${sh(k)?f(a[k].P):'?'}</td><td>${sh(k)?f(b[k].P):'?'}</td>`)+'</tr>').join('');
+ $('th').innerHTML='<th></th>'+(L.ty==='rank'?['ΔV (V)','I (A)','R (Ω)','P (W)']:['ΔV เดิม (V)','ΔV ใหม่ (V)','P เดิม (W)','P ใหม่ (W)']).map(t=>`<th>${t}</th>`).join('');
+ $('ex').innerHTML=`<tr><td class="nt">แบตเตอรี่ ${L.V} V ไม่มีความต้านทานภายใน${/L[^6]/.test(L.c)?'':' ตารางนี้คิดจากหลอดละ 6 Ω'} ตัวเลขจะขึ้นเมื่อตอบถูก</td></tr>`}
+// สมการของช่องที่กำลังหา
+const fh=(x,first)=>{const[a,b]=parts(M,x,eq&&eq.fr);return(x.c<0?(first?'−':'− '):first?'':'+ ')+(b?`<span class="fr"><span>${a}</span><span>${b}</span></span>`:a)};
+const optH=q=>['L','R'].map(z=>q[z].map((x,i)=>{const[a,b]=parts(M,x,q.fr);return(x.c<0?'− ':i?'+ ':'')+(b?`<span class="fr"><span>${a}</span><span>${b}</span></span>`:a)}).join(' ')).join(' = ');
+const snap=()=>hist.push({K:new Set(K),got:new Set(got),log:[...log],cur,eq});
+const lab=a=>{const k=a.slice(2);return a==='j'?'รวมกัน':a==='m'?'ย้ายข้าง':a==='s'?'ถอดรากที่สอง':a==='f'?'กลับเศษส่วน':a==='x'?'เปลี่ยนสมการ':a[0]==='u'?`คูณสองข้างด้วย ${name(M,k)}`:a[0]==='p'?`แทน ${name(M,k)} = ${fmt(M.val(k))}`:(x=>Z(x.c-1)?'คูณสองข้างด้วย '+fmt(x.d):'หารด้วย '+fmt(x.c/x.d))(eq[sel[0].z][sel[0].i])};
+function drawEq(){const on=cur&&!K.has(cur)&&!won,B=(a,d)=>`<button class="b ${a==='x'?'':'main'}" data-a="${a}" ${d?'disabled':''}>${lab(a)}</button>`;$('work').hidden=!on;$('act').innerHTML='';if(!on)return;
+ if(!eq){$('work').innerHTML=`<p>เลือกสมการที่จะใช้หา ${name(M,cur)}</p><div class="eq">`+eqOpts(M,cur,K).map((o,i)=>`<button class="op ${no===i?'no shake':''}" data-o="${i}" aria-label="${eqTx(M,o)}">${optH(o)}</button>`).join('')+'</div>';return}
+ const h=(z,i)=>sel.some(p=>p.z===z&&p.i===i),b=(z,i)=>Array.isArray(no)&&no.some(p=>p.z===z&&p.i===i),sd=z=>eq[z].map((x,i)=>`<button data-t="${z},${i}" class="${b(z,i)?'no shake':h(z,i)?'on':''}" aria-pressed="${h(z,i)}" aria-label="${tx(M,x,!i,eq.fr)}">${fh(x,!i)}</button>`).join('')||'<i>0</i>';
+ $('work').innerHTML=`<p>${eq.r} แตะพจน์เพื่อแทนค่า รวม หรือย้ายข้าง</p><div class="eq">${sd('L')}<i>=</i>${sd('R')}</div>`;
+ let o=sel.length===2?B('j'):sel.length?acts(eq,sel[0],K).map(a=>B(a)).join(''):B('j',1);if(eq.fr&&sel.length<2)o+=B('f');$('act').innerHTML=o+B('x')}
+function nope(t,n){miss++;no=n;say(t,'bad');draw();setTimeout(()=>{no=null;draw()},600)}
+function choose(i){const o=eqOpts(M,cur,K)[i];if(o.w)return nope(o.w,i);const u=unknown(o,K).filter(z=>z!==cur);if(u.length)return say(`สมการนี้ถูก แต่ยังไม่รู้ ${u.map(z=>name(M,z)).join(' และ ')} จึงยังหา ${name(M,cur)} ไม่ได้ ลองสมการอื่น หรือหาช่องอื่นก่อน`,'bad');
+ snap();eq={L:o.L,R:o.R,fr:o.fr,r:o.r};sel=[];log.push([eqTx(M,eq),eq.r]);say('แตะพจน์ที่รู้ค่า แล้วกดแทนค่า','good');draw()}
+function act(a){if(a==='sw'){sw=!sw;$('msg').firstChild.textContent=sw===!!Lv().sw?'หลังสับสวิตช์':'ก่อนสับสวิตช์';return draw()}
+ if(a==='x'){snap();eq=null;sel=[];say(T0);return draw()}
+ const s=sel,x=s[0]&&eq[s[0].z][s[0].i],why=a==='j'?`รวม ${tx(M,x,1,eq.fr)} กับ ${tx(M,eq[s[1].z][s[1].i],1,eq.fr)}`:a==='m'?`ย้าย ${tx(M,x,1,eq.fr)} ไปอีกข้าง เปลี่ยนเครื่องหมาย`:a==='s'?'ถอดรากที่สองทั้งสองข้าง ใช้ค่าบวก':a==='f'?'กลับเศษส่วนทั้งสองข้าง':a[0]==='p'?`แทน ${name(M,a.slice(2))} = ${kv(a.slice(2))}${Math.abs(x.p[a.slice(2)])===2?' แล้วยกกำลังสอง':''}`:lab(a).replace('หารด้วย','หารสองข้างด้วย');
+ const o=run(eq,{a,sel:s},M.val);if(o.why){sel=[];return nope(o.why,s)}
+ snap();eq=o.q;sel=[];log.push([eqTx(M,eq),why]);say(why,'good');const e=eqDone(eq);if(e&&Math.abs(e.v-M.val(e.s))<=1e-6*Math.abs(e.v))return got1(e.s);draw()}
+function draw(){const L=Lv(),lp=!!L.ty,DK='#24313F',BL='#1D4E89',GR='#0F766E',col=k=>got.has(k)?GR:DK,ln=(p,w=4,c=DK)=>`<polyline points="${p.map(q=>q.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`,tt=(x,y,s,t,c=DK,a='middle')=>`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${s}" font-weight="700" fill="${c}">${t}</text>`;
+ lp?drawLamp():drawEq();$('name').textContent=`ข้อ ${li+1} ${L.t}`;$('pad').hidden=lp;
+ let h=`<g transform="translate(${O.t[1]} ${O.t[2]}) scale(${O.t[0]})">`;const sid=row||(cur&&cur[0]!=='x'?cur.slice(1):null),one=!lp&&M.N.length===1,A=sid&&M.by[sid],P=lp?lampP(L,sw):null,mx=lp?Math.max(...Object.values(PB()).map(z=>z.P),...Object.values(PA()).map(z=>z.P)):1;
+ if(A&&A.ch&&!A.root){const ids=[];walk(A,t=>t.k==='r'&&ids.push(t.id));const B=O.E.filter(e=>ids.includes(e.id)),X=B.map(e=>e.x),Y=B.map(e=>e.y),x=Math.min(...X)-64,y=Math.min(...Y)-54;h+=`<rect x="${x}" y="${y}" width="${Math.max(...X)+64-x}" height="${Math.max(...Y)+40-y}" rx="12" fill="#FFF6E2" stroke="#B7791F" stroke-width="2.5" stroke-dasharray="8 6"/>`}
+ if(M.by.r)h+=`<rect x="${O.b.m-118}" y="${O.b.y-48}" width="236" height="96" rx="12" fill="#F5F8FB" stroke="#7B8A99" stroke-width="2" stroke-dasharray="6 6"/>`;
+ O.W.forEach(p=>h+=ln(p));O.D.forEach(([x,y])=>h+=`<circle cx="${x}" cy="${y}" r="6.5" fill="${DK}"/>`);
+ O.E.forEach(e=>{const{x,y,ty}=e;if(ty==='k'){h+=`<circle cx="${x-30}" cy="${y}" r="6" fill="${DK}"/><circle cx="${x+30}" cy="${y}" r="6" fill="${DK}"/>`+(sw?ln([[x-30,y],[x+30,y]],5,'#C2410C'):ln([[x-30,y],[x+22,y-30]],5,'#C2410C'))+tt(x,y+30,18,'S','#C2410C');return}
+  const id=one?'t':e.id,on=sid===id,sh=bad&&(lp?String(bad).split(',')[0]===id:bad.slice(1)===id),kn=k=>K.has(k),nm=lp?LN(e.id):name(M,'R'+id),fl=sh?'#FCEBE3':on?'#FFE9BD':'#fff',st=sh?'#C2410C':on?'#B7791F':DK,rnd=ty==='L'||ty==='M',R=kn('R'+id),mR=!M.mot;
+  h+=`<g class="hit" data-r="${id}"><g class="${sh?'shake':''}">`;
+  if(ty==='L'){const g=lp?P[id].P/mx:kn('P'+id)?.7:0;if(g>1e-9)h+=`<circle cx="${x}" cy="${y}" r="${30+20*Math.sqrt(g)}" fill="#FFC933" opacity="${.15+.4*g}"/>`;h+=`<circle cx="${x}" cy="${y}" r="27" fill="${g>1e-9&&!on&&!sh?`rgba(255,201,51,${.25+.75*g})`:fl}" stroke="${st}" stroke-width="3.5"/>`+ln([[x-19,y-19],[x+19,y+19]],3,st)+ln([[x-19,y+19],[x+19,y-19]],3,st)}
+  else if(ty==='M')h+=`<circle cx="${x}" cy="${y}" r="27" fill="${fl}" stroke="${st}" stroke-width="3.5"/>`+tt(x,y+9,26,'M');
+  else{const w=ty==='r'?38:46;h+=`<rect x="${x-w}" y="${y-21}" width="${w*2}" height="42" rx="6" fill="${fl}" stroke="${st}" stroke-width="3.5"/>`+tt(x,y+7,20,R?kv('R'+id):nm,R?col('R'+id):DK)}
+  if(lp)h+=tt(x,y-36,22,nm);else if(ty==='M')h+=tt(x,y-36,18,'มอเตอร์');else if(rnd||R&&ty!=='r')h+=tt(x,y-(rnd?36:30),18,rnd?'หลอด '+(one?'':nm.replace('R','')):nm);
+  const v=lp?[]:[...(rnd&&mR&&R?['R']:[]),'V','I','P'].filter(q=>kn(q+id)).map(q=>[`${name(M,q+id)} = ${kv(q+id)}`,col(q+id)]);
+  if(one){}else if(ty==='r'){if(R)h+=tt(x,y-27,16,'r');if(v.length)h+=tt(O.b.m+126,y+26,16,v.map(z=>z[0]).join('  '),GR,'start').replace('font-size="16"','font-size="15"')}else v.forEach((z,i)=>h+=tt(x,y+(rnd?47:40)+i*19,16,z[0],z[1]));
+  h+='</g></g>'});
+ const b=O.b,bk=k=>K.has(k),V=lp?L.V+' V':bk('Vt')?(M.r?'ε = ':'')+kv('Vt'):(M.r?'ε':'ΔV')+' = ?';
+ h+=`<g class="hit" data-r="t"><rect x="${b.x-36}" y="${b.y-36}" width="72" height="72" rx="8" fill="${sid==='t'&&!one?'#FFF1D6':'transparent'}"/>`+ln([[b.x-8,b.y-28],[b.x-8,b.y+28]])+ln([[b.x+8,b.y-15],[b.x+8,b.y+15]],7)+tt(b.x-26,b.y-12,22,'+','#C2410C')+tt(b.x+26,b.y-12,22,'−',BL);
+ const bt=[[V,lp?DK:col('Vt')],...(lp?[]:['It','Pt'].filter(bk).map(k=>[name(M,k)+' = '+kv(k),col(k)]))];h+=`<text x="${b.m}" y="${b.y+(M.r?72:58)}" text-anchor="middle" font-size="19" font-weight="700">${bt.map((z,i)=>`<tspan ${i?'dx="18"':''} fill="${z[1]}">${z[0]}</tspan>`).join('')}</text></g></g>`;
+ $('s').innerHTML=h;$('log').innerHTML=log.length?log.map(l=>`<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join(''):'<li><span>ยังไม่มี</span></li>';$('logs').scrollTop=1e5;$('undo').disabled=!hist.length;$('hint').disabled=won;if(lp)return;
+ const cell=k=>{const kn=K.has(k),c=[M.K.has(k)?'giv':'',got.has(k)?'got':'',M.F.includes(k)?'tg':'',!kn&&cur===k?'on':'',hn===k?'hn':''].join(' ');return`<button data-c="${k}" class="${c}" aria-label="${name(M,k)}">${kn?fmt(M.val(k)):cur===k&&buf?buf:'?'}</button>`};
+ const Q=M.mot?['V','I','P']:['V','I','R','P'],rk=t=>t.root?3:t.id==='r'?2:t.ch?1:0,rows=[...M.N].sort((a,b)=>rk(a)-rk(b)||a.id.length-b.id.length||(a.id<b.id?-1:1));
+ $('th').innerHTML='<th></th>'+Q.map(q=>`<th>${{V:'ΔV (V)',I:'I (A)',R:'R (Ω)',P:'P (W)'}[q]}</th>`).join('');
+ $('tb').innerHTML=rows.map(t=>`<tr class="${sid===t.id?'cur':''}"><th data-r="${t.id}">${M.mot?'มอเตอร์':one?(t.ty==='L'?'หลอดไฟ':'R'):t.root?(M.r?'แบตเตอรี่<small>ε และค่ารวม</small>':`รวม<small>${t.k==='S'?'ต่ออนุกรม':'ต่อขนาน'}</small>`):t.id==='r'?'r<small>ในแบตเตอรี่</small>':M.r&&t.ch&&t.p.root?`ภายนอก<small>ต่อ${t.k==='S'?'อนุกรม':'ขนาน'}</small>`:'R'+SUB(t.id)+(t.ch?`<small>${t.ch.map(c=>'R'+SUB(c.id)).join(t.k==='S'?' อนุกรม ':' ขนาน ')}</small>`:'')}</th>${Q.map(q=>`<td>${cell(q+t.id)}</td>`).join('')}</tr>`).join('');
+ $('ex').innerHTML=M.ex.map(k=>`<tr class="${cur===k?'cur':''}"><th data-c="${k}">${name(M,k)}<small>${k[0]==='x'?XN[k[1]][2]:'บนหลอดไฟ'}</small></th><td>${cell(k)}</td><td class="u">${unit(k)}</td></tr>`).join('');
+ $('out').textContent=won?'หาครบแล้ว':cur?`${name(M,cur)} = ${buf||'…'} ${unit(cur)}`:'เลือกช่องก่อน'}
+$('pad').innerHTML='<output id="out"></output>'+['7','8','9','ลบ','4','5','6','/','1','2','3','ตอบ','0','.','C'].map(k=>`<button data-k="${k}" class="${k==='ตอบ'?'go':''}" ${k==='/'?'aria-label="เศษส่วน"':k==='C'?'aria-label="ล้างค่า"':''}>${k}</button>`).join('');
+function pick(k){row=null;if(K.has(k)){if(k[0]!=='x'&&k[1]!=='0')row=k.slice(1);return draw()}if(cur!==k){cur=k;eq=null;sel=[]}buf='';hn=null;say(eq?'แตะพจน์ในสมการ หรือกรอกค่าเอง':`เลือกสมการที่จะใช้หา ${name(M,k)} หรือกรอกค่าเอง`);draw()}
+function pickRow(id){const k=(M.mot?['V','I','P']:['P','V','I','R']).map(q=>q+id).filter(k=>!K.has(k)),f=k.find(z=>M.F.includes(z))||k[0];if(f)return pick(f);row=id;draw()}
+function key(k){if(won||Lv().ty)return;if(!cur||K.has(cur))return say('แตะช่องว่างในตารางก่อน');row=null;if(k==='ลบ')buf=buf.slice(0,-1);else if(k==='C')buf='';else if(k==='ตอบ')return answer();else if(buf.length<9)buf+=k;draw()}
+function answer(){const x=readNum(buf),k=cur;if(!isFinite(x))return say('กรอกตัวเลขก่อน ใช้เศษส่วนได้ เช่น 3/2','bad');const v=M.val(k);
+ if(Math.abs(x-v)>.0051*Math.abs(v)){miss++;bad=k;say(`${name(M,k)} ยังไม่ถูก ${why(M,k,x,K)}`,'bad');buf='';draw();setTimeout(()=>{bad=null;draw()},600);return}
+ snap();const w=ways(M,k,K)[0];log.push([`${name(M,k)} = ${kv(k)}`,w?'ใช้ '+eqTx(M,w):'คิดรวบหลายขั้น']);got1(k)}
+// ได้ค่าของช่อง k แล้ว
+function got1(k){K.add(k);got.add(k);buf='';hn=null;eq=null;sel=[];if(M.F.every(z=>K.has(z)))win(`ถูกต้อง หาครบแล้ว ตอบผิด ${miss} ครั้ง`);else{cur=M.F.find(z=>!K.has(z));say(`ถูกต้อง ${name(M,k)} = ${kv(k)}`,'good')}draw()}
+$('hint').onclick=()=>{if(won)return;if(eq){const s=nextStep(eq,K);sel=s.sel;const a=s.a;say(a==='j'?'สองพจน์นี้รวมกันได้ กดรวมกัน':a==='m'?'ย้ายตัวเลขไปอีกข้าง ให้เหลือตัวแปรอยู่ข้างเดียว':a==='f'?'เหลือข้างละพจน์แล้ว กดกลับเศษส่วน':a==='s'?'ตัวแปรยังยกกำลังสองอยู่ กดถอดรากที่สอง':a==='d'?'ทำให้ตัวแปรเหลืออยู่ตัวเดียว กด'+lab(a):a[0]==='u'?`${name(M,a.slice(2))} เป็นตัวหารอยู่ คูณสองข้างเพื่อย้ายออกมา`:`รู้ ${name(M,a.slice(2))} แล้ว กดแทนค่า`);return draw()}
+ const p=plan(M,K,[M.F.find(z=>!K.has(z))]),c=p.out[0];if(!c)return;cur=c;buf='';hn=c;row=null;say(`ลองหา ${name(M,c)} ก่อน ใช้ ${eqTx(M,p.by[c])}`);draw()};
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;({K,got,log,cur,eq}=h);won=false;buf='';hn=row=no=null;sel=[];say('ย้อนกลับแล้ว');draw()};
+$('reset').onclick=()=>start(li);
+$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){G=b.dataset.g;menu()}else start(+b.dataset.i)};
+document.querySelector('aside').addEventListener('click',e=>{const b=e.target.closest('[data-c],[data-r]');if(!b||won||Lv().ty)return;b.dataset.c?pick(b.dataset.c):pickRow(b.dataset.r)});
+$('s').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||won)return;if(!Lv().ty)return pickRow(b.dataset.r);if(Lv().ty==='rank'&&b.dataset.r!=='t')pickLamp(b.dataset.r)};
+$('bar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
+$('work').onclick=e=>{const b=e.target.closest('button');if(!b||won)return;if(b.dataset.l)return pickLamp(b.dataset.l,+b.dataset.v);if(b.dataset.o)return choose(+b.dataset.o);const[z,i]=b.dataset.t.split(','),p={z,i:+i},j=sel.findIndex(q=>q.z===z&&q.i===p.i);if(j>=0)sel.splice(j,1);else if(sel.length>1)sel=[p];else sel.push(p);say(sel.length===2?'กดรวมกัน ถ้าสองพจน์นี้บวกลบกันได้':sel.length?'เลือกปุ่มด้านล่าง หรือแตะอีกพจน์เพื่อรวม':'แตะพจน์ในสมการ');draw()};
+$('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
+onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(/^[\d./]$/.test(e.key)){e.preventDefault();key(e.key)}else if(e.key==='Backspace')key('ลบ');else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('button')&&!e.target.closest('td'))){e.preventDefault();key('ตอบ')}};
+// ลิงก์จากหน้าครูระบุข้อเริ่มได้ เช่น #8
+start(Math.min(LV.length,Math.max(1,parseInt(location.hash.slice(1))||1))-1);
+</script></body></html>
