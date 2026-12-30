@@ -85,6 +85,23 @@ footer{padding:22px 0 32px;background:var(--bg);color:var(--ink2);font-size:13px
 @media(max-width:640px){.wrap{padding-inline:16px}.top{gap:14px}}
 footer .tc{display:inline-block;margin-left:14px;padding:10px 0}
 footer .tc:hover{text-decoration:underline}
+/* หน้าครู: แต่ละห้องสอนเรื่องไหนถึงหน้าไหน */
+.rh{margin:14px 0 8px;font:600 19px/1.5 var(--font);color:var(--ink2)}
+.rl{list-style:none;margin-bottom:34px;border-bottom:1px solid var(--line)}
+.rl li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px 24px;padding:18px 0;border-top:1px solid var(--line)}
+.rl li>div b{display:block;font:700 26px/1.35 var(--font)}
+.rl li>div em{color:var(--ink2);font-size:15px}
+.cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
+.cs a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 14px;padding:14px 18px;border-radius:12px;background:var(--bg)}
+.cs a:hover{background:#ececf0}
+.cs strong{grid-column:1/-1;font:600 17px/1.5 var(--font)}
+.cs span{font-size:15px}
+.cs i{font-style:normal;font-weight:600;font-size:16px;color:var(--link);white-space:nowrap}
+.cs u{grid-column:1/-1;height:6px;margin:6px 0 4px;border-radius:9px;background:#d9d9df;text-decoration:none;overflow:hidden}
+.cs u::before{content:"";display:block;width:var(--w);height:100%;border-radius:9px;background:var(--blue)}
+.cs small{grid-column:1/-1;color:var(--ink2);font-size:15px;line-height:1.5}
+.cs .z{align-content:start;background:none;box-shadow:inset 0 0 0 1px var(--line)}.cs .z span{color:var(--ink2)}
+@media(max-width:700px){.rl li{grid-template-columns:minmax(0,1fr)}.rl li>div:not(.cs){display:flex;align-items:baseline;gap:12px}}
 </style>
 </head>
 <body>
@@ -92,8 +109,10 @@ footer .tc:hover{text-decoration:underline}
 <main class="wrap">
   <div class="hd h2"><h1>หน้าครู</h1><p id="who">กำลังตรวจบัญชี</p><div class="tb lf"><button id="in" class="btn" hidden>ล็อกอินด้วย Google</button><button id="out" hidden>ออกจากระบบ</button></div></div>
   <section class="ts"><h2>ดาราศาสตร์ ม.1</h2>
-    <div class="tr" data-l="astro-m1-universe"><div class="nm"><h3>กำเนิดเอกภพ</h3><em class="rm">หน่วยที่ 4</em></div><span class="st" hidden></span><div class="tb"><button class="fl" hidden></button><a class="btn2 sm" href="/class/teacher/universe/#sum" hidden>สรุปผล</a><a class="btn" href="/class/teacher/universe/">เริ่มสอน</a></div><p class="er" role="status"></p></div>
-    <div class="tr" data-l="astro-m1-stars"><div class="nm"><h3>ดาวฤกษ์และดวงอาทิตย์</h3><em class="rm">หน่วยที่ 5</em></div><span class="st" hidden></span><div class="tb"><button class="fl" hidden></button><a class="btn2 sm" href="/class/teacher/stars/#sum" hidden>สรุปผล</a><a class="btn" href="/class/teacher/stars/">เริ่มสอน</a></div><p class="er" role="status"></p></div>
+    <div class="rms" hidden><h3 class="rh">ห้องที่สอน</h3><ul class="rl"></ul></div>
+    <h3 class="rh">บทเรียน</h3>
+    <div class="tr" data-l="astro-m1-universe" data-p="[&quot;เอกภพมาจากไหน&quot;, &quot;สองแนวคิดที่แข่งกัน&quot;, &quot;เสียงซ่าที่หนีไม่พ้น&quot;, &quot;บิกแบงคืออะไร&quot;, &quot;เอกภพขยาย แสงถูกยืด&quot;, &quot;จากร้อนจัดจนถึงวันนี้&quot;, &quot;ไม่เชื่อบิกแบงได้ไหม&quot;, &quot;ทบทวนและปิดท้าย&quot;]"><div class="nm"><h3>กำเนิดเอกภพ</h3><em class="rm">หน่วยที่ 4</em></div><span class="st" hidden></span><div class="tb"><button class="fl" hidden></button><a class="btn2 sm" href="/class/teacher/universe/#sum" hidden>สรุปผล</a><a class="btn" href="/class/teacher/universe/">เริ่มสอน</a></div><p class="er" role="status"></p></div>
+    <div class="tr" data-l="astro-m1-stars" data-p="[&quot;ดาวส่องแสงเพราะอะไร&quot;, &quot;เลี้ยงดาวให้รอด&quot;, &quot;สองเส้นทางชีวิตของดาว&quot;, &quot;ตามแสงออกจากดวงอาทิตย์&quot;, &quot;เดิมพันคำตอบ&quot;]"><div class="nm"><h3>ดาวฤกษ์และดวงอาทิตย์</h3><em class="rm">หน่วยที่ 5</em></div><span class="st" hidden></span><div class="tb"><button class="fl" hidden></button><a class="btn2 sm" href="/class/teacher/stars/#sum" hidden>สรุปผล</a><a class="btn" href="/class/teacher/stars/">เริ่มสอน</a></div><p class="er" role="status"></p></div>
   </section>
 
 </main>
@@ -103,21 +122,31 @@ footer .tc:hover{text-decoration:underline}
 /* หน้ารวมของครู: สถานะ ห้องล่าสุด และสวิตช์คอร์สของทุกเรื่อง ขึ้นหลังล็อกอินแอดมินเท่านั้น เซิร์ฟเวอร์เป็นผู้ปฏิเสธบัญชีอื่น
    ปุ่มเริ่มสอนกดได้เสมอ เพราะหน้าครูแต่ละเรื่องมีด่านล็อกอินของตัวเอง และเปิดได้ตอนเน็ตหลุด */
 (function(){ 'use strict';
-const $=q=>document.querySelector(q),R=[...document.querySelectorAll('.tr')].map(el=>({el,id:el.dataset.l,base:el.querySelector('.rm').textContent,on:null,busy:false})); let un=[],seq=0;
+const $=q=>document.querySelector(q),R=[...document.querySelectorAll('.tr')].map(el=>({el,id:el.dataset.l,base:el.querySelector('.rm').textContent,on:null,busy:false,P:JSON.parse(el.dataset.p||'[]'),A:null})); let un=[],seq=0;
 const col=n=>window.firebase.firestore().collection(n),lim=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'slow'}),15000))]);
 function draw(r){ const q=s=>r.el.querySelector(s),k=r.on!==null; q('.st').hidden=q('.fl').hidden=q('.sm').hidden=!k; if(!k) return; q('.st').textContent=r.on?'เรียนเองเปิดอยู่':'เรียนเองปิดอยู่'; q('.st').classList.toggle('on',r.on); q('.fl').textContent=r.on?'ปิดคอร์ส':'เปิดคอร์ส'; q('.fl').disabled=r.busy; }
 const say=(r,t)=>{ r.el.querySelector('.er').textContent=t; };
-function clear(){ un.forEach(f=>f()); un=[]; R.forEach(r=>{ r.on=null; r.el.querySelector('.rm').textContent=r.base; say(r,''); draw(r); }); }
+/* ห้องที่สอน: รวมทุกเรื่องของวิชาเดียวกันตามชื่อห้อง · ห้องเดียวกันที่มีหลายรหัสใช้รหัสที่สอนล่าสุด · หน้าที่ถึงคือหน้าไกลสุดที่ครูเปิดกับห้องนั้น */
+const mk=(t,x,c)=>{ const n=document.createElement(t); if(x) n.textContent=x; if(c) n.className=c; return n; };
+const parse=d=>Object.entries(d||{}).filter(([k,v])=>/^t\d{5}$/.test(k)&&v&&v.at).map(([k,v])=>{ let s={}; try{ s=JSON.parse(v.s)||{}; }catch(e){} return {code:k.slice(1),name:String(v.name||'').slice(0,12),at:v.at,top:Math.max(+s.top||0,+s.i||0)}; }).sort((a,b)=>b.at-a.at);
+function rooms(sec){ const box=sec.querySelector('.rms'); if(!box) return; const L=R.filter(r=>sec.contains(r.el)),M=new Map(); L.forEach((r,q)=>(r.A||[]).forEach(a=>{ const k=a.name||'#'+a.code; if(!M.has(k)) M.set(k,{name:a.name,code:a.code,at:0,u:[]}); const m=M.get(k); if(!m.u[q]) m.u[q]=a; m.at=Math.max(m.at,a.at); }));
+ const num=m=>{ const x=/^ม\.(\d)\/(\d+)$/.exec(m.name); return x?x[1]*100+ +x[2]:9999; },ul=box.querySelector('.rl'); ul.replaceChildren(...[...M.values()].sort((a,b)=>num(a)-num(b)||b.at-a.at).map(m=>{ const li=mk('li'),h=mk('div'),c=mk('div','','cs'); h.append(mk('b',m.name||'รหัส '+m.code),mk('em','สอนล่าสุด '+new Date(m.at).toLocaleDateString('th-TH',{day:'numeric',month:'short'})));
+  L.forEach((r,q)=>{ if(!r.A) return; const a=m.u[q],x=/^ม\.([1-6])\/(\d{1,2})$/.exec(m.name),l=mk('a'),n=r.P.length,href=r.el.querySelector('.btn').getAttribute('href'); if(!a&&!x) return; l.append(mk('strong',r.el.querySelector('h3').textContent));
+   if(a){ const p=n?Math.min(n,a.top+1):a.top+1,b=mk('u'); l.href=href+'#r'+a.code; b.style.setProperty('--w',(n?p/n*100:0)+'%'); l.append(mk('span',n&&p===n?'ถึงหน้าสุดท้ายแล้ว':'ถึงหน้า '+p+(n?' จาก '+n:'')),mk('i',n&&p===n?'เปิดดู':'สอนต่อ'),b,mk('small',r.P[p-1]||'')); }
+   else { l.href=href+'#n'+x[1]+'-'+x[2]; l.className='z'; l.append(mk('span','ยังไม่ได้สอน'),mk('i','เริ่มสอน')); } c.append(l); }); li.append(h,c); return li; })); box.hidden=!M.size; }
+const all=()=>document.querySelectorAll('.ts').forEach(rooms);
+function clear(){ un.forEach(f=>f()); un=[]; R.forEach(r=>{ r.on=null; r.A=null; r.el.querySelector('.rm').textContent=r.base; say(r,''); draw(r); }); all(); }
 if(!window.KPAUTH){ $('#who').textContent='ต่อเน็ตไม่ได้ ยังกดเริ่มสอนได้ ถ้าเครื่องนี้เคยเปิดแล้ว'; return; }
 KPAUTH.onChange(async u=>{ const me=++seq; clear(); $('#in').hidden=!!u; $('#out').hidden=!u; if(!window.firebase||!window.firebase.firestore){ $('#in').hidden=true; $('#who').textContent='ต่อเน็ตไม่ได้ ยังกดเริ่มสอนได้ ถ้าเครื่องนี้เคยเปิดแล้ว'; return; }
  if(!u){ $('#who').textContent='ล็อกอินด้วยบัญชีแอดมิน เพื่อดูสถานะและเปิดปิดคอร์ส'; return; } $('#who').textContent=u.email||'';
- for(const r of R) lim(col('class_private').doc(r.id+'-rooms').get({source:'server'})).then(d=>{ if(me!==seq) return; const v=Object.values(d.data()||{}).filter(x=>x&&x.name&&x.at).sort((a,b)=>b.at-a.at)[0]; r.el.querySelector('.rm').textContent=r.base+(v?' ห้องล่าสุด '+String(v.name).slice(0,12):' ยังไม่เคยสอน');
+ for(const r of R) lim(col('class_private').doc(r.id+'-rooms').get({source:'server'})).then(d=>{ if(me!==seq) return; r.A=parse(d.data()); all(); const v=r.A.find(x=>x.name); r.el.querySelector('.rm').textContent=r.base+(v?' ห้องล่าสุด '+v.name:' ยังไม่เคยสอน');
    un.push(col('class_course').doc(r.id).onSnapshot(s=>{ if(s.metadata.fromCache&&!s.exists) return; r.on=!!(s.exists&&s.data().open===true); draw(r); },()=>say(r,'อ่านสถานะคอร์สไม่ได้'))); })
   .catch(e=>{ if(me!==seq) return; if(e&&e.code==='permission-denied') $('#who').textContent=(u.email||'')+' บัญชีนี้ไม่มีสิทธิ์ใช้หน้าครู'; else say(r,'ต่อเน็ตไม่ได้ ลองโหลดหน้าใหม่'); }); });
 R.forEach(r=>r.el.querySelector('.fl').onclick=async()=>{ if(r.busy||r.on===null) return; const to=!r.on; r.busy=true; draw(r); say(r,'');
  try{ const w=window.firebase.firestore().batch(),at=Date.now(); if(to){ const d=(await lim(col('class_private').doc(r.id+'-script').get({source:'server'}))).data(); if(!d) throw {code:'first'}; w.set(col('class_self').doc(r.id),{clips:d.clips||{},at}); } w.set(col('class_course').doc(r.id),{open:to,at}); await lim(w.commit()); }
  catch(e){ say(r,e&&e.code==='first'?'กดเริ่มสอนเรื่องนี้หนึ่งครั้งก่อน แล้วกลับมาเปิดคอร์ส':e&&e.code==='slow'?'เน็ตช้า รอดูว่าสถานะเปลี่ยนหรือไม่':'เปลี่ยนไม่สำเร็จ เช็กเน็ตแล้วลองอีกครั้ง'); } r.busy=false; draw(r); });
-$('#in').onclick=()=>KPAUTH.loginGoogle().catch(e=>{ $('#who').textContent=e.message; }); $('#out').onclick=()=>KPAUTH.logout().then(()=>{ try{ localStorage.removeItem('kp9bk:script-t'); }catch(e){} }).catch(()=>{ $('#who').textContent='ออกจากระบบไม่สำเร็จ ลองอีกครั้ง'; });
+addEventListener('pageshow',e=>{ if(e.persisted) location.reload(); }); /* กดย้อนกลับจากบทเรียนแล้วต้องเห็นหน้าที่เพิ่งสอน */
+$('#in').onclick=()=>KPAUTH.loginGoogle().catch(e=>{ $('#who').textContent=e.message; }); $('#out').onclick=()=>KPAUTH.logout().then(()=>{ try{ Object.keys(localStorage).filter(k=>/:script-t$/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){} }).catch(()=>{ $('#who').textContent='ออกจากระบบไม่สำเร็จ ลองอีกครั้ง'; });
 })();
 </script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/class/sw.js',{scope:'/class/'}).catch(()=>{});</script>
