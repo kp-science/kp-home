@@ -22,7 +22,7 @@ svg{flex:1 1 300px;min-height:200px;width:100%;display:block}svg text{font-famil
 #msg button{margin-left:auto;flex:none}
 #bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--ln)}
 .b{min-height:46px;padding:6px 16px;border:1.5px solid var(--ln);background:#fff;border-radius:6px}.b:disabled{opacity:.42;cursor:default}
-#logs{max-height:150px;overflow:auto;border-top:1px solid var(--ln);padding:4px 14px}#logs h2{font-size:15px;margin:2px 0}
+#logs{max-height:112px;overflow:auto;border-top:1px solid var(--ln);padding:4px 14px}#logs h2{font-size:15px;margin:2px 0}
 ol{list-style:none;margin:0;padding:0}li{padding:2px 0;font-variant-numeric:tabular-nums}li b{margin-right:10px}li span{font-size:15px;color:#4B5A69}
 aside{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
 table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--ln);font-variant-numeric:tabular-nums}
@@ -30,6 +30,10 @@ th,td{border:1px solid var(--ln);text-align:center;padding:0;height:40px}th{font
 td button{width:100%;height:40px;border:0;background:#fff}td .giv{font-weight:700}td .got{color:var(--gr);font-weight:700;background:#EAF6F4}td .tg{box-shadow:inset 0 0 0 3px #E58A5B;color:var(--or);font-weight:700}td .got.tg{color:var(--gr)}td .on{background:#FFE9BD}td .hn{background:#EFE6FA}tr.cur th{background:#FFE9BD}
 #pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pad output{grid-column:1/-1;min-height:46px;background:#fff;border:2px solid var(--bl);border-radius:6px;font-size:21px;padding:6px 12px;font-variant-numeric:tabular-nums}
 #pad button{height:46px;border:1.5px solid var(--ln);background:#fff;border-radius:6px;font-size:20px}#pad .go{grid-row:span 2;height:auto;background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700;font-size:18px}
+.b.main{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700;font-size:18px}#act{display:contents}
+#work[hidden]{display:none}#work{border-top:1px solid var(--ln);padding:6px 14px 8px}#work p{margin:0 0 4px;font-size:15px;color:#4B5A69}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:22px;font-variant-numeric:tabular-nums}.eq i{font-style:normal;font-weight:700;padding:0 4px}
+.eq button{min-height:44px;min-width:44px;padding:2px 10px;border:1.5px solid var(--ln);background:#F5F8FB;border-radius:6px;font-size:22px;font-weight:700}.eq .op{font-size:19px;background:#fff}.eq .on{background:#FFE9BD;border-color:#B7791F}.eq .no{background:#FCEBE3;border-color:#C2410C}
 .shake{animation:sh .38s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 @media(max-width:820px){html,body{height:auto}main{flex:none;grid-template-columns:minmax(0,1fr)}svg{flex:none;aspect-ratio:1000/540}aside{overflow:visible}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
@@ -37,9 +41,9 @@ td button{width:100%;height:40px;border:0;background:#fff}td .giv{font-weight:70
 <header><script src="/nav.js"></script><h1>กฎของโอห์ม หา ΔV I R ในวงจร</h1><nav id="lv" aria-label="เลือกข้อ"></nav></header>
 <main><section id="board"><div id="top"><b id="name"></b><p id="q"></p></div>
 <svg id="s" viewBox="0 0 1000 540" role="img" aria-label="วงจรไฟฟ้า"></svg>
-<div id="msg" role="status" aria-live="polite"></div>
+<div id="work" hidden></div><div id="msg" role="status" aria-live="polite"></div>
 <div id="logs"><h2>วิธีคิดที่ทำมาแล้ว</h2><ol id="log"></ol></div>
-<div id="bar"><button class="b" id="hint">ขอคำใบ้</button><button class="b" id="undo">ย้อนกลับ</button><button class="b" id="reset">เริ่มใหม่</button></div></section>
+<div id="bar"><span id="act"></span><button class="b" id="hint">ขอคำใบ้</button><button class="b" id="undo">ย้อนกลับ</button><button class="b" id="reset">เริ่มใหม่</button></div></section>
 <aside><table><thead><tr><th></th><th id="hV"></th><th id="hI"></th><th id="hR"></th></tr></thead><tbody id="tb"></tbody></table><div id="pad"></div></aside></main>
 <script>
 /*ENGINE*/
@@ -123,6 +127,28 @@ function why(M,k,x,K){const t=M.by[k.slice(1)],q=k[0],eq=(a,b)=>Math.abs(a-b)<=.
  if(q==='I'&&t.p&&eq(x,M.T.V/t.R))return'ใช้ ΔV ของทั้งวงจรไม่ได้ ต้องใช้ ΔV ที่คร่อมตัวนี้เท่านั้น';
  return ways(M,k).some(w=>w.need.every(z=>K.has(z)))?'ช่องนี้หาได้จากค่าที่มีแล้ว ลองดูค่าที่อยู่แถวเดียวกันหรือกลุ่มเดียวกัน':'ค่าที่มียังไม่พอหาช่องนี้ในขั้นเดียว ลองหาช่องอื่นก่อน'}
 const readNum=s=>{const m=s.replace('−','-').split('/');if(m.length>2||m.some(z=>z===''||isNaN(z)))return NaN;return m.length===2?m[0]/m[1]:+m[0]};
+// แตะพจน์ในสมการ: พจน์ {c,s} s ว่างคือตัวเลข 'It*Rt' คือผลคูณ '/R1' คือ 1 ส่วน R1 · d คือตัวเลขที่ยังเขียนเป็น 1/d · fr สมการที่เขียนตัวเลขเป็นเศษส่วน
+const Z=v=>Math.abs(v)<1e-9,other=z=>z==='L'?'R':'L',syms=s=>s?s.replace('/','').split('*'):[];
+// สมการที่ให้เลือกสำหรับช่อง k: ok เป็นสมการที่ถูก ถ้าไม่ ok คือใช้กฎของการต่ออีกแบบ
+function eqOpts(M,k,K){const q=k[0],t=M.by[k.slice(1)],T=s=>({c:1,s}),o=[{ok:1,L:[T('V'+t.id)],R:[T('I'+t.id+'*R'+t.id)],r:'กฎของโอห์ม'}];
+ const fam=g=>{const G=q+g.id,A=g.ch.map(c=>q+c.id),S=g.k==='S',oth=[G,...A].filter(z=>z!==k),e=oth.find(z=>K.has(z))||oth[0];
+  const sum={L:[T(G)],R:A.map(T)},eq={L:[T(k)],R:[T(e)]},inv={L:[T('/'+G)],R:A.map(z=>T('/'+z)),fr:1},[a,b]=q==='R'?(S?[sum,inv]:[inv,sum]):(q==='V')===S?[sum,eq]:[eq,sum];
+  o.push({...a,ok:1,r:q==='R'?(S?'ต่ออนุกรม ความต้านทานบวกกัน':'ต่อขนาน ส่วนกลับของความต้านทานบวกกัน'):q==='V'?(S?'ต่ออนุกรม ΔV รวมเท่ากับผลบวกของแต่ละตัว':'ต่อขนาน ΔV เท่ากัน'):S?'ต่ออนุกรม กระแสไฟฟ้าเท่ากัน':'ต่อขนาน กระแสรวมเท่ากับผลบวกของแต่ละกิ่ง'},
+   {...b,w:q==='R'?(S?'กลุ่มนี้ต่ออนุกรม ความต้านทานบวกกันตรง ๆ':'กลุ่มนี้ต่อขนาน ความต้านทานบวกกันตรง ๆ ไม่ได้ ต้องบวกส่วนกลับ'):q==='V'?(S?'กลุ่มนี้ต่ออนุกรม แต่ละตัวแบ่งความต่างศักย์กัน':'กลุ่มนี้ต่อขนาน ทุกกิ่งมีความต่างศักย์เท่ากัน'):S?'กลุ่มนี้ต่ออนุกรม กระแสไฟฟ้าผ่านเท่ากันทุกตัว':'กลุ่มนี้ต่อขนาน กระแสแยกไปตามกิ่ง'})};
+ if(t.ch)fam(t);if(t.p)fam(t.p);const j=[...M.N].indexOf(t)%o.length;return o.slice(j).concat(o.slice(0,j))}
+const unknown=(q,K)=>[...new Set([...q.L,...q.R].flatMap(x=>syms(x.s)))].filter(z=>!K.has(z));
+function eqJoin(q,a,b){if(a.z!==b.z)return{why:'สองพจน์นี้อยู่คนละข้างของเท่ากับ ย้ายให้มาอยู่ข้างเดียวกันก่อน'};const A=q[a.z],x=A[a.i],y=A[b.i];if(x.s!==y.s)return{why:x.s&&y.s?'สองพจน์นี้คนละตัวแปร บวกลบกันไม่ได้ แทนค่าที่รู้ก่อน':'พจน์ที่มีตัวแปรกับตัวเลข บวกลบกันไม่ได้'};const i=Math.min(a.i,b.i),j=Math.max(a.i,b.i),c=x.c+y.c,n=A.slice();n[i]={c,s:x.s};n.splice(j,1);if(Z(c))n.splice(i,1);return{q:{...q,[a.z]:n}}}
+function eqMove(q,a){const x=q[a.z][a.i],o=other(a.z);return{q:{...q,[a.z]:q[a.z].filter((_,i)=>i!==a.i),[o]:[...q[o],{...x,c:-x.c}]}}}
+function eqDiv(q,a){const x=q[a.z][a.i],o=q[other(a.z)];if(q[a.z].length>1||o.length!==1||o[0].s)return{why:'ต้องเหลือตัวแปรพจน์เดียวข้างหนึ่ง และตัวเลขพจน์เดียวอีกข้างก่อน แล้วค่อยหาร'};return{q:{...q,[a.z]:[{c:1,s:x.s}],[other(a.z)]:[{c:o[0].c/x.c,s:''}]}}}
+// แทนค่า v ให้ตัวแปร k ในพจน์
+function eqPut(q,a,k,v){const x=q[a.z][a.i],A=q[a.z].slice();A[a.i]=x.s[0]==='/'?{c:x.c/v,s:'',...(Z(Math.abs(x.c)-1)?{d:v}:{})}:{c:x.c*v,s:syms(x.s).filter(z=>z!==k).join('*')};return{q:{...q,[a.z]:A}}}
+function eqFlip(q){const a=q.L[0],b=q.R[0];if(q.L.length!==1||q.R.length!==1)return{why:'ยังกลับเศษส่วนไม่ได้ ต้องรวมให้เหลือข้างละพจน์เดียวก่อน กลับทีละพจน์แล้วบวกกันจะได้ค่าผิด'};if(!a.s===!b.s)return{why:'แทนค่าที่รู้ให้เหลือตัวแปรตัวเดียวก่อน แล้วค่อยกลับเศษส่วน'};const f=x=>x.s?{c:1/x.c,s:x.s.slice(1)}:{c:1/x.c,s:''};return{q:{...q,L:[f(a)],R:[f(b)],fr:0}}}
+const eqDone=q=>{for(const z of['L','R']){const A=q[z],B=q[other(z)];if(A.length===1&&/^[VIR]\w+$/.test(A[0].s)&&Z(A[0].c-1)&&B.length===1&&!B[0].s)return{s:A[0].s,v:B[0].c}}return null};
+const frac=v=>{for(let q=1;q<3000;q++)if(Math.abs(v*q-Math.round(v*q))<1e-7)return q===1?String(Math.round(v)):Math.round(v*q)+'/'+q;return fmt(v)};
+// ขั้นที่ควรทำต่อ: แทนค่า รวม ย้ายข้าง กลับเศษส่วน หาร
+function nextStep(q,K){const S=['L','R'];for(const z of S)for(let i=0;i<q[z].length;i++){const k=syms(q[z][i].s).find(s=>K.has(s));if(k)return{a:'p:'+k,sel:[{z,i}]}}
+ for(const z of S)for(let i=0;i<q[z].length;i++)for(let j=i+1;j<q[z].length;j++)if(q[z][i].s===q[z][j].s)return{a:'j',sel:[{z,i},{z,i:j}]};
+ const v=q.L.some(x=>x.s)?'L':'R',n=q[v].findIndex(x=>!x.s);if(n>=0)return{a:'m',sel:[{z:v,i:n}]};if(q[v][0].s[0]==='/')return{a:'f',sel:[]};return{a:'d',sel:[{z:v,i:0}]}}
 /*DRAW*/
 // วางตำแหน่ง: คืน {W สายไฟ, D จุดต่อ, E ตัวต้านทาน {id,x,y,o}, b แบตเตอรี่}
 function layout(L,M){const W=[],D=[],E=[];
@@ -142,15 +168,37 @@ function fit(o){let a=1e9,b=-1e9,c=1e9,d=-1e9;const p=(x,y)=>{a=Math.min(a,x);b=
  const s=Math.min(1.35,940/(b-a),500/(d-c));o.t=[s,500-s*(a+b)/2,270-s*(c+d)/2];return o}
 /*END*/
 const $=i=>document.getElementById(i),KEY='kp-ohm-1';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-let li=0,G=LV[0].g,M,O,K,got,log,hist,cur,buf,hn,bad,won,miss,row;
+let eq=null,sel=[],no=null,li=0,G=LV[0].g,M,O,K,got,log,hist,cur,buf,hn,bad,won,miss,row;
 const un=q=>LV[li].m?{V:'V',I:'mA',R:'kΩ'}[q]:{V:'V',I:'A',R:'Ω'}[q],kv=k=>fmt(M.val(k))+' '+un(k[0]);
-const T0='แตะช่องว่างในตาราง หรือแตะตัวต้านทานในรูป แล้วกรอกค่า';
+const T0='แตะช่องที่จะหา แล้วเลือกสมการที่ใช้ หรือกรอกค่าเองเลยก็ได้';
 function say(t,c=''){$('msg').className=c;$('msg').textContent=t}
-function start(i){li=i;const L=LV[i];G=L.g;M=build(L);O=layout(L,M);K=new Set(M.K);got=new Set;log=[];hist=[];buf='';hn=null;bad=null;won=false;miss=0;cur=M.F[0];row=null;$('hV').textContent='ΔV (V)';$('hI').textContent=`I (${un('I')})`;$('hR').textContent=`R (${un('R')})`;
+function start(i){li=i;const L=LV[i];G=L.g;M=build(L);O=layout(L,M);K=new Set(M.K);got=new Set;log=[];hist=[];buf='';hn=null;bad=null;won=false;miss=0;cur=M.F[0];row=null;clr();$('hV').textContent='ΔV (V)';$('hI').textContent=`I (${un('I')})`;$('hR').textContent=`R (${un('R')})`;
  $('q').textContent='จงหา '+M.F.map(k=>name(M,k)).join(' และ ').replace(/ และ (?=.* และ )/g,' ');say(T0);menu();draw()}
 function menu(){const gs=[...new Set(LV.map(l=>l.g))];$('lv').innerHTML='<div>'+gs.map(g=>{const m=LV.filter(l=>l.g===g);return`<button class="g" data-g="${g}" aria-pressed="${g===G}">${g} <small>${m.filter(l=>done[l.t]).length}/${m.length}</small></button>`}).join('')+'</div><div>'+LV.map((l,i)=>l.g!==G?'':`<button data-i="${i}" class="${done[l.t]?'ok':''}" aria-current="${i===li}" aria-label="ข้อ ${i+1} ${l.t}${done[l.t]?' ทำแล้ว':''}">${i+1}</button>`).join('')+'</div>'}
 const BL='#1D4E89',DK='#24313F',col=k=>got.has(k)?'#0F766E':DK;
-function draw(){const L=LV[li],ln=(p,c=DK,w=4)=>`<polyline points="${p.map(q=>q.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+// สมการของช่องที่กำลังหา
+const sy=s=>syms(s).map(k=>name(M,k)).join(M.N.length>1?' ':''),nu=(x,fr)=>x.d?'1/'+fmt(x.d):fr?frac(Math.abs(x.c)):fmt(Math.abs(x.c));
+const tt=(x,first,fr)=>(x.c<0?(first?'−':'− '):first?'':'+ ')+(!x.s?nu(x,fr):x.s[0]==='/'?fmt(Math.abs(x.c))+'/'+sy(x.s):(Z(Math.abs(x.c)-1)?'':fmt(Math.abs(x.c))+' ')+sy(x.s));
+const side=(q,z)=>q[z].map((x,i)=>tt(x,!i,q.fr)).join(' ')||'0',eqTx=q=>side(q,'L')+' = '+side(q,'R');
+function clr(){eq=null;sel=[];no=null;if(M.N.length===1&&cur&&!K.has(cur)){const{w,...q}=eqOpts(M,cur,K)[0];eq=q}}
+const snap=()=>hist.push({K:new Set(K),got:new Set(got),log:[...log],cur,eq,sel:[]});
+function drawEq(){const on=cur&&!K.has(cur)&&!won,B=(a,t,d)=>`<button class="b main" data-a="${a}" ${d?'disabled':''}>${t}</button>`;$('work').hidden=!on;$('act').innerHTML='';if(!on)return;
+ if(!eq){$('work').innerHTML=`<p>เลือกสมการที่จะใช้หา ${name(M,cur)}</p><div class="eq">`+eqOpts(M,cur,K).map((o,i)=>`<button class="op ${no===i?'no shake':''}" data-o="${i}">${eqTx(o)}</button>`).join('')+'</div>';return}
+ const h=(z,i)=>sel.some(p=>p.z===z&&p.i===i),b=(z,i)=>no&&no.some&&no.some(p=>p.z===z&&p.i===i),sd=z=>eq[z].map((x,i)=>`<button data-t="${z},${i}" class="${b(z,i)?'no shake':h(z,i)?'on':''}" aria-pressed="${h(z,i)}">${tt(x,!i,eq.fr)}</button>`).join('')||'<i>0</i>';
+ $('work').innerHTML=`<p>${eq.r} แตะพจน์เพื่อแทนค่า รวม หรือย้ายข้าง</p><div class="eq">${sd('L')}<i>=</i>${sd('R')}</div>`;
+ const T=sel[0]&&eq[sel[0].z][sel[0].i];let o='';if(sel.length===2)o=B('j','รวมกัน');else if(T){o=syms(T.s).filter(k=>K.has(k)).map(k=>B('p:'+k,`แทน ${name(M,k)} = ${fmt(M.val(k))}`)).join('');if(!o&&T.s&&T.s[0]!=='/'&&!T.s.includes('*')&&!Z(T.c-1))o=B('d','หารด้วย '+fmt(T.c));o+=B('m','ย้ายข้าง')}else o=B('j','รวมกัน',1);
+ if([...eq.L,...eq.R].some(x=>x.s[0]==='/')&&sel.length<2)o+=B('f','กลับเศษส่วน');if(M.N.length>1)o+='<button class="b" data-a="x">เปลี่ยนสมการ</button>';$('act').innerHTML=o}
+function nope(t,n){miss++;no=n;say(t,'bad');draw();setTimeout(()=>{no=null;draw()},600)}
+function choose(i){const o=eqOpts(M,cur,K)[i];if(!o.ok)return nope(o.w,i);const u=unknown(o,K).filter(z=>z!==cur);if(u.length)return say(`สมการนี้ถูก แต่ยังไม่รู้ ${u.map(z=>name(M,z)).join(' และ ')} จึงยังหา ${name(M,cur)} ไม่ได้ ลองสมการอื่น หรือหาช่องอื่นก่อน`,'bad');
+ snap();const{w,ok,...q}=o;eq=q;sel=[];log.push([eqTx(eq),eq.r]);say('แตะพจน์ที่รู้ค่า แล้วกดแทนค่า','good');draw()}
+function put(q,why){snap();eq=q;sel=[];log.push([eqTx(eq),why]);say(why,'good');const o=eqDone(eq);if(o&&Math.abs(o.v-M.val(o.s))<=1e-6*Math.abs(o.v)){solved(o.s);return}draw()}
+function act(a){const x=sel[0],T=x&&eq&&eq[x.z][x.i];if(a==='x'){snap();eq=null;sel=[];say(T0);return draw()}
+ if(a==='j'){const y=eq[sel[1].z][sel[1].i],o=eqJoin(eq,sel[0],sel[1]);if(o.why){const s=sel;sel=[];return nope(o.why,s)}return put(o.q,`รวม ${tt(T,1,eq.fr)} กับ ${tt(y,1,eq.fr)}`)}
+ if(a==='m')return put(eqMove(eq,x).q,`ย้าย ${tt(T,1,eq.fr)} ไปอีกข้าง เปลี่ยนเครื่องหมาย`);
+ if(a==='d'){const o=eqDiv(eq,x);if(o.why){const s=sel;sel=[];return nope(o.why,s)}return put(o.q,`หารทั้งสองข้างด้วย ${fmt(T.c)}`)}
+ if(a==='f'){const o=eqFlip(eq);sel=[];if(o.why)return nope(o.why,[]);return put(o.q,'กลับเศษส่วนทั้งสองข้าง')}
+ if(a[0]==='p'){const k=a.slice(2);return put(eqPut(eq,x,k,M.val(k)).q,`แทน ${name(M,k)} = ${kv(k)}`)}}
+function draw(){drawEq();const L=LV[li],ln=(p,c=DK,w=4)=>`<polyline points="${p.map(q=>q.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
  let h=`<g transform="translate(${O.t[1]} ${O.t[2]}) scale(${O.t[0]})">`;const act=row||(cur?cur.slice(1):null),A=act&&M.by[act];
  if(A&&A.ch&&!A.root){const ids=[];walk(A,t=>t.k==='r'&&ids.push(t.id));const B=O.E.filter(e=>ids.includes(e.id)),x=Math.min(...B.map(e=>e.x-(e.o==='v'?30:60))),X=Math.max(...B.map(e=>e.x+(e.o==='v'?125:60))),y=Math.min(...B.map(e=>e.y-54)),Y=Math.max(...B.map(e=>e.y+54));h+=`<rect x="${x}" y="${y}" width="${X-x}" height="${Y-y}" rx="12" fill="#FFF6E2" stroke="#B7791F" stroke-width="2.5" stroke-dasharray="8 6"/>`}
  O.W.forEach(p=>h+=ln(p));O.D.forEach(([x,y])=>h+=`<circle cx="${x}" cy="${y}" r="6.5" fill="${DK}"/>`);
@@ -171,20 +219,25 @@ function draw(){const L=LV[li],ln=(p,c=DK,w=4)=>`<polyline points="${p.map(q=>q.
  $('out').textContent=won?'หาครบแล้ว':cur?`${name(M,cur)} = ${buf||'…'} ${un(cur[0])}`:'เลือกช่องก่อน';
  $('log').innerHTML=log.length?log.map(l=>`<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join(''):'<li><span>ยังไม่มี</span></li>';$('logs').scrollTop=1e5;$('undo').disabled=!hist.length;$('hint').disabled=won}
 $('pad').innerHTML='<output id="out"></output>'+['7','8','9','ลบ','4','5','6','/','1','2','3','ตอบ','0','.','C'].map(k=>`<button data-k="${k}" class="${k==='ตอบ'?'go':''}" ${k==='/'?'aria-label="เศษส่วน"':k==='C'?'aria-label="ล้างค่า"':''}>${k}</button>`).join('');
-function pick(k){row=null;if(K.has(k)){row=k.slice(1);return draw()}cur=k;buf='';hn=null;draw()}
+function pick(k){row=null;if(K.has(k)){row=k.slice(1);return draw()}if(cur!==k||!eq){cur=k;clr()}buf='';hn=null;say(eq?'แตะพจน์ในสมการ หรือกรอกค่าเอง':`เลือกสมการที่จะใช้หา ${name(M,k)} หรือกรอกค่าเอง`);draw()}
 function pickRow(id){const k=['V','I','R'].map(q=>q+id).filter(k=>!K.has(k)),f=k.find(z=>M.F.includes(z))||k[0];if(f)return pick(f);row=id;draw()}
 function key(k){if(won)return;if(!cur||K.has(cur))return say('แตะช่องว่างในตารางก่อน');row=null;if(k==='ลบ')buf=buf.slice(0,-1);else if(k==='C')buf='';else if(k==='ตอบ')return answer();else if(buf.length<9)buf+=k;draw()}
 function answer(){const x=readNum(buf),k=cur;if(!isFinite(x))return say('กรอกตัวเลขก่อน ใช้เศษส่วนได้ เช่น 3/2','bad');const v=M.val(k);
  if(Math.abs(x-v)>.0051*Math.abs(v)){miss++;bad=k;say(`${name(M,k)} ยังไม่ถูก ${why(M,k,x,K)}`,'bad');buf='';draw();setTimeout(()=>{bad=null;draw()},600);return}
- hist.push({K:new Set(K),got:new Set(got),log:[...log],cur});const w=ways(M,k).find(w=>w.need.every(z=>K.has(z)));log.push([`${name(M,k)} = ${w?w.e()+' = ':''}${kv(k)}`.replace(/ = ([^=]+) = \1( |$)/,' = $1 '),w?w.r:'คิดรวบหลายขั้น']);K.add(k);got.add(k);buf='';hn=null;
+ snap();const w=ways(M,k).find(w=>w.need.every(z=>K.has(z)));log.push([`${name(M,k)} = ${w?w.e()+' = ':''}${kv(k)}`.replace(/ = ([^=]+) = \1( |$)/,' = $1 '),w?w.r:'คิดรวบหลายขั้น']);got1(k,w)}
+// ได้ค่าของช่อง k จากสมการ
+const solved=k=>got1(k,null);
+function got1(k,w){K.add(k);got.add(k);buf='';hn=null;eq=null;sel=[];
  if(M.F.every(z=>K.has(z))){won=true;cur=null;done[LV[li].t]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}menu();say(`ถูกต้อง หาครบแล้ว ตอบผิด ${miss} ครั้ง`,'good');if(li<LV.length-1){const b=document.createElement('button');b.className='b';b.textContent='ข้อต่อไป';b.onclick=()=>start(li+1);$('msg').append(b)}}
- else{cur=M.F.find(z=>!K.has(z));say(`ถูกต้อง ${name(M,k)} = ${kv(k)}${w?' '+w.r:''}`,'good')}draw()}
-$('hint').onclick=()=>{const g=M.F.filter(z=>!K.has(z)),p=plan(M,K,[g[0]]),c=p.out[0];if(!c)return;const w=p.by[c];cur=c;buf='';hn=c;row=null;say(`ลองหา ${name(M,c)} ก่อน ใช้${w.r==='กฎของโอห์ม'?'กฎของโอห์ม '+w.y:'หลัก '+w.r}`);draw()};
-$('undo').onclick=()=>{const h=hist.pop();if(!h)return;K=h.K;got=h.got;log=h.log;cur=h.cur;won=false;buf='';hn=null;row=null;say(T0);draw()};
+ else{cur=M.F.find(z=>!K.has(z));clr();say(`ถูกต้อง ${name(M,k)} = ${kv(k)}${w?' '+w.r:''}`,'good')}draw()}
+$('hint').onclick=()=>{if(eq){const s=nextStep(eq,K);sel=s.sel;say(s.a==='j'?'สองพจน์นี้รวมกันได้ กดรวมกัน':s.a==='m'?'ย้ายตัวเลขไปอีกข้าง ให้เหลือตัวแปรอยู่ข้างเดียว':s.a==='f'?'เหลือข้างละพจน์แล้ว กดกลับเศษส่วน':s.a==='d'?'หารทั้งสองข้างด้วยตัวเลขที่คูณตัวแปรอยู่':`รู้ ${name(M,s.a.slice(2))} แล้ว กดแทนค่า`);return draw()}const g=M.F.filter(z=>!K.has(z)),p=plan(M,K,[g[0]]),c=p.out[0];if(!c)return;const w=p.by[c];cur=c;buf='';hn=c;row=null;clr();say(`ลองหา ${name(M,c)} ก่อน ใช้${w.r==='กฎของโอห์ม'?'กฎของโอห์ม '+w.y:'หลัก '+w.r}`);draw()};
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;K=h.K;got=h.got;log=h.log;cur=h.cur;won=false;buf='';hn=null;row=null;no=null;eq=h.eq;sel=[];say('ย้อนกลับแล้ว');draw()};
 $('reset').onclick=()=>start(li);
 $('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){G=b.dataset.g;menu()}else start(+b.dataset.i)};
 $('tb').onclick=e=>{const b=e.target.closest('[data-c],[data-r]');if(!b||won)return;b.dataset.c?pick(b.dataset.c):pickRow(b.dataset.r)};
 $('s').onclick=e=>{const b=e.target.closest('[data-r]');if(b&&!won)pickRow(b.dataset.r)};
+$('bar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!won)act(b.dataset.a)});
+$('work').onclick=e=>{const b=e.target.closest('button');if(!b||won)return;if(b.dataset.o)return choose(+b.dataset.o);const[z,i]=b.dataset.t.split(','),p={z,i:+i},j=sel.findIndex(q=>q.z===z&&q.i===p.i);if(j>=0)sel.splice(j,1);else if(sel.length>1)sel=[p];else sel.push(p);say(sel.length===2?'กดรวมกัน ถ้าสองพจน์นี้บวกลบกันได้':sel.length?'แตะอีกพจน์เพื่อรวม หรือเลือกปุ่มด้านล่าง':'แตะพจน์ในสมการ');draw()};
 $('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
 onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(/^[\d./]$/.test(e.key)){e.preventDefault();key(e.key)}else if(e.key==='Backspace')key('ลบ');else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('button')&&!e.target.closest('td'))){e.preventDefault();key('ตอบ')}};
 start(0);
