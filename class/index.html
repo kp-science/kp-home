@@ -105,6 +105,26 @@ footer .tc:hover{text-decoration:underline}
 .cs small{grid-column:1/-1;color:var(--ink2);font-size:15px;line-height:1.5}
 .cs .z{align-content:start;background:none;box-shadow:inset 0 0 0 1px var(--line)}.cs .z span{color:var(--ink2)}
 @media(max-width:700px){.rl li{grid-template-columns:minmax(0,1fr)}.rl li>div:not(.cs){display:flex;align-items:baseline;gap:12px}}
+/* ลบห้องและกู้คืน */
+.dl{min-height:44px;padding:0;background:none;color:var(--ink2);font:500 15px/1.4 var(--font);text-decoration:underline;text-underline-offset:4px}
+.dl:hover{color:#b3261e}
+.gn{margin:-20px 0 34px}.gn summary{display:inline-block;padding:10px 0;color:var(--ink2);font-size:15px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.gn ul{list-style:none}.gn li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+.gn li span{color:var(--ink2);font-size:15px}.gn li button{min-height:44px;margin-left:auto;padding:0 18px;font-size:16px}
+.rg{margin:-18px 0 24px}
+dialog{width:min(520px,calc(100vw - 32px));margin:auto;padding:28px;border:0;border-radius:18px;color:var(--ink);font:400 17px/1.6 var(--font)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{font:700 26px/1.4 var(--font);margin-bottom:10px}
+dialog label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
+dialog label.one{grid-template-columns:minmax(0,1fr)}dialog .one input{display:none}
+dialog input{width:22px;height:22px;margin-top:3px}
+dialog label span{grid-column:-2/-1;color:var(--ink2);font-size:15px}
+dialog label .hw{color:#b3261e;font-weight:600}
+dialog p{padding-top:12px;border-top:1px solid var(--line);color:var(--ink2);font-size:15px}
+dialog .er{border:0;padding:4px 0 0;color:#b3261e}
+dialog .tb{justify-content:flex-end;margin-top:18px}
+.rd{background:#c62828;color:#fff}.rd:hover{background:#a81f1f}
+@media(max-width:700px){.dl{margin-left:auto}}
 </style>
 </head>
 <body>

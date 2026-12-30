@@ -102,6 +102,26 @@ footer .tc:hover{text-decoration:underline}
 .cs small{grid-column:1/-1;color:var(--ink2);font-size:15px;line-height:1.5}
 .cs .z{align-content:start;background:none;box-shadow:inset 0 0 0 1px var(--line)}.cs .z span{color:var(--ink2)}
 @media(max-width:700px){.rl li{grid-template-columns:minmax(0,1fr)}.rl li>div:not(.cs){display:flex;align-items:baseline;gap:12px}}
+/* ลบห้องและกู้คืน */
+.dl{min-height:44px;padding:0;background:none;color:var(--ink2);font:500 15px/1.4 var(--font);text-decoration:underline;text-underline-offset:4px}
+.dl:hover{color:#b3261e}
+.gn{margin:-20px 0 34px}.gn summary{display:inline-block;padding:10px 0;color:var(--ink2);font-size:15px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.gn ul{list-style:none}.gn li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:8px 0;border-top:1px solid var(--line);font-size:16px}
+.gn li span{color:var(--ink2);font-size:15px}.gn li button{min-height:44px;margin-left:auto;padding:0 18px;font-size:16px}
+.rg{margin:-18px 0 24px}
+dialog{width:min(520px,calc(100vw - 32px));margin:auto;padding:28px;border:0;border-radius:18px;color:var(--ink);font:400 17px/1.6 var(--font)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{font:700 26px/1.4 var(--font);margin-bottom:10px}
+dialog label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}
+dialog label.one{grid-template-columns:minmax(0,1fr)}dialog .one input{display:none}
+dialog input{width:22px;height:22px;margin-top:3px}
+dialog label span{grid-column:-2/-1;color:var(--ink2);font-size:15px}
+dialog label .hw{color:#b3261e;font-weight:600}
+dialog p{padding-top:12px;border-top:1px solid var(--line);color:var(--ink2);font-size:15px}
+dialog .er{border:0;padding:4px 0 0;color:#b3261e}
+dialog .tb{justify-content:flex-end;margin-top:18px}
+.rd{background:#c62828;color:#fff}.rd:hover{background:#a81f1f}
+@media(max-width:700px){.dl{margin-left:auto}}
 </style>
 </head>
 <body>
@@ -109,7 +129,7 @@ footer .tc:hover{text-decoration:underline}
 <main class="wrap">
   <div class="hd h2"><h1>หน้าครู</h1><p id="who">กำลังตรวจบัญชี</p><div class="tb lf"><button id="in" class="btn" hidden>ล็อกอินด้วย Google</button><button id="out" hidden>ออกจากระบบ</button></div></div>
   <section class="ts"><h2>ดาราศาสตร์ ม.1</h2>
-    <div class="rms" hidden><h3 class="rh">ห้องที่สอน</h3><ul class="rl"></ul></div>
+    <div class="rms" hidden><h3 class="rh">ห้องที่สอน</h3><ul class="rl"></ul><details class="gn" hidden><summary></summary><ul></ul></details><p class="er rg" role="status"></p></div>
     <h3 class="rh">บทเรียน</h3>
     <div class="tr" data-l="astro-m1-universe" data-p="[&quot;เอกภพมาจากไหน&quot;, &quot;สองแนวคิดที่แข่งกัน&quot;, &quot;เสียงซ่าที่หนีไม่พ้น&quot;, &quot;บิกแบงคืออะไร&quot;, &quot;เอกภพขยาย แสงถูกยืด&quot;, &quot;จากร้อนจัดจนถึงวันนี้&quot;, &quot;ไม่เชื่อบิกแบงได้ไหม&quot;, &quot;ทบทวนและปิดท้าย&quot;]"><div class="nm"><h3>กำเนิดเอกภพ</h3><em class="rm">หน่วยที่ 4</em></div><span class="st" hidden></span><div class="tb"><button class="fl" hidden></button><a class="btn2 sm" href="/class/teacher/universe/#sum" hidden>สรุปผล</a><a class="btn" href="/class/teacher/universe/">เริ่มสอน</a></div><p class="er" role="status"></p></div>
     <div class="tr" data-l="astro-m1-stars" data-p="[&quot;ดาวส่องแสงเพราะอะไร&quot;, &quot;เลี้ยงดาวให้รอด&quot;, &quot;สองเส้นทางชีวิตของดาว&quot;, &quot;ตามแสงออกจากดวงอาทิตย์&quot;, &quot;เดิมพันคำตอบ&quot;]"><div class="nm"><h3>ดาวฤกษ์และดวงอาทิตย์</h3><em class="rm">หน่วยที่ 5</em></div><span class="st" hidden></span><div class="tb"><button class="fl" hidden></button><a class="btn2 sm" href="/class/teacher/stars/#sum" hidden>สรุปผล</a><a class="btn" href="/class/teacher/stars/">เริ่มสอน</a></div><p class="er" role="status"></p></div>
@@ -128,18 +148,30 @@ function draw(r){ const q=s=>r.el.querySelector(s),k=r.on!==null; q('.st').hidde
 const say=(r,t)=>{ r.el.querySelector('.er').textContent=t; };
 /* ห้องที่สอน: รวมทุกเรื่องของวิชาเดียวกันตามชื่อห้อง · ห้องเดียวกันที่มีหลายรหัสใช้รหัสที่สอนล่าสุด · หน้าที่ถึงคือหน้าไกลสุดที่ครูเปิดกับห้องนั้น */
 const mk=(t,x,c)=>{ const n=document.createElement(t); if(x) n.textContent=x; if(c) n.className=c; return n; };
-const parse=d=>Object.entries(d||{}).filter(([k,v])=>/^t\d{5}$/.test(k)&&v&&v.at).map(([k,v])=>{ let s={}; try{ s=JSON.parse(v.s)||{}; }catch(e){} return {code:k.slice(1),name:String(v.name||'').slice(0,12),at:v.at,top:Math.max(+s.top||0,+s.i||0)}; }).sort((a,b)=>b.at-a.at);
-function rooms(sec){ const box=sec.querySelector('.rms'); if(!box) return; const L=R.filter(r=>sec.contains(r.el)),M=new Map(); L.forEach((r,q)=>(r.A||[]).forEach(a=>{ const k=a.name||'#'+a.code; if(!M.has(k)) M.set(k,{name:a.name,code:a.code,at:0,u:[]}); const m=M.get(k); if(!m.u[q]) m.u[q]=a; m.at=Math.max(m.at,a.at); }));
- const num=m=>{ const x=/^ม\.(\d)\/(\d+)$/.exec(m.name); return x?x[1]*100+ +x[2]:9999; },ul=box.querySelector('.rl'); ul.replaceChildren(...[...M.values()].sort((a,b)=>num(a)-num(b)||b.at-a.at).map(m=>{ const li=mk('li'),h=mk('div'),c=mk('div','','cs'); h.append(mk('b',m.name||'รหัส '+m.code),mk('em','สอนล่าสุด '+new Date(m.at).toLocaleDateString('th-TH',{day:'numeric',month:'short'})));
+const parse=d=>Object.entries(d||{}).filter(([k,v])=>/^t\d{5}$/.test(k)&&v&&v.at).map(([k,v])=>{ let s={}; try{ s=JSON.parse(v.s)||{}; }catch(e){} return {gone:+v.gone||0,code:k.slice(1),name:String(v.name||'').slice(0,12),at:v.at,top:Math.max(+s.top||0,+s.i||0)}; }).sort((a,b)=>b.at-a.at);
+function rooms(sec){ const box=sec.querySelector('.rms'); if(!box) return; const L=R.filter(r=>sec.contains(r.el)),M=new Map(),G=[]; L.forEach((r,q)=>(r.A||[]).forEach(a=>{ if(a.gone) return G.push({r,a}); const k=a.name||'#'+a.code; if(!M.has(k)) M.set(k,{name:a.name,code:a.code,at:0,u:[],all:[]}); const m=M.get(k); m.all.push({r,a}); if(!m.u[q]) m.u[q]=a; m.at=Math.max(m.at,a.at); }));
+ const num=m=>{ const x=/^ม\.(\d)\/(\d+)$/.exec(m.name); return x?x[1]*100+ +x[2]:9999; },ul=box.querySelector('.rl'); ul.replaceChildren(...[...M.values()].sort((a,b)=>num(a)-num(b)||b.at-a.at).map(m=>{ const li=mk('li'),h=mk('div'),c=mk('div','','cs'); h.append(mk('b',m.name||'รหัส '+m.code),mk('em','สอนล่าสุด '+new Date(m.at).toLocaleDateString('th-TH',{day:'numeric',month:'short'}))); const x9=mk('button','ลบห้อง','dl'); x9.setAttribute('aria-label','ลบห้อง '+(m.name||'รหัส '+m.code)); x9.onclick=()=>ask(m,sec); h.append(x9);
   L.forEach((r,q)=>{ if(!r.A) return; const a=m.u[q],x=/^ม\.([1-6])\/(\d{1,2})$/.exec(m.name),l=mk('a'),n=r.P.length,href=r.el.querySelector('.btn').getAttribute('href'); if(!a&&!x) return; l.append(mk('strong',r.el.querySelector('h3').textContent));
    if(a){ const p=n?Math.min(n,a.top+1):a.top+1,b=mk('u'); l.href=href+'#r'+a.code; b.style.setProperty('--w',(n?p/n*100:0)+'%'); l.append(mk('span',n&&p===n?'ถึงหน้าสุดท้ายแล้ว':'ถึงหน้า '+p+(n?' จาก '+n:'')),mk('i',n&&p===n?'เปิดดู':'สอนต่อ'),b,mk('small',r.P[p-1]||'')); }
-   else { l.href=href+'#n'+x[1]+'-'+x[2]; l.className='z'; l.append(mk('span','ยังไม่ได้สอน'),mk('i','เริ่มสอน')); } c.append(l); }); li.append(h,c); return li; })); box.hidden=!M.size; }
+   else { l.href=href+'#n'+x[1]+'-'+x[2]; l.className='z'; l.append(mk('span','ยังไม่ได้สอน'),mk('i','เริ่มสอน')); } c.append(l); }); li.append(h,c); return li; })); box.hidden=!M.size&&!G.length;
+ const gn=box.querySelector('.gn'); gn.hidden=!G.length; gn.querySelector('summary').textContent='ห้องที่ลบไว้ '+G.length+' ห้อง'; gn.querySelector('ul').replaceChildren(...G.sort((a,b)=>b.a.gone-a.a.gone).map(g=>{ const li=mk('li'),b=mk('button','กู้คืน'); li.append(mk('b',title(g.a)),mk('span',line(g))); b.setAttribute('aria-label','กู้คืน '+title(g.a)+' '+line(g)); b.onclick=async()=>{ b.disabled=true; const e=box.querySelector('.rg'); e.textContent=''; try{ await mark([g],0); all(); }catch(x){ b.disabled=false; e.textContent='กู้คืนไม่สำเร็จ เช็กเน็ตแล้วลองอีกครั้ง'; } }; li.append(b); return li; })); }
+/* ลบห้อง: ซ่อนจากรายการทุกเครื่องด้วยเวลา gone ไม่ลบบันทึกการสอนและงานที่นักเรียนส่ง จึงกู้คืนได้ */
+const title=a=>a.name||'รหัส '+a.code,line=({r,a})=>r.el.querySelector('h3').textContent+(a.name?' รหัส '+a.code:'')+' ถึงหน้า '+(a.top+1);
+async function mark(G,gone){ if(navigator.onLine===false) throw {code:'off'}; const w=window.firebase.firestore().batch(); G.forEach(({r,a})=>w.set(col('class_private').doc(r.id+'-rooms'),{['t'+a.code]:{gone}},{merge:true})); await lim(w.commit()); G.forEach(({r,a})=>{ a.gone=gone; last(r); });
+ try{ Object.keys(localStorage).filter(k=>/:rooms-t$/.test(k)).forEach(k=>{ const o=JSON.parse(localStorage.getItem(k))||{}; let n=0; G.forEach(({a})=>{ if(o['t'+a.code]){ o['t'+a.code].gone=gone; n=1; } }); if(n) localStorage.setItem(k,JSON.stringify(o)); }); }catch(e){} }
+function last(r){ const v=(r.A||[]).find(x=>x.name&&!x.gone); r.el.querySelector('.rm').textContent=r.base+(v?' ห้องล่าสุด '+v.name:' ยังไม่เคยสอน'); }
+function ask(m,sec){ const d=mk('dialog'),one=m.all.length===1,er=mk('p','','er'),ok=mk('button','ลบห้อง','rd'),no=mk('button','ยกเลิก'),tb=mk('div','','tb'); d.append(mk('h2','ลบห้อง '+(m.name||'รหัส '+m.code)+' ไหม')); er.setAttribute('role','status');
+ const B=m.all.map(g=>{ const l=mk('label','',one?'one':''),c=mk('input'),s=mk('span','กำลังเช็กงานที่นักเรียนส่ง'); c.type='checkbox'; c.checked=true; c.onchange=()=>{ ok.disabled=!B.some(x=>x.c.checked); }; l.append(c,mk('b',line(g)),mk('span','สอนล่าสุด '+new Date(g.a.at).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' น.'),s); d.append(l);
+  lim(col('class_work').where('room','==',g.a.code).get({source:'server'})).then(q=>{ const n=q.docs.filter(x=>x.data().lesson===g.r.id).length; s.textContent=n?'มีงานที่นักเรียนส่งแล้ว '+n+' คน':'ยังไม่มีนักเรียนส่งงาน'; if(n) s.className='hw'; }).catch(()=>{ s.textContent='เช็กงานที่นักเรียนส่งไม่ได้'; s.className='hw'; }); return {g,c}; });
+ d.append(mk('p','ห้องจะหายจากรายการทุกเครื่อง งานที่นักเรียนส่งแล้วยังอยู่ และกู้ห้องคืนได้ที่ท้ายรายการ'),er); tb.append(no,ok); d.append(tb); no.onclick=()=>d.close(); d.onclose=()=>d.remove();
+ ok.onclick=async()=>{ ok.disabled=no.disabled=true; er.textContent=''; try{ await mark(B.filter(x=>x.c.checked).map(x=>x.g),Date.now()); d.close(); all(); }catch(e){ ok.disabled=no.disabled=false; er.textContent=e&&e.code==='slow'?'เน็ตช้า โหลดหน้าใหม่แล้วดูว่าห้องหายหรือยัง':'ลบไม่สำเร็จ เช็กเน็ตแล้วลองอีกครั้ง'; } };
+ document.body.append(d); d.showModal(); no.focus(); }
 const all=()=>document.querySelectorAll('.ts').forEach(rooms);
-function clear(){ un.forEach(f=>f()); un=[]; R.forEach(r=>{ r.on=null; r.A=null; r.el.querySelector('.rm').textContent=r.base; say(r,''); draw(r); }); all(); }
+function clear(){ document.querySelectorAll('dialog').forEach(d=>d.close()); un.forEach(f=>f()); un=[]; R.forEach(r=>{ r.on=null; r.A=null; r.el.querySelector('.rm').textContent=r.base; say(r,''); draw(r); }); all(); }
 if(!window.KPAUTH){ $('#who').textContent='ต่อเน็ตไม่ได้ ยังกดเริ่มสอนได้ ถ้าเครื่องนี้เคยเปิดแล้ว'; return; }
 KPAUTH.onChange(async u=>{ const me=++seq; clear(); $('#in').hidden=!!u; $('#out').hidden=!u; if(!window.firebase||!window.firebase.firestore){ $('#in').hidden=true; $('#who').textContent='ต่อเน็ตไม่ได้ ยังกดเริ่มสอนได้ ถ้าเครื่องนี้เคยเปิดแล้ว'; return; }
  if(!u){ $('#who').textContent='ล็อกอินด้วยบัญชีแอดมิน เพื่อดูสถานะและเปิดปิดคอร์ส'; return; } $('#who').textContent=u.email||'';
- for(const r of R) lim(col('class_private').doc(r.id+'-rooms').get({source:'server'})).then(d=>{ if(me!==seq) return; r.A=parse(d.data()); all(); const v=r.A.find(x=>x.name); r.el.querySelector('.rm').textContent=r.base+(v?' ห้องล่าสุด '+v.name:' ยังไม่เคยสอน');
+ for(const r of R) lim(col('class_private').doc(r.id+'-rooms').get({source:'server'})).then(d=>{ if(me!==seq) return; r.A=parse(d.data()); all(); last(r);
    un.push(col('class_course').doc(r.id).onSnapshot(s=>{ if(s.metadata.fromCache&&!s.exists) return; r.on=!!(s.exists&&s.data().open===true); draw(r); },()=>say(r,'อ่านสถานะคอร์สไม่ได้'))); })
   .catch(e=>{ if(me!==seq) return; if(e&&e.code==='permission-denied') $('#who').textContent=(u.email||'')+' บัญชีนี้ไม่มีสิทธิ์ใช้หน้าครู'; else say(r,'ต่อเน็ตไม่ได้ ลองโหลดหน้าใหม่'); }); });
 R.forEach(r=>r.el.querySelector('.fl').onclick=async()=>{ if(r.busy||r.on===null) return; const to=!r.on; r.busy=true; draw(r); say(r,'');
