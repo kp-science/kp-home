@@ -2,7 +2,7 @@
 <html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>ยุบวงจร หาความต้านทานรวม</title>
-<meta name="claude:search" content="แบบฝึกหาความต้านทานรวมของวงจรตัวต้านทาน 102 ข้อ ตั้งแต่อนุกรมและขนานพื้นฐานถึงวงจรบริดจ์ Δ กับ Y และลูกบาศก์ เลือกตัวต้านทานครั้งละ 2 ตัวแล้วกดรวมจนเหลือตัวเดียว ลากตัวต้านทานและสายไฟจัดรูปวงจรใหม่ได้ Circuit reduction practice, equivalent resistance.">
+<meta name="claude:search" content="แบบฝึกหาความต้านทานรวมของวงจรตัวต้านทาน 102 ข้อ ตั้งแต่อนุกรมและขนานพื้นฐานถึงวงจรบริดจ์ Δ กับ Y และลูกบาศก์ เลือกตัวต้านทานตั้งแต่ 2 ตัวขึ้นไปแล้วกดรวมจนเหลือตัวเดียว ลากตัวต้านทานและสายไฟจัดรูปวงจรใหม่ได้ Circuit reduction practice, equivalent resistance.">
 <style>
 :root{color-scheme:light;--k:#24313F;--bl:#1D4E89;--gr:#0F766E;--or:#C2410C;--bg:#EEF2F6;--ln:#C5CED8}
 *{box-sizing:border-box}html,body{height:100%}
@@ -318,17 +318,24 @@ function over([a,b],[c,d]){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<2)return
  const X=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return X(a,b,c)*X(a,b,d)<0&&X(c,d,a)*X(c,d,b)<0?40:0}
 const copy=s=>JSON.parse(JSON.stringify(s));
 const wild=(s,r)=>crowd(s,r,field(s,r,new Set(['r'+r.id+'p','r'+r.id+'q']),clus(s)),[]);
-function join(s0,ia,ib){const s=copy(s0),a=s.r.find(r=>r.id===ia),b=s.r.find(r=>r.id===ib),k=relation(s,a,b);if(!k.k)return{fail:k.why};
- const c=clus(s);let v,cand,mid=[];const live=s0.r.some(r=>r.m);const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;s.r=s.r.filter(r=>r!==a&&r!==b);
- if(k.k==='s'){v=a.v+b.v;const p=c[a.p]===k.m?a.q:a.p,q=c[b.p]===k.m?b.q:b.p;
-  for(const n in c)if(c[n]===k.m)delete s.n[n];s.w=s.w.filter(([x,y])=>s.n[x]&&s.n[y]);
-  if(!live&&(a.o==='s'||b.o==='s'))mid=[[p,q,(s.n[p].x+s.n[q].x)/2,(s.n[p].y+s.n[q].y)/2,'s'],[p,q,mx,my,'s']];cand=[...mid,[p,q,mx,my,'h'],[p,q,mx,my,'v'],[p,q,a.x,a.y,a.o],[p,q,b.x,b.y,b.o]]}
- else{v=a.v*b.v/(a.v+b.v);if(!live&&(a.o==='s'||b.o==='s'))mid=[[a.p,a.q,mx,my,'s']];cand=[...mid,[a.p,a.q,mx,my,'h'],[a.p,a.q,mx,my,'v'],[a.p,a.q,a.x,a.y,a.o],[b.p,b.q,b.x,b.y,b.o]]}
+// ตัวที่เลือกทั้งหมดต้องขนานกันทุกตัว หรืออนุกรมต่อเนื่องกันเป็นสายเดียว คืนลำดับตามสาย
+function kin(s,R){if(R.length===2){const k=relation(s,...R);return k.k?{k:k.k,L:R,M:[k.m]}:{why:k.why}}
+ const n=R.length;let P=0,T=0;R.forEach((a,i)=>R.slice(i+1).forEach(b=>{const k=relation(s,a,b).k;if(k==='p')P++;else if(k==='s')T++}));
+ if(P===n*(n-1)/2)return{k:'p',L:R,M:[]};
+ if(!P&&T){const L=[R[0]],M=[],W=R.slice(1);for(let go=true;go&&W.length;){go=false;for(const r of W){let k=relation(s,L[L.length-1],r);if(k.k==='s')L.push(r);else{k=relation(s,L[0],r);if(k.k!=='s')continue;L.unshift(r)}M.push(k.m);W.splice(W.indexOf(r),1);go=true;break}}
+  const c=clus(s),far=(r,m)=>c[r.p]===m?r.q:r.p,mid=(a,b)=>relation(s,a,b).m;if(!W.length&&c[far(L[0],mid(L[0],L[1]))]!==c[far(L[n-1],mid(L[n-2],L[n-1]))])return{k:'s',L,M}}
+ return{why:P&&T?`${n} ตัวนี้มีทั้งอนุกรมและขนานปนกัน ให้รวมทีละแบบ`:P?`${n} ตัวนี้ไม่ได้ต่อขนานกันทุกตัว เลือกเฉพาะตัวที่ปลายทั้งสองข้างต่อร่วมกัน`:T?`${n} ตัวนี้ไม่ได้ต่ออนุกรมกันทุกตัว เลือกเฉพาะตัวที่กระแสไหลผ่านต่อกันโดยไม่แยก`:`${n} ตัวนี้ไม่มีคู่ไหนต่ออนุกรมหรือขนานกันโดยตรง`}}
+function join(s0,...ids){const s=copy(s0),k=kin(s,ids.map(i=>s.r.find(r=>r.id===i)));if(!k.k)return{fail:k.why};
+ const c=clus(s),L=k.L,a=L[0],b=L[L.length-1],n=L.length,mx=L.reduce((t,r)=>t+r.x,0)/n,my=L.reduce((t,r)=>t+r.y,0)/n,sl=L.some(r=>r.o==='s');let v,cand,mid=[];const live=s0.r.some(r=>r.m);s.r=s.r.filter(r=>!L.includes(r));
+ if(k.k==='s'){v=L.reduce((t,r)=>t+r.v,0);const p=k.M.includes(c[a.p])?a.q:a.p,q=k.M.includes(c[b.p])?b.q:b.p;
+  for(const z in c)if(k.M.includes(c[z]))delete s.n[z];s.w=s.w.filter(([x,y])=>s.n[x]&&s.n[y]);
+  if(!live&&sl)mid=[[p,q,(s.n[p].x+s.n[q].x)/2,(s.n[p].y+s.n[q].y)/2,'s'],[p,q,mx,my,'s']];cand=[...mid,[p,q,mx,my,'h'],[p,q,mx,my,'v'],...L.map(r=>[p,q,r.x,r.y,r.o])]}
+ else{v=1/L.reduce((t,r)=>t+1/r.v,0);if(!live&&sl)mid=[[a.p,a.q,mx,my,'s']];cand=[...mid,[a.p,a.q,mx,my,'h'],[a.p,a.q,mx,my,'v'],...L.map(r=>[r.p,r.q,r.x,r.y,r.o])]}
  // ตำแหน่งสำรองเมื่อช่องกลางถูกเส้นอื่นผ่าน
  {const[p,q]=cand[0],P=s.n[p],Q=s.n[q],x=(P.x+Q.x)/2,y=(P.y+Q.y)/2,L=Math.hypot(Q.x-P.x,Q.y-P.y)||1;for(const d of[-190,-120,-65,65,120,190])cand.push([p,q,x,y+d,'h'],[p,q,x+d,y,'v'],[p,q,x-(Q.y-P.y)/L*d,y+(Q.x-P.x)/L*d,'s'])}
- const id=s.next++,U=a.u||b.u?{u:s.all?ofR(v/s.R):'R'+SUB(++s.nu)}:{};let best=null;
+ const id=s.next++,U=L.some(r=>r.u)?{u:s.all?ofR(v/s.R):'R'+SUB(++s.nu)}:{};let best=null;
  cand.forEach(([p,q,x,y,o])=>{const t=copy(s),r={id,p,q,v,x,y,o,...U};t.r.push(r);tidy(t);const z=score(t,r)+(live?wild(t,r):0);if(!best||z<best.z-.01)best={z,s:t,r}});
- if(live){const r=best.r,W=loose(best.s,r);setT(r,theta(best.s,r));settle(best.s,r,W);wire(best.s,r,W)}return{s:best.s,r:best.r,k:k.k,a,b}}
+ if(live){const r=best.r,W=loose(best.s,r);setT(r,theta(best.s,r));settle(best.s,r,W);wire(best.s,r,W)}return{s:best.s,r:best.r,k:k.k,L}}
 function cut(s0,id){if(s0.r.length<2||Math.abs(solve(s0).I[id])>1e-9)return null;const s=copy(s0);s.r=s.r.filter(r=>r.id!==id);return tidy(s)}
 function fuse(s,from,to){if(isT(from))[from,to]=[to,from];s.w=s.w.map(e=>e.map(k=>k===from?to:k));s.r.forEach(r=>{if(r.p===from)r.p=to;if(r.q===from)r.q=to});s.d=s.d.map(e=>[...e.slice(0,2).map(k=>k===from?to:k),e[2]]);delete s.n[from];return tidy(s)}
 const sameV=(s,a,b)=>{const c=clus(s),v=solve(s).V;return Math.abs(v(c[a])-v(c[b]))<1e-9};
@@ -345,16 +352,16 @@ function toY(s0,ids){const s=copy(s0),c=clus(s),R=ids.map(i=>s.r.find(r=>r.id===
 // ส่วนกลับของความต้านทาน 1/a + 1/b ทำตัวส่วนให้เท่ากัน แล้วกลับเศษส่วน
 const ratio=v=>{for(let d=1;d<1000;d++){const n=Math.round(v*d);if(n&&Math.abs(v*d-n)<1e-7*d)return[n,d]}return null};
 const gcd=(a,b)=>b?gcd(b,a%b):a,num=v=>String(+v.toFixed(2)),eqv=v=>(Math.abs(v-num(v))<1e-9?'= ':'≈ ')+num(v);
-function inv(a,b){const f=ratio(a),g=ratio(b),T=(v,q)=>Math.abs(v-num(v))<1e-9||!q?'1/'+num(v):q[1]+'/'+q[0],one=[T(a,f),T(b,g)],L=f&&g?f[0]/gcd(f[0],g[0])*g[0]:1e9,v=1/(1/a+1/b);
- if(L>9999){const s=+(1/a+1/b).toFixed(4);return{one,two:null,sum:String(s),flip:'1/'+s,v}}
- const x=f[1]*L/f[0],y=g[1]*L/g[0],two=[x+'/'+L,y+'/'+L],s=x+y;return{one,two:two.join()===one.join()?null:two,sum:s+'/'+L,flip:s===1?'':L+'/'+s,v,n:[x,y,s,L],fr:[f[1]+'/'+f[0],g[1]+'/'+g[0]],den:[f[0],g[0]]}}
+function inv(...V){const F=V.map(ratio),T=(v,q)=>Math.abs(v-num(v))<1e-9||!q?'1/'+num(v):q[1]+'/'+q[0],one=V.map((v,i)=>T(v,F[i])),L=F.every(f=>f)?F.reduce((l,f)=>l/gcd(l,f[0])*f[0],1):1e9,g=V.reduce((t,v)=>t+1/v,0),v=1/g;
+ if(L>9999){const s=+g.toFixed(4);return{one,two:null,sum:String(s),flip:'1/'+s,v}}
+ const n=F.map(f=>f[1]*L/f[0]),two=n.map(x=>x+'/'+L),s=n.reduce((a,b)=>a+b,0);return{one,two:two.join()===one.join()?null:two,sum:s+'/'+L,flip:s===1?'':L+'/'+s,v,n,L,fr:F.map(f=>f[1]+'/'+f[0]),den:F.map(f=>f[0])}}
 /*END*/
 const $=i=>document.getElementById(i),fmt=v=>String(+v.toFixed(2)),KEY='kp-reduce-circuit-2',nv=r=>r.u||fmt(r.v),nq=r=>r.u||fmt(r.v)+' Ω';
 const COL=['#1D4E89','#C2410C','#0F766E','#7C3AAD','#A16207','#BE185D','#4D7C0F','#0369A1'];
 let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let eq=null,own=true;try{own=localStorage.getItem(KEY+'-eq')!=='0'}catch(e){}
 let li=0,S,hist,log,sel,miss,hue=false,busy=false,drag=null,pop=0,bad=[],won=false;
-const TIP='แตะตัวต้านทาน 2 ตัว หรือลากกรอบคลุม แล้วกดรวม';
+const TIP='แตะตัวต้านทานตั้งแต่ 2 ตัวขึ้นไป หรือลากกรอบคลุม แล้วกดรวม';
 function start(i){li=i;G=LV[i].g;S=load(i);hist=[];log=[];sel=[];miss=0;won=false;busy=false;drag=null;eq=null;const L=LV[i];$('ask').hidden=!L.R;$('q').textContent=L.R?L.ask+' จงหา R':'';$('ans').value='';$('ans').disabled=false;say(L.h||(L.R?'ยุบตัวที่รู้ค่าก่อน แล้วคิดย้อนหา R':TIP));menu();draw()}
 function say(t,c=''){$('msg').className=c;$('msg').textContent=t}
 let G=LV[0].g;
@@ -382,9 +389,9 @@ function draw(){const c=clus(S),ids=[...new Set(['A','B',...Object.keys(S.n)].ma
  if(!won&&!eq&&S.r.length>1)S.r.forEach(r=>{if(sel.includes(r.id))for(const e of['p','q']){const g=knob(r,e),h0=drag&&drag.k==='grip'&&drag.id===r.id&&drag.e===e;h+=`<circle cx="${g.x}" cy="${g.y}" r="${h0?17:14}" fill="#C2410C" stroke="#fff" stroke-width="3"/><path d="M${g.x-6},${g.y+3}a7,7 0 1 1 9,3.5m-4.5,-4l4.5,4l-5,4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`}});
  if(drag&&drag.k==='box'&&drag.on){const x=Math.min(drag.x0,drag.x),y=Math.min(drag.y0,drag.y);h+=`<rect x="${x}" y="${y}" width="${Math.abs(drag.x-drag.x0)}" height="${Math.abs(drag.y-drag.y0)}" fill="#B7791F22" stroke="#B7791F" stroke-width="2.5" stroke-dasharray="8 6"/>`}
  $('s').innerHTML=h;$('name').textContent=`ข้อ ${li+1} ${LV[li].t}`;$('cnt').textContent=`เหลือ ${S.r.length} ตัว รวมผิด ${miss} ครั้ง`;
- $('join').disabled=sel.length!==2||won;$('turn').disabled=won||S.r.length<2;$('tri').hidden=!LV[li].y;$('sw').hidden=LV[li].c!=='sw';$('sw').disabled=won;$('sw').textContent=S.cl?'ยกสวิตช์ขึ้น':'กดสวิตช์ลง';$('tri').disabled=sel.length!==3||won;$('cut').disabled=sel.length!==1||won;$('undo').disabled=!hist.length;$('hue').setAttribute('aria-pressed',hue);$('own').setAttribute('aria-pressed',own);$('bar').hidden=!!eq;$('inv').hidden=!eq;if(!eq)$('pad').hidden=true;
+ $('join').disabled=sel.length<2||won;$('turn').disabled=won||S.r.length<2;$('tri').hidden=!LV[li].y;$('sw').hidden=LV[li].c!=='sw';$('sw').disabled=won;$('sw').textContent=S.cl?'ยกสวิตช์ขึ้น':'กดสวิตช์ลง';$('tri').disabled=sel.length!==3||won;$('cut').disabled=sel.length!==1||won;$('undo').disabled=!hist.length;$('hue').setAttribute('aria-pressed',hue);$('own').setAttribute('aria-pressed',own);$('bar').hidden=!!eq;$('inv').hidden=!eq;if(!eq)$('pad').hidden=true;
  $('log').innerHTML=log.length?log.map(l=>`<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join(''):'<li><span>ยังไม่มี</span></li>'}
-const lim=()=>LV[li].y?3:2,ready=n=>n===3?'กดแปลง Δ เป็น Y ได้เลย':n===2?'กดรวมได้เลย':n?'ลากวงกลมสีส้มที่ปลายเพื่อหมุน หรือเลือกอีก 1 ตัวเพื่อรวม':TIP;
+const ready=n=>n===3&&LV[li].y?'ถ้าต่ออนุกรมหรือขนานกันทุกตัวให้กดรวม ถ้าเป็นสามเหลี่ยมให้กดแปลง Δ เป็น Y':n>1?`เลือกแล้ว ${n} ตัว กดรวมได้เลย หรือแตะเพิ่มอีก`:n?'ลากวงกลมสีส้มที่ปลายเพื่อหมุน หรือเลือกเพิ่มเพื่อรวม':TIP;
 const save=()=>hist.push({S:copy(S),log:[...log],won});
 function fail(ids,t){miss++;bad=ids;sel=[];say(t,'bad');draw();setTimeout(()=>{bad=[];draw()},900)}
 function finish(){if(S.r.length!==1)return;const r=S.r[0],L=LV[li];won=!L.R;sel=[];S={nu:S.nu,R:S.R,all:S.all,cl:S.cl,n:{A:{x:230,y:280},B:{x:770,y:280}},v:{},w:[],r:[{...r,p:'A',q:'B',x:500,y:280,o:'h'}],d:[],next:S.next};
@@ -393,32 +400,33 @@ function finish(){if(S.r.length!==1)return;const r=S.r[0],L=LV[li];won=!L.R;sel=
  say(`ยุบครบแล้ว ความต้านทานรวมระหว่าง A กับ B เท่ากับ ${fmt(r.v)} Ω`,'good');nextBtn()}
 function nextBtn(){if(li<LV.length-1){const b=document.createElement('button');b.className='b';b.textContent='ข้อต่อไป';b.onclick=()=>start(li+1);$('msg').append(b)}}
 // แถบสมการ เลือกอนุกรมหรือขนาน แล้วเติม R รวม ขนานมีช่อง ค.ร.น. ช่วยทำตัวส่วนให้เท่ากัน
-const RT='R<sub>รวม</sub>';
-function openInv(o){eq={o,I:inv(o.a.v,o.b.v),st:0,cur:'r',l:'',r:'',t:0};say('สองตัวนี้ต่อกันแบบไหน เลือกสมการที่ใช้');draw();drawInv()}
+const RT='R<sub>รวม</sub>',val=o=>o.L.map(r=>r.v),cnt=o=>(o.L.length===2?'สอง':' '+o.L.length+' ')+'ตัวนี้',lot=o=>o.L.length===2?'คู่นี้':'ชุดนี้';
+const terms=(n,f)=>{const a=[...Array(n)].map((_,i)=>f('R'+SUB(i+1)));return n>4?`${a[0]} + ${a[1]} + ... + ${a[n-1]}`:a.join(' + ')};
+function openInv(o){eq={o,I:inv(...val(o)),st:0,cur:'r',l:'',r:'',t:0};say(cnt(o).trim()+'ต่อกันแบบไหน เลือกสมการที่ใช้');draw();drawInv()}
 function drawInv(no){const{o,I,st,t:T}=eq,S1=o.k==='s',X='<button class="b" data-a="x">ยกเลิก</button>',row=(l,...z)=>`<i>${l} = ${z.join(' = ')}</i>`;$('pad').hidden=!st;
  const slot=(k,l)=>`<button class="sl ${eq.cur===k?'on':''} ${no===k?'no shake':''}" data-s="${k}" aria-label="ช่อง${l}">${eq[k]}</button>`;
- if(!st){$('inv').innerHTML=`<button class="k ${no==='s'?'no shake':''}" data-k="s"><small>อนุกรม</small>${RT} = R₁ + R₂</button><button class="k ${no==='p'?'no shake':''}" data-k="p"><small>ขนาน</small>1/${RT} = 1/R₁ + 1/R₂</button>${X}`;return}
+ if(!st){$('inv').innerHTML=`<button class="k ${no==='s'?'no shake':''}" data-k="s"><small>อนุกรม</small>${RT} = ${terms(o.L.length,z=>z)}</button><button class="k ${no==='p'?'no shake':''}" data-k="p"><small>ขนาน</small>1/${RT} = ${terms(o.L.length,z=>'1/'+z)}</button>${X}`;return}
  const one=I.one.join(' + '),fr=I.fr&&I.fr.join(' + ');let h=`<p>${S1?'อนุกรม':'ขนาน'}</p>`;
- if(S1)h+=row(RT,num(o.a.v)+' + '+num(o.b.v));
- else if(T===2)h+=row(RT,I.flip||I.n[3]+'/1');
+ if(S1)h+=row(RT,val(o).map(num).join(' + '));
+ else if(T===2)h+=row(RT,I.flip||I.L+'/1');
  else if(T)h+=row('1/'+RT,(I.two||I.one).join(' + '),I.sum)+'<button class="b main" data-a="f">กลับเศษส่วน</button>';
  else h+=row('1/'+RT,one,...(fr&&fr!==one?[fr]:[]));
  h+='<hr>';if(!S1&&!T&&I.n)h+=`<i class="w">ค.ร.น. ของตัวส่วน =</i>${slot('l',' ค.ร.น.')}<span class="or">หรือตอบเลย</span>`;
  $('inv').innerHTML=h+`<i>${RT} =</i>${slot('r',' R รวม')}<i>Ω</i>`+X}
 function badInv(m,no){miss++;if(eq.st)eq[eq.cur]='';say(m,'bad');draw();drawInv(no)}
-function kindInv(k){const{o,I}=eq;if(k!==o.k)return badInv(k==='s'?'ไม่ใช่อนุกรม ปลายทั้งสองข้างของสองตัวนี้ต่อร่วมกัน กระแสจึงแยกไหล':'ไม่ใช่ขนาน สองตัวนี้ต่อร่วมกันแค่ปลายเดียว กระแสจึงไหลผ่านทั้งสองตัวเท่ากัน',k);
+function kindInv(k){const{o,I}=eq;if(k!==o.k)return badInv(k==='s'?'ไม่ใช่อนุกรม ปลายทั้งสองข้างของ'+cnt(o)+'ต่อร่วมกัน กระแสจึงแยกไหล':o.L.length===2?'ไม่ใช่ขนาน สองตัวนี้ต่อร่วมกันแค่ปลายเดียว กระแสจึงไหลผ่านทั้งสองตัวเท่ากัน':'ไม่ใช่ขนาน'+cnt(o)+'ต่อเรียงกันเป็นสายเดียว กระแสจึงไหลผ่านทุกตัวเท่ากัน',k);
  if(o.r.u){eq=null;$('pad').hidden=true;return run(o)}eq.st=1;if(k==='s')say('เลือกถูกแล้ว บวกกันแล้วเติม R รวม','good');
- else if(!I.n)say('เลือกถูกแล้ว คิดเลขแล้วเติม R รวม','good');else if(I.den[0]===I.den[1]){eq.t=1;say('ตัวส่วนเท่ากันแล้ว บวกกันได้เลย ต่อไปกลับเศษส่วน หรือเติม R รวม','good')}
+ else if(!I.n)say('เลือกถูกแล้ว คิดเลขแล้วเติม R รวม','good');else if(I.den.every(d=>d===I.den[0])){eq.t=1;say('ตัวส่วนเท่ากันแล้ว บวกกันได้เลย ต่อไปกลับเศษส่วน หรือเติม R รวม','good')}
  else{eq.cur='l';say('เลือกถูกแล้ว หา ค.ร.น. ของตัวส่วน หรือแตะช่อง R รวมแล้วตอบเลยก็ได้','good')}drawInv()}
-function doneInv(){const{o,I}=eq;eq=null;$('pad').hidden=true;const s=[I.one.join(' + '),...(I.two?[I.two.join(' + ')]:[]),I.sum];run(o,o.k==='s'?`${RT} = ${num(o.a.v)} + ${num(o.b.v)} ${eqv(o.r.v)}`:`1/${RT} = ${s.join(' = ')}<br>${RT} ${I.flip?'= '+I.flip+' ':''}${eqv(I.v)}`)}
-function lcmInv(x){const{I}=eq,[p,q]=I.den,L=I.n[3];if(x===L){eq.t=1;eq.cur='r';say(`ถูกต้อง ทำตัวส่วนเป็น ${L} แล้วบวกกันได้ ${I.sum} ต่อไปกลับเศษส่วน หรือเติม R รวม`,'good');return drawInv()}
- if(x%p===0&&x%q===0){eq.l='';say(`${x} หารด้วย ${p} และ ${q} ลงตัว แต่ยังมีตัวที่น้อยกว่านี้`,'bad');return drawInv()}
- badInv(`ยังไม่ใช่ ${num(x)} หารด้วย ${x%p?p:q} ไม่ลงตัว ค.ร.น. ต้องหารด้วย ${p} และ ${q} ลงตัว`,'l')}
-function ansInv(){const{o,I,cur}=eq,a=o.a.v,b=o.b.v,q=eq[cur].split('/').map(z=>z===''?NaN:Number(z)),x=q.length===2?q[0]/q[1]:q.length===1?q[0]:NaN,is=v=>Math.abs(x-v)<=Math.max(.0051,.004*v);
+function doneInv(){const{o,I}=eq;eq=null;$('pad').hidden=true;const s=[I.one.join(' + '),...(I.two?[I.two.join(' + ')]:[]),I.sum];run(o,o.k==='s'?`${RT} = ${val(o).map(num).join(' + ')} ${eqv(o.r.v)}`:`1/${RT} = ${s.join(' = ')}<br>${RT} ${I.flip?'= '+I.flip+' ':''}${eqv(I.v)}`)}
+function lcmInv(x){const{I}=eq,D=[...new Set(I.den)],L=I.L,all=D.length>2?D.slice(0,-1).join(' ')+' และ '+D[D.length-1]:D.join(' และ ');if(x===L){eq.t=1;eq.cur='r';say(`ถูกต้อง ทำตัวส่วนเป็น ${L} แล้วบวกกันได้ ${I.sum} ต่อไปกลับเศษส่วน หรือเติม R รวม`,'good');return drawInv()}
+ if(D.every(d=>x%d===0)){eq.l='';say(`${x} หารด้วย ${all} ลงตัว แต่ยังมีตัวที่น้อยกว่านี้`,'bad');return drawInv()}
+ badInv(`ยังไม่ใช่ ${num(x)} หารด้วย ${D.find(d=>x%d)} ไม่ลงตัว ค.ร.น. ต้องหารด้วย ${all} ลงตัว`,'l')}
+function ansInv(){const{o,I,cur}=eq,V=val(o),sm=V.reduce((a,b)=>a+b,0),q=eq[cur].split('/').map(z=>z===''?NaN:Number(z)),x=q.length===2?q[0]/q[1]:q.length===1?q[0]:NaN,is=v=>Math.abs(x-v)<=Math.max(.0051,.004*v);
  if(!(x>0&&x<1e6))return say('กรอกตัวเลขที่มากกว่าศูนย์ก่อน','bad');if(cur==='l')return lcmInv(x);
- if(is(o.r.v))return doneInv();const lo=Math.min(a,b),pv=a*b/(a+b);
- if(o.k==='s')return badInv(is(pv)?'ยังไม่ถูก ค่านี้คิดแบบขนาน คู่นี้ต่ออนุกรม บวกกันตรง ๆ':'ยังไม่ถูก ต่ออนุกรมให้บวกกันตรง ๆ','r');
- badInv(is(a+b)?'ยังไม่ถูก บวกกันตรง ๆ ใช้กับการต่ออนุกรม คู่นี้ต่อขนาน':Math.abs(x-1/I.v)<=.004/I.v+.0051?'ยังไม่ถูก ค่านี้คือ 1/R รวม ต้องกลับเศษส่วนอีกครั้ง':x>=lo?`ยังไม่ถูก ต่อขนานแล้ว R รวมต้องน้อยกว่าตัวที่น้อยที่สุด คือ ${num(lo)} Ω`:eq.t?'ยังไม่ถูก กลับเศษส่วนแล้วหารอีกครั้ง':'ยังไม่ถูก ลองหา ค.ร.น. แล้วทำทีละขั้น','r')}
+ if(is(o.r.v))return doneInv();const lo=Math.min(...V),pv=I.v;
+ if(o.k==='s')return badInv(is(pv)?'ยังไม่ถูก ค่านี้คิดแบบขนาน '+lot(o)+'ต่ออนุกรม บวกกันตรง ๆ':'ยังไม่ถูก ต่ออนุกรมให้บวกกันตรง ๆ','r');
+ badInv(is(sm)?'ยังไม่ถูก บวกกันตรง ๆ ใช้กับการต่ออนุกรม '+lot(o)+'ต่อขนาน':V.length>2&&is(V.reduce((a,b)=>a*b,1)/sm)?'ยังไม่ถูก ผลคูณหารผลบวกใช้ได้เฉพาะขนาน 2 ตัว ถ้ามากกว่านั้นให้บวก 1/R ทุกตัว':Math.abs(x-1/I.v)<=.004/I.v+.0051?'ยังไม่ถูก ค่านี้คือ 1/R รวม ต้องกลับเศษส่วนอีกครั้ง':x>=lo?`ยังไม่ถูก ต่อขนานแล้ว R รวมต้องน้อยกว่าตัวที่น้อยที่สุด คือ ${num(lo)} Ω`:eq.t?'ยังไม่ถูก กลับเศษส่วนแล้วหารอีกครั้ง':'ยังไม่ถูก ลองหา ค.ร.น. แล้วทำทีละขั้น','r')}
 function keyInv(k){if(!eq||!eq.st)return;if(k==='ok')return ansInv();const c=eq.cur,z=eq[c];if(k==='del')eq[c]=z.slice(0,-1);else if(z.length<8&&!(c==='l'&&/[/.]/.test(k))&&!(k==='/'&&(!z||z.includes('/')))&&!(k==='.'&&z.split('/').pop().includes('.')))eq[c]+=k;drawInv()}
 $('pad').onclick=e=>{const b=e.target.closest('button');if(b)keyInv(b.dataset.p)};
 document.addEventListener('keydown',e=>{if(!eq||!eq.st||e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;const k=e.key==='Enter'?'ok':e.key==='Backspace'?'del':e.key===','?'.':/^[0-9./]$/.test(e.key)?e.key:'';if(k){e.preventDefault();keyInv(k)}});
@@ -426,13 +434,12 @@ $('inv').onclick=e=>{const b=e.target.closest('button');if(!b||!eq)return;if(b.d
  if(b.dataset.a==='x'){eq=null;say(ready(sel.length));return draw()}
  if(b.dataset.a==='f'){eq.t=2;say('กลับเศษส่วนแล้ว คิดเลขแล้วเติม R รวม','good');drawInv()}};
 $('own').onclick=()=>{own=!own;try{localStorage.setItem(KEY+'-eq',own?'1':'0')}catch(e){}say(own?'กดรวมแล้วต้องเลือกสมการและเติม R รวมเอง':'กดรวมแล้วแอปคิดค่าให้เลย');draw()};
-function doJoin(){if(busy||eq||sel.length!==2)return;const[a,b]=sel,o=join(S,a,b);if(o.fail)return fail([a,b],'รวมไม่ได้ '+o.fail);if(own)return openInv(o);run(o)}
-function run(o,how){const a=o.a.id,b=o.b.id;
- save();busy=true;const A=S.r.find(r=>r.id===a),B=S.r.find(r=>r.id===b),p=[A.x,A.y,B.x,B.y],T=matchMedia('(prefers-reduced-motion:reduce)').matches?1:280,t0=performance.now(),st=S;
- const x=nv(o.a),y=nv(o.b),v=nv(o.r),xq=nq(o.a),yq=nq(o.b),vq=nq(o.r);
- const end=()=>{if(S!==st)return;busy=false;S=o.s;sel=[];pop=o.r.id;log.push(o.k==='s'?[`${xq} อนุกรมกับ ${yq} ได้ ${vq}`,`${x} + ${y} = ${v}`]:[`${xq} ขนานกับ ${yq} ได้ ${vq}`,how||`(${x} × ${y}) / (${x} + ${y}) = ${v}`]);
+function doJoin(){if(busy||eq||sel.length<2)return;const o=join(S,...sel);if(o.fail)return fail([...sel],'รวมไม่ได้ '+o.fail);if(own)return openInv(o);run(o)}
+function run(o,how){save();busy=true;const m=o.L.map(l=>{const r=S.r.find(r=>r.id===l.id);return{r,x:r.x,y:r.y}}),T=matchMedia('(prefers-reduced-motion:reduce)').matches?1:280,t0=performance.now(),st=S,two=m.length===2;
+ const N=o.L.map(nv),Q=o.L.map(nq),v=nv(o.r),vq=nq(o.r),w=o.k==='s'?'อนุกรม':'ขนาน',iv=z=>'1/'+(z.includes('/')?`(${z})`:z);
+ const end=()=>{if(S!==st)return;busy=false;S=o.s;sel=[];pop=o.r.id;log.push([two?`${Q[0]} ${w}กับ ${Q[1]} ได้ ${vq}`:`${Q.slice(0,-1).join(' ')} และ ${Q[Q.length-1]} ${w}กัน ได้ ${vq}`,o.k==='s'?`${N.join(' + ')} = ${v}`:how||(two?`(${N[0]} × ${N[1]}) / (${N[0]} + ${N[1]}) = ${v}`:`1/${RT} = ${N.map(iv).join(' + ')}<br>${RT} = ${v}`)]);
   say(log[log.length-1][0],'good');finish();draw();setTimeout(()=>pop=0,400)};
- const f=()=>{if(S!==st)return;const k=Math.min(1,(performance.now()-t0)/T),e=k*k*(3-2*k);A.x=p[0]+(o.r.x-p[0])*e;A.y=p[1]+(o.r.y-p[1])*e;B.x=p[2]+(o.r.x-p[2])*e;B.y=p[3]+(o.r.y-p[3])*e;draw();k<1?setTimeout(f,16):end()};f()}
+ const f=()=>{if(S!==st)return;const k=Math.min(1,(performance.now()-t0)/T),e=k*k*(3-2*k);m.forEach(z=>{z.r.x=z.x+(o.r.x-z.x)*e;z.r.y=z.y+(o.r.y-z.y)*e});draw();k<1?setTimeout(f,16):end()};f()}
 $('join').onclick=doJoin;
 $('turn').onclick=()=>{if(busy||won)return;if(!sel.length)return say('แตะตัวต้านทานที่จะหมุนก่อน');save();sel.forEach(id=>turn(S,id));say(ready(sel.length));draw()};
 $('cut').onclick=()=>{if(busy||sel.length!==1)return;const id=sel[0],r=S.r.find(z=>z.id===id),o=cut(S,id);if(!o)return fail([id],'ตัดไม่ได้ ตัวนี้มีกระแสไฟฟ้าผ่าน');
@@ -484,10 +491,10 @@ sv.onpointermove=e=>{const d=drag;if(!d||e.pointerId!==d.pid)return;const p=pt(e
 function spin(d,rest){S=copy(d.back);const r=S.r.find(r=>r.id===d.id),o=d.e==='p'?'q':'p',P=hinge(S,r,o),t=Math.atan2(d.y-P.y,d.x-P.x)*180/Math.PI+(o==='p'?0:180),k=Math.round(t/45)*45;delete r.b;swing(S,r,P.x,P.y,o,rest||Math.abs(t-k)<9?k:t,rest)}
 const revert=(d,t)=>{S=d.back;hist.pop();if(t)say(t,'bad')};
 sv.onpointerup=e=>{const d=drag;if(!d||e.pointerId!==d.pid)return;drag=null;const p=[d.x,d.y];
- if(!d.on){if(d.tap||d.k==='grip'){d.k='res';d.id=d.tap||d.id}if(d.k==='res'&&!won){if(sel.includes(d.id))sel=sel.filter(i=>i!==d.id);else if(sel.length>=lim())say(`เลือกได้ครั้งละ ${lim()} ตัว แตะตัวเดิมเพื่อยกเลิก`,'bad');else{sel.push(d.id);say(ready(sel.length))}}else if(d.k==='box'){sel=[];if(!won)say(TIP)}return draw()}
+ if(!d.on){if(d.tap||d.k==='grip'){d.k='res';d.id=d.tap||d.id}if(d.k==='res'&&!won){if(sel.includes(d.id))sel=sel.filter(i=>i!==d.id);else{sel.push(d.id);say(ready(sel.length))}}else if(d.k==='box'){sel=[];if(!won)say(TIP)}return draw()}
  const OTHER='ต่อไม่ได้ สองจุดนี้ศักย์ไฟฟ้าไม่เท่ากัน ถ้าต่อแล้ววงจรจะเปลี่ยน';
  if(d.k==='box'){const X=[Math.min(d.x0,d.x),Math.max(d.x0,d.x)],Y=[Math.min(d.y0,d.y),Math.max(d.y0,d.y)],h=S.r.filter(r=>r.x>X[0]&&r.x<X[1]&&r.y>Y[0]&&r.y<Y[1]).map(r=>r.id);
-  if(h.length>lim()){sel=[];say(`กรอบคลุม ${h.length} ตัว เลือกได้ครั้งละ ${lim()} ตัว`,'bad')}else{sel=h;say(ready(h.length))}}
+  sel=h;say(ready(h.length))}
  else if(d.k==='path'){const K=d.G.map(z=>z.key);for(let j=1;j<7&&lies(K,S.v[d.w.key]);j++)grab(d,(j%2?1:-1)*Math.ceil(j/2)*16);K.forEach(k=>{if(S.v[k].length<3)delete S.v[k]})}
  else if(d.k==='grip')spin(d,true);
  else if(d.k==='res'&&S.r.find(r=>r.id===d.id).m){const r=S.r.find(r=>r.id===d.id),W=loose(S,r);settle(S,r,W);calm(S,r,W)}
