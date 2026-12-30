@@ -121,61 +121,12 @@ dialog .tb{justify-content:flex-end;margin-top:18px}
 <body>
 <header class="wrap top"><script src="/nav.js"></script><a class="brand" href="/"><span class="mark" aria-hidden="true">KP</span>KP Science</a><a href="/class/">ห้องเรียน</a></header>
 <main class="wrap">
-  <div class="hd h2"><h1>หน้าครู</h1><p id="who">กำลังตรวจบัญชี</p><div class="tb lf"><button id="in" class="btn" hidden>ล็อกอินด้วย Google</button><button id="out" hidden>ออกจากระบบ</button></div></div>
-  <section class="ts"><h2>ดาราศาสตร์ ม.1</h2>
-    <div class="tr" data-l="astro-m1-universe" data-p="[&quot;เอกภพมาจากไหน&quot;, &quot;สองแนวคิดที่แข่งกัน&quot;, &quot;เสียงซ่าที่หนีไม่พ้น&quot;, &quot;บิกแบงคืออะไร&quot;, &quot;เอกภพขยาย แสงถูกยืด&quot;, &quot;จากร้อนจัดจนถึงวันนี้&quot;, &quot;ไม่เชื่อบิกแบงได้ไหม&quot;, &quot;ทบทวนและปิดท้าย&quot;]"><div class="lh"><div class="nm"><h3>กำเนิดเอกภพ</h3><em class="rm">หน่วยที่ 4</em> <span class="st" hidden></span></div><div class="tb"><button class="fl" hidden></button><a class="btn2 sm" href="/class/teacher/universe/#sum" hidden>สรุปผล</a><a class="btn" href="/class/teacher/universe/">เริ่มสอน</a></div><p class="er" role="status"></p></div><div class="bar" hidden><ul class="rs" aria-label="ห้องที่สอนเรื่องกำเนิดเอกภพ"></ul><details class="gn" hidden><summary></summary><ul></ul></details><p class="er rg" role="status"></p></div></div>
-    <div class="tr" data-l="astro-m1-stars" data-p="[&quot;ดาวส่องแสงเพราะอะไร&quot;, &quot;เลี้ยงดาวให้รอด&quot;, &quot;สองเส้นทางชีวิตของดาว&quot;, &quot;ตามแสงออกจากดวงอาทิตย์&quot;, &quot;เดิมพันคำตอบ&quot;]"><div class="lh"><div class="nm"><h3>ดาวฤกษ์และดวงอาทิตย์</h3><em class="rm">หน่วยที่ 5</em> <span class="st" hidden></span></div><div class="tb"><button class="fl" hidden></button><a class="btn2 sm" href="/class/teacher/stars/#sum" hidden>สรุปผล</a><a class="btn" href="/class/teacher/stars/">เริ่มสอน</a></div><p class="er" role="status"></p></div><div class="bar" hidden><ul class="rs" aria-label="ห้องที่สอนเรื่องดาวฤกษ์และดวงอาทิตย์"></ul><details class="gn" hidden><summary></summary><ul></ul></details><p class="er rg" role="status"></p></div></div>
-  </section>
-
+  <div class="hd"><h1>หน้าครู</h1><p>เลือกวิชาที่จะสอน</p></div>
+  <ul class="subs">
+    <li><a href="/class/teacher/astro-m1/"><span class="pic" style="background-image:url(/class/astro-m1/webb.jpg)"></span><span class="tx"><strong>ดาราศาสตร์ ม.1</strong><em>9 หน่วย <span class="nb">เปิดแล้ว 2 เรื่อง</span></em></span></a></li>
+  </ul>
 </main>
 <footer><div class="wrap">© KP Science</div></footer>
-<script src="/drill/assets/auth.js"></script>
-<script>
-/* หน้ารวมของครู: สถานะ ห้องล่าสุด และสวิตช์คอร์สของทุกเรื่อง ขึ้นหลังล็อกอินแอดมินเท่านั้น เซิร์ฟเวอร์เป็นผู้ปฏิเสธบัญชีอื่น
-   ปุ่มเริ่มสอนกดได้เสมอ เพราะหน้าครูแต่ละเรื่องมีด่านล็อกอินของตัวเอง และเปิดได้ตอนเน็ตหลุด */
-(function(){ 'use strict';
-const $=q=>document.querySelector(q),R=[...document.querySelectorAll('.tr')].map(el=>({el,id:el.dataset.l,base:el.querySelector('.rm').textContent,on:null,busy:false,P:JSON.parse(el.dataset.p||'[]'),A:null})); let un=[],seq=0;
-const col=n=>window.firebase.firestore().collection(n),lim=p=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no({code:'slow'}),15000))]);
-function draw(r){ const q=s=>r.el.querySelector(s),k=r.on!==null; q('.st').hidden=q('.fl').hidden=q('.sm').hidden=!k; if(!k) return; q('.st').textContent=r.on?'เรียนเองเปิดอยู่':'เรียนเองปิดอยู่'; q('.st').classList.toggle('on',r.on); q('.fl').textContent=r.on?'ปิดคอร์ส':'เปิดคอร์ส'; q('.fl').disabled=r.busy; }
-const say=(r,t)=>{ r.el.querySelector('.er').textContent=t; };
-/* ห้องที่สอน: อยู่แถบล่างของแต่ละบทเรียน · ชื่อห้องเดียวกันที่มีหลายรหัสใช้รหัสที่สอนล่าสุด · หน้าที่ถึงคือหน้าไกลสุดที่ครูเปิดกับห้องนั้น · ห้องที่สอนเรื่องอื่นในวิชาเดียวกันแล้วขึ้นเป็นช่องจางให้เริ่มสอน */
-const mk=(t,x,c)=>{ const n=document.createElement(t); if(x) n.textContent=x; if(c) n.className=c; return n; };
-const parse=d=>Object.entries(d||{}).filter(([k,v])=>/^t\d{5}$/.test(k)&&v&&v.at).map(([k,v])=>{ let s={}; try{ s=JSON.parse(v.s)||{}; }catch(e){} return {gone:+v.gone||0,code:k.slice(1),name:String(v.name||'').slice(0,12),at:v.at,top:Math.max(+s.top||0,+s.i||0)}; }).sort((a,b)=>b.at-a.at);
-const RX=/^ม\.([1-6])\/(\d{1,2})$/,num=n=>{ const x=RX.exec(n); return x?x[1]*100+ +x[2]:9999; };
-function rooms(sec){ const L=R.filter(r=>sec.contains(r.el)),names=new Set(); L.forEach(r=>(r.A||[]).forEach(a=>{ if(!a.gone&&RX.test(a.name)) names.add(a.name); }));
- L.forEach(r=>{ const q=s=>r.el.querySelector(s),M=new Map(),G=[],top=q('h3').textContent,href=q('.tb .btn').getAttribute('href').split('#')[0],n=r.P.length;
-  if(r.A){ r.A.forEach(a=>{ if(a.gone) return G.push({r,a}); const k=a.name||'#'+a.code; if(!M.has(k)) M.set(k,{name:a.name,code:a.code,at:a.at,all:[]}); M.get(k).all.push({r,a}); }); names.forEach(k=>{ if(!M.has(k)) M.set(k,{name:k,at:0,all:[]}); }); }
-  q('.rs').replaceChildren(...[...M.values()].sort((a,b)=>num(a.name)-num(b.name)||b.at-a.at).map(m=>{ const li=mk('li'),h=mk('div','','nm'),l=mk('a','','go'),nm=m.name||'รหัส '+m.code,a=m.all[0]&&m.all[0].a; h.append(mk('b',nm)); li.append(h,l);
-   if(a){ const p=n?Math.min(n,a.top+1):a.top+1,end=n&&p===n,bar=mk('u'),x=mk('button','ลบ','dl'); h.append(mk('span',end?'ครบ '+n+' หน้าแล้ว':'ถึงหน้า '+p+(n?' จาก '+n:''))); h.title=(r.P[p-1]||'')+' สอนล่าสุด '+new Date(m.at).toLocaleDateString('th-TH',{day:'numeric',month:'short'}); l.textContent=end?'เปิดดู':'สอนต่อ'; l.href=href+'#r'+a.code; bar.style.setProperty('--w',(n?p/n*100:0)+'%'); x.setAttribute('aria-label','ลบห้อง '+nm+' เรื่อง'+top); x.onclick=()=>ask(m,top); li.append(x,bar); }
-   else { const x=RX.exec(m.name); li.className='z'; h.append(mk('span','ยังไม่ได้สอน')); l.textContent='เริ่มสอน'; l.href=href+'#n'+x[1]+'-'+x[2]; }
-   l.setAttribute('aria-label',l.textContent+' '+nm+' เรื่อง'+top); return li; }));
-  q('.bar').hidden=!M.size&&!G.length; q('.tb .btn').textContent=M.size?'เริ่มห้องใหม่':'เริ่มสอน'; q('.tb .btn').href=href+(M.size?'#new':''); /* ไม่ใส่ #new หน้าครูจะเข้าห้องล่าสุดของเครื่องนั้นเอง */ q('.rm').textContent=r.base+(r.A&&!r.A.some(a=>!a.gone)?' ยังไม่เคยสอน':'');
-  const gn=q('.gn'); gn.hidden=!G.length; gn.querySelector('summary').textContent='ห้องที่ลบไว้ '+G.length+' ห้อง'; gn.querySelector('ul').replaceChildren(...G.sort((a,b)=>b.a.gone-a.a.gone).map(g=>{ const li=mk('li'),b=mk('button','กู้คืน'),t=(g.a.name?'รหัส '+g.a.code+' ':'')+'ถึงหน้า '+(g.a.top+1); li.append(mk('b',title(g.a)),mk('span',t)); b.setAttribute('aria-label','กู้คืน '+title(g.a)+' '+t); b.onclick=async()=>{ b.disabled=true; const e=q('.rg'); e.textContent=''; try{ await mark([g],0); all(); }catch(x){ b.disabled=false; e.textContent='กู้คืนไม่สำเร็จ เช็กเน็ตแล้วลองอีกครั้ง'; } }; li.append(b); return li; })); }); }
-/* ลบห้อง: ซ่อนจากรายการทุกเครื่องด้วยเวลา gone ไม่ลบบันทึกการสอนและงานที่นักเรียนส่ง จึงกู้คืนได้ */
-const title=a=>a.name||'รหัส '+a.code,line=({r,a})=>r.el.querySelector('h3').textContent+(a.name?' รหัส '+a.code:'')+' ถึงหน้า '+(a.top+1);
-async function mark(G,gone){ if(navigator.onLine===false) throw {code:'off'}; const w=window.firebase.firestore().batch(); G.forEach(({r,a})=>w.set(col('class_private').doc(r.id+'-rooms'),{['t'+a.code]:{gone}},{merge:true})); await lim(w.commit()); G.forEach(({r,a})=>{ a.gone=gone; });
- try{ Object.keys(localStorage).filter(k=>/:rooms-t$/.test(k)).forEach(k=>{ const o=JSON.parse(localStorage.getItem(k))||{}; let n=0; G.forEach(({a})=>{ if(o['t'+a.code]){ o['t'+a.code].gone=gone; n=1; } }); if(n) localStorage.setItem(k,JSON.stringify(o)); }); }catch(e){} }
-function ask(m,top){ const d=mk('dialog'),one=m.all.length===1,er=mk('p','','er'),ok=mk('button','ลบห้อง','rd'),no=mk('button','ยกเลิก'),tb=mk('div','','tb'); d.append(mk('h2','ลบห้อง '+(m.name||'รหัส '+m.code)+' ไหม')); er.setAttribute('role','status');
- const B=m.all.map(g=>{ const l=mk('label','',one?'one':''),c=mk('input'),s=mk('span','กำลังเช็กงานที่นักเรียนส่ง'); c.type='checkbox'; c.checked=true; c.onchange=()=>{ ok.disabled=!B.some(x=>x.c.checked); }; l.append(c,mk('b',line(g)),mk('span','สอนล่าสุด '+new Date(g.a.at).toLocaleString('th-TH',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' น.'),s); d.append(l);
-  lim(col('class_work').where('room','==',g.a.code).get({source:'server'})).then(q=>{ const n=q.docs.filter(x=>x.data().lesson===g.r.id).length; s.textContent=n?'มีงานที่นักเรียนส่งแล้ว '+n+' คน':'ยังไม่มีนักเรียนส่งงาน'; if(n) s.className='hw'; }).catch(()=>{ s.textContent='เช็กงานที่นักเรียนส่งไม่ได้'; s.className='hw'; }); return {g,c}; });
- d.append(mk('p','ลบเฉพาะเรื่อง'+top+' ห้องจะหายจากทุกเครื่อง งานที่นักเรียนส่งแล้วยังอยู่ และกู้ห้องคืนได้ที่ท้ายแถบ'),er); tb.append(no,ok); d.append(tb); no.onclick=()=>d.close(); d.onclose=()=>d.remove();
- ok.onclick=async()=>{ ok.disabled=no.disabled=true; er.textContent=''; try{ await mark(B.filter(x=>x.c.checked).map(x=>x.g),Date.now()); d.close(); all(); }catch(e){ ok.disabled=no.disabled=false; er.textContent=e&&e.code==='slow'?'เน็ตช้า โหลดหน้าใหม่แล้วดูว่าห้องหายหรือยัง':'ลบไม่สำเร็จ เช็กเน็ตแล้วลองอีกครั้ง'; } };
- document.body.append(d); d.showModal(); no.focus(); }
-const all=()=>document.querySelectorAll('.ts').forEach(rooms);
-function clear(){ document.querySelectorAll('dialog').forEach(d=>d.close()); un.forEach(f=>f()); un=[]; R.forEach(r=>{ r.on=null; r.A=null; say(r,''); draw(r); }); all(); }
-if(!window.KPAUTH){ $('#who').textContent='ต่อเน็ตไม่ได้ ยังกดเริ่มสอนได้ ถ้าเครื่องนี้เคยเปิดแล้ว'; return; }
-KPAUTH.onChange(async u=>{ const me=++seq; clear(); $('#in').hidden=!!u; $('#out').hidden=!u; if(!window.firebase||!window.firebase.firestore){ $('#in').hidden=true; $('#who').textContent='ต่อเน็ตไม่ได้ ยังกดเริ่มสอนได้ ถ้าเครื่องนี้เคยเปิดแล้ว'; return; }
- if(!u){ $('#who').textContent='ล็อกอินด้วยบัญชีแอดมิน เพื่อดูสถานะและเปิดปิดคอร์ส'; return; } $('#who').textContent=u.email||'';
- for(const r of R) lim(col('class_private').doc(r.id+'-rooms').get({source:'server'})).then(d=>{ if(me!==seq) return; r.A=parse(d.data()); all();
-   un.push(col('class_course').doc(r.id).onSnapshot(s=>{ if(s.metadata.fromCache&&!s.exists) return; r.on=!!(s.exists&&s.data().open===true); draw(r); },()=>say(r,'อ่านสถานะคอร์สไม่ได้'))); })
-  .catch(e=>{ if(me!==seq) return; if(e&&e.code==='permission-denied') $('#who').textContent=(u.email||'')+' บัญชีนี้ไม่มีสิทธิ์ใช้หน้าครู'; else say(r,'ต่อเน็ตไม่ได้ ลองโหลดหน้าใหม่'); }); });
-R.forEach(r=>r.el.querySelector('.fl').onclick=async()=>{ if(r.busy||r.on===null) return; const to=!r.on; r.busy=true; draw(r); say(r,'');
- try{ const w=window.firebase.firestore().batch(),at=Date.now(); if(to){ const d=(await lim(col('class_private').doc(r.id+'-script').get({source:'server'}))).data(); if(!d) throw {code:'first'}; w.set(col('class_self').doc(r.id),{clips:d.clips||{},at}); } w.set(col('class_course').doc(r.id),{open:to,at}); await lim(w.commit()); }
- catch(e){ say(r,e&&e.code==='first'?'กดเริ่มสอนเรื่องนี้หนึ่งครั้งก่อน แล้วกลับมาเปิดคอร์ส':e&&e.code==='slow'?'เน็ตช้า รอดูว่าสถานะเปลี่ยนหรือไม่':'เปลี่ยนไม่สำเร็จ เช็กเน็ตแล้วลองอีกครั้ง'); } r.busy=false; draw(r); });
-addEventListener('pageshow',e=>{ if(e.persisted) location.reload(); }); /* กดย้อนกลับจากบทเรียนแล้วต้องเห็นหน้าที่เพิ่งสอน */
-$('#in').onclick=()=>KPAUTH.loginGoogle().catch(e=>{ $('#who').textContent=e.message; }); $('#out').onclick=()=>KPAUTH.logout().then(()=>{ try{ Object.keys(localStorage).filter(k=>/:script-t$/.test(k)).forEach(k=>localStorage.removeItem(k)); }catch(e){} }).catch(()=>{ $('#who').textContent='ออกจากระบบไม่สำเร็จ ลองอีกครั้ง'; });
-})();
-</script>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/class/sw.js',{scope:'/class/'}).catch(()=>{});</script>
 </body>
 </html>
