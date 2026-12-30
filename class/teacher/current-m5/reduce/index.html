@@ -21,7 +21,9 @@ svg{flex:1;min-height:0;width:100%;display:block;touch-action:none;cursor:defaul
 svg *{pointer-events:none}svg text{font-family:inherit}
 #ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 14px 0;padding:8px 12px;background:#F5EFFC;border:1px solid #D5C3EC;border-radius:6px}#ask[hidden]{display:none}#ask p{margin:0;flex:1 1 260px;font-weight:700}#ask input{font:inherit;width:84px;height:44px;border:1.5px solid #8B6BB8;border-radius:6px;text-align:center;background:#fff;color:var(--k);-webkit-user-select:text;user-select:text}
 #inv{padding:8px 14px;border-top:1px solid var(--ln);display:flex;flex-wrap:wrap;align-items:center;gap:8px}#inv[hidden],#bar[hidden]{display:none}#inv p{margin:0;flex:1 1 100%;font-size:15px}#inv i{font-style:normal;font-size:24px;font-weight:700}
-#inv .t{min-width:52px;min-height:48px;padding:4px 10px;border:1.5px solid var(--ln);background:#F6F8FB;border-radius:6px;font-size:24px;font-weight:700}#inv .t[aria-pressed=true]{background:#FFE9BD;border-color:#B7791F}#inv .t.no{background:#FCEBE3;border-color:#C2410C}#inv hr{flex:1 1 100%;height:0;border:0;margin:0}#inv form{display:flex;align-items:center;gap:6px}#inv input{font:inherit;width:84px;height:46px;border:1.5px solid var(--ln);border-radius:6px;text-align:center;background:#fff;color:var(--k);-webkit-user-select:text;user-select:text}
+#inv .t{min-width:52px;min-height:48px;padding:4px 10px;border:1.5px solid var(--ln);background:#F6F8FB;border-radius:6px;font-size:24px;font-weight:700}#inv .t[aria-pressed=true]{background:#FFE9BD;border-color:#B7791F}#inv .t.no{background:#FCEBE3;border-color:#C2410C}#inv hr{flex:1 1 100%;height:0;border:0;margin:0}#inv sub{font-size:.65em}#inv .k{min-height:64px;padding:6px 18px;border:1.5px solid var(--ln);background:#F6F8FB;border-radius:6px;font-size:22px;font-weight:700}#inv .k small{display:block;font-size:16px;font-weight:400}#inv .k.no,#inv .sl.no{background:#FCEBE3;border-color:#C2410C}
+#inv .sl{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:46px;padding:0 8px;border:1.5px solid var(--ln);border-radius:6px;font-size:24px;font-weight:700;background:#F6F8FB}#inv .sl.on{background:#fff;border:2.5px solid #B7791F}
+#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}#pad[hidden]{display:none}#pad .b{padding:0;min-height:52px;font-size:20px}#pad .main{grid-column:span 3}
 #msg{min-height:50px;padding:10px 14px;border-top:1px solid var(--ln);display:flex;align-items:center;gap:12px}
 #msg.bad{background:#FCEBE3;color:#8F2D07;font-weight:700}#msg.good{background:#DDF0ED;color:#0A554F;font-weight:700}
 #msg button{margin-left:auto;flex:none}
@@ -41,8 +43,8 @@ ol{list-style:none;margin:0;padding:0}li{border-top:1px solid var(--ln);padding:
 <svg id="s" viewBox="0 0 1000 560" role="img" aria-label="วงจรตัวต้านทาน"></svg>
 <div id="inv" hidden></div>
 <div id="msg" role="status" aria-live="polite"></div>
-<div id="bar"><button class="b main" id="join">รวม</button><button class="b" id="turn">หมุน 90°</button><button class="b" id="cut">ตัดตัวที่ไม่มีกระแส</button><button class="b" id="tri">แปลง Δ เป็น Y</button><button class="b" id="hue" aria-pressed="false">ระบายสีจุดที่ต่อถึงกัน</button><button class="b" id="sw">กดสวิตช์</button><button class="b" id="own">คิด 1/R เอง</button><button class="b" id="undo">ย้อนกลับ</button><button class="b" id="reset">เริ่มใหม่</button></div></section>
-<aside><h2>ขั้นตอนที่ยุบแล้ว</h2><ol id="log"></ol></aside></main>
+<div id="bar"><button class="b main" id="join">รวม</button><button class="b" id="turn">หมุน 90°</button><button class="b" id="cut">ตัดตัวที่ไม่มีกระแส</button><button class="b" id="tri">แปลง Δ เป็น Y</button><button class="b" id="hue" aria-pressed="false">ระบายสีจุดที่ต่อถึงกัน</button><button class="b" id="sw">กดสวิตช์</button><button class="b" id="own">ตั้งสมการเอง</button><button class="b" id="undo">ย้อนกลับ</button><button class="b" id="reset">เริ่มใหม่</button></div></section>
+<aside><div id="pad" hidden><button class="b" data-p="7">7</button><button class="b" data-p="8">8</button><button class="b" data-p="9">9</button><button class="b" data-p="del">ลบ</button><button class="b" data-p="4">4</button><button class="b" data-p="5">5</button><button class="b" data-p="6">6</button><button class="b" data-p="/">/</button><button class="b" data-p="1">1</button><button class="b" data-p="2">2</button><button class="b" data-p="3">3</button><button class="b" data-p=".">.</button><button class="b" data-p="0">0</button><button class="b main" data-p="ok">ตอบ</button></div><h2>ขั้นตอนที่ยุบแล้ว</h2><ol id="log"></ol></aside></main>
 <script>
 /*ENGINE*/
 // ข้อมูลวงจร: n จุดต่อ, w สายไฟ [จุด,จุด], r ตัวต้านทาน [จุด,จุด,ค่า,x,y,แนว]
@@ -350,7 +352,7 @@ function inv(a,b){const f=ratio(a),g=ratio(b),T=(v,q)=>Math.abs(v-num(v))<1e-9||
 const $=i=>document.getElementById(i),fmt=v=>String(+v.toFixed(2)),KEY='kp-reduce-circuit-2',nv=r=>r.u||fmt(r.v),nq=r=>r.u||fmt(r.v)+' Ω';
 const COL=['#1D4E89','#C2410C','#0F766E','#7C3AAD','#A16207','#BE185D','#4D7C0F','#0369A1'];
 let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-let eq=null,own=true;try{own=localStorage.getItem(KEY+'-own')!=='0'}catch(e){}
+let eq=null,own=true;try{own=localStorage.getItem(KEY+'-eq')!=='0'}catch(e){}
 let li=0,S,hist,log,sel,miss,hue=false,busy=false,drag=null,pop=0,bad=[],won=false;
 const TIP='แตะตัวต้านทาน 2 ตัว หรือลากกรอบคลุม แล้วกดรวม';
 function start(i){li=i;G=LV[i].g;S=load(i);hist=[];log=[];sel=[];miss=0;won=false;busy=false;drag=null;eq=null;const L=LV[i];$('ask').hidden=!L.R;$('q').textContent=L.R?L.ask+' จงหา R':'';$('ans').value='';$('ans').disabled=false;say(L.h||(L.R?'ยุบตัวที่รู้ค่าก่อน แล้วคิดย้อนหา R':TIP));menu();draw()}
@@ -377,10 +379,10 @@ function draw(){const c=clus(S),ids=[...new Set(['A','B',...Object.keys(S.n)].ma
  S.r.forEach(r=>{const b=r.o==='s'?[r.x-HW,r.y-HH,r.x+HW,r.y+HH]:box(r),on=sel.includes(r.id),nw=r.id>=100;
   let t=r.o==='s'?theta(S,r):0;t=((t%360)+360)%360;if(t>90.5&&t<270.5)t-=180;h+=`<g transform="translate(${r.x} ${r.y}) rotate(${t})"><g class="${bad.includes(r.id)?'shake':pop===r.id?'pop':''}"><rect x="${b[0]-r.x}" y="${b[1]-r.y}" width="${b[2]-b[0]}" height="${b[3]-b[1]}" rx="6" fill="${bad.includes(r.id)?'#FCEBE3':on?'#FFE9BD':r.u?'#EFE6FA':nw?'#DDF0ED':'#fff'}" stroke="${bad.includes(r.id)?'#C2410C':on?'#B7791F':nw?'#0F766E':'#24313F'}" stroke-width="${on?5:3.5}"/>`
    +(r.o!=='v'?`<text y="${HH*.4}" text-anchor="middle" font-size="${HH*1.15}" font-weight="700" fill="#24313F">${nq(r)}</text>`:`<text x="30" y="8" font-size="23" font-weight="700" fill="#24313F">${nq(r)}</text>`)+'</g></g>'});
- if(!won&&S.r.length>1)S.r.forEach(r=>{if(sel.includes(r.id))for(const e of['p','q']){const g=knob(r,e),h0=drag&&drag.k==='grip'&&drag.id===r.id&&drag.e===e;h+=`<circle cx="${g.x}" cy="${g.y}" r="${h0?17:14}" fill="#C2410C" stroke="#fff" stroke-width="3"/><path d="M${g.x-6},${g.y+3}a7,7 0 1 1 9,3.5m-4.5,-4l4.5,4l-5,4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`}});
+ if(!won&&!eq&&S.r.length>1)S.r.forEach(r=>{if(sel.includes(r.id))for(const e of['p','q']){const g=knob(r,e),h0=drag&&drag.k==='grip'&&drag.id===r.id&&drag.e===e;h+=`<circle cx="${g.x}" cy="${g.y}" r="${h0?17:14}" fill="#C2410C" stroke="#fff" stroke-width="3"/><path d="M${g.x-6},${g.y+3}a7,7 0 1 1 9,3.5m-4.5,-4l4.5,4l-5,4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`}});
  if(drag&&drag.k==='box'&&drag.on){const x=Math.min(drag.x0,drag.x),y=Math.min(drag.y0,drag.y);h+=`<rect x="${x}" y="${y}" width="${Math.abs(drag.x-drag.x0)}" height="${Math.abs(drag.y-drag.y0)}" fill="#B7791F22" stroke="#B7791F" stroke-width="2.5" stroke-dasharray="8 6"/>`}
  $('s').innerHTML=h;$('name').textContent=`ข้อ ${li+1} ${LV[li].t}`;$('cnt').textContent=`เหลือ ${S.r.length} ตัว รวมผิด ${miss} ครั้ง`;
- $('join').disabled=sel.length!==2||won;$('turn').disabled=won||S.r.length<2;$('tri').hidden=!LV[li].y;$('sw').hidden=LV[li].c!=='sw';$('sw').disabled=won;$('sw').textContent=S.cl?'ยกสวิตช์ขึ้น':'กดสวิตช์ลง';$('tri').disabled=sel.length!==3||won;$('cut').disabled=sel.length!==1||won;$('undo').disabled=!hist.length;$('hue').setAttribute('aria-pressed',hue);$('own').setAttribute('aria-pressed',own);$('bar').hidden=!!eq;$('inv').hidden=!eq;
+ $('join').disabled=sel.length!==2||won;$('turn').disabled=won||S.r.length<2;$('tri').hidden=!LV[li].y;$('sw').hidden=LV[li].c!=='sw';$('sw').disabled=won;$('sw').textContent=S.cl?'ยกสวิตช์ขึ้น':'กดสวิตช์ลง';$('tri').disabled=sel.length!==3||won;$('cut').disabled=sel.length!==1||won;$('undo').disabled=!hist.length;$('hue').setAttribute('aria-pressed',hue);$('own').setAttribute('aria-pressed',own);$('bar').hidden=!!eq;$('inv').hidden=!eq;if(!eq)$('pad').hidden=true;
  $('log').innerHTML=log.length?log.map(l=>`<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join(''):'<li><span>ยังไม่มี</span></li>'}
 const lim=()=>LV[li].y?3:2,ready=n=>n===3?'กดแปลง Δ เป็น Y ได้เลย':n===2?'กดรวมได้เลย':n?'ลากวงกลมสีส้มที่ปลายเพื่อหมุน หรือเลือกอีก 1 ตัวเพื่อรวม':TIP;
 const save=()=>hist.push({S:copy(S),log:[...log],won});
@@ -390,20 +392,38 @@ function finish(){if(S.r.length!==1)return;const r=S.r[0],L=LV[li];won=!L.R;sel=
  done[LV[li].t]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}menu();
  say(`ยุบครบแล้ว ความต้านทานรวมระหว่าง A กับ B เท่ากับ ${fmt(r.v)} Ω`,'good');nextBtn()}
 function nextBtn(){if(li<LV.length-1){const b=document.createElement('button');b.className='b';b.textContent='ข้อต่อไป';b.onclick=()=>start(li+1);$('msg').append(b)}}
-// แถบคิด 1/R ก่อนรวมแบบขนาน
-function openInv(o){eq={o,I:inv(o.a.v,o.b.v),sel:[],st:0};say('ต่อขนาน แตะสองพจน์ทางขวาแล้วกดรวมกัน หรือกรอกค่า R เอง','good');draw();drawInv()}
-function drawInv(no){const I=eq.I,T=eq.st?[I.sum]:I.one,B=(a,x,d)=>`<button class="b main" data-a="${a}" ${d?'disabled':''}>${x}</button>`;
- $('inv').innerHTML=`<p>ส่วนกลับของความต้านทานบวกกัน</p><i>1/R =</i>`+T.map((x,i)=>(i?'<i>+</i>':'')+`<button class="t ${no?'no shake':''}" data-t="${i}" aria-pressed="${eq.sel.includes(i)}">${x}</button>`).join('')+'<hr>'+(eq.st?'':B('j','รวมกัน',eq.sel.length!==2))+B('f','กลับเศษส่วน')+'<button class="b" data-a="x">ยกเลิก</button><form><label>R = <input inputmode="decimal" autocomplete="off" aria-label="ค่า R หน่วยโอห์ม"> Ω</label><button class="b">ตอบ</button></form>'}
-function badInv(m){miss++;eq.sel=[];say(m,'bad');draw();drawInv(true)}
-function doneInv(){const{o,I}=eq;eq=null;const s=[I.one.join(' + '),...(I.two?[I.two.join(' + ')]:[]),I.sum];run(o,`1/R = ${s.join(' = ')}<br>R ${I.flip?'= '+I.flip+' ':''}${eqv(I.v)}`)}
-$('inv').onclick=e=>{const b=e.target.closest('button');if(!b||!eq)return;const{o,I}=eq;if(b.dataset.t){const i=+b.dataset.t;eq.sel=eq.sel.includes(i)?eq.sel.filter(z=>z!==i):[...eq.sel,i];return drawInv()}
+// แถบสมการ เลือกอนุกรมหรือขนาน เติมค่าลงสมการ แล้วเติม R รวม
+const RT='R<sub>รวม</sub>';
+function openInv(o){eq={o,I:inv(o.a.v,o.b.v),st:0,v:[],buf:'',sel:[],t:0};say('สองตัวนี้ต่อกันแบบไหน เลือกสมการที่ใช้');draw();drawInv()}
+function drawInv(no){const{o,I,v,st,sel:Q}=eq,n=v.length,S1=o.k==='s',B=(a,x,d)=>`<button class="b main" data-a="${a}" ${d?'disabled':''}>${x}</button>`,X='<button class="b" data-a="x">ยกเลิก</button>';$('pad').hidden=!st;
+ const slot=i=>`<span class="sl ${i===n?'on':''} ${no==='v'&&i===n?'no shake':''}">${i<n?num(v[i]):i===n?eq.buf:''}</span>`;
+ if(!st){$('inv').innerHTML=`<button class="k ${no==='s'?'no shake':''}" data-k="s"><small>อนุกรม</small>${RT} = R₁ + R₂</button><button class="k ${no==='p'?'no shake':''}" data-k="p"><small>ขนาน</small>1/${RT} = 1/R₁ + 1/R₂</button>${X}`;return}
+ let h=`<p>${S1?'อนุกรม':'ขนาน'} ${n<2?'เติมค่าของตัวต้านทานที่เลือกลงในสมการ':'หา R รวม แล้วเติมให้ถูก'}</p>`;
+ if(S1)h+=`<i>${RT} =</i>${slot(0)}<i>+</i>${slot(1)}`;
+ else if(n<2)h+=`<i>1/${RT} =</i><i>1/</i>${slot(0)}<i>+ 1/</i>${slot(1)}`;
+ else if(eq.t===2)h+=`<i>${RT} = ${I.flip||I.n[3]+'/1'}</i>`;
+ else h+=`<i>1/${RT} =</i>`+(eq.t?[I.sum]:I.one).map((x,i)=>(i?'<i>+</i>':'')+`<button class="t ${no==='t'?'no shake':''}" data-t="${i}" aria-pressed="${Q.includes(i)}">${x}</button>`).join('');
+ h+=`<hr><i>${RT} =</i>${slot(2)}<i>Ω</i>`;if(!S1&&n===2&&eq.t<2)h+=(eq.t?'':B('j','รวมกัน',Q.length!==2))+B('f','กลับเศษส่วน');$('inv').innerHTML=h+X}
+function badInv(m,no){miss++;eq.sel=[];eq.buf='';say(m,'bad');draw();drawInv(no)}
+function kindInv(k){const{o}=eq;if(k!==o.k)return badInv(k==='s'?'ไม่ใช่อนุกรม ปลายทั้งสองข้างของสองตัวนี้ต่อร่วมกัน กระแสจึงแยกไหล':'ไม่ใช่ขนาน สองตัวนี้ต่อร่วมกันแค่ปลายเดียว กระแสจึงไหลผ่านทั้งสองตัวเท่ากัน',k);
+ if(o.r.u){eq=null;$('pad').hidden=true;return run(o)}eq.st=1;say('เลือกถูกแล้ว ดูค่าที่ตัวต้านทานในรูป แล้วเติมทีละช่อง','good');drawInv()}
+function doneInv(){const{o,I}=eq;eq=null;$('pad').hidden=true;const s=[I.one.join(' + '),...(I.two?[I.two.join(' + ')]:[]),I.sum];run(o,o.k==='s'?`${RT} = ${num(o.a.v)} + ${num(o.b.v)} ${eqv(o.r.v)}`:`1/${RT} = ${s.join(' = ')}<br>${RT} ${I.flip?'= '+I.flip+' ':''}${eqv(I.v)}`)}
+function ansInv(){const{o,I,v}=eq,a=o.a.v,b=o.b.v,q=eq.buf.split('/').map(z=>z===''?NaN:Number(z)),x=q.length===2?q[0]/q[1]:q.length===1?q[0]:NaN,is=(v,x0=x)=>Math.abs(x0-v)<=Math.max(.0051,.004*v);
+ if(!(x>0&&x<1e6))return say('กรอกตัวเลขที่มากกว่าศูนย์ก่อน','bad');
+ if(v.length<2){const L=v.length?[v[0]===a?b:a]:[a,b],g=L.find(z=>is(z));if(g===undefined)return badInv(v.length&&is(v[0])?`ค่านี้เติมไปแล้ว ช่องนี้เป็นของอีกตัวหนึ่ง`:'ไม่ตรงกับตัวต้านทานที่เลือก ดูค่าของสองตัวที่เป็นสีเหลือง','v');v.push(g);eq.buf='';
+  if(v.length===2){if(v[0]!==a)I.one.reverse(),I.two&&I.two.reverse();say(o.k==='s'?'ตั้งสมการถูกแล้ว บวกกันแล้วเติม R รวม':'ตั้งสมการถูกแล้ว แตะสองพจน์แล้วกดรวมกัน หรือคิดเองแล้วเติม R รวม','good')}else say('ถูกต้อง เติมอีกตัว','good');return drawInv()}
+ if(is(o.r.v))return doneInv();const lo=Math.min(a,b),pv=a*b/(a+b);
+ if(o.k==='s')return badInv(is(pv)?'ยังไม่ถูก ค่านี้คิดแบบขนาน คู่นี้ต่ออนุกรม บวกกันตรง ๆ':'ยังไม่ถูก ต่ออนุกรมให้บวกกันตรง ๆ','v');
+ badInv(is(a+b)?'ยังไม่ถูก บวกกันตรง ๆ ใช้กับการต่ออนุกรม คู่นี้ต่อขนาน':Math.abs(x-1/I.v)<=.004/I.v+.0051?'ยังไม่ถูก ค่านี้คือ 1/R รวม ต้องกลับเศษส่วนอีกครั้ง':x>=lo?`ยังไม่ถูก ต่อขนานแล้ว R รวมต้องน้อยกว่าตัวที่น้อยที่สุด คือ ${num(lo)} Ω`:'ยังไม่ถูก ลองแตะพจน์ในสมการแล้วทำทีละขั้น','v')}
+function keyInv(k){if(!eq||!eq.st)return;if(k==='ok')return ansInv();if(k==='del')eq.buf=eq.buf.slice(0,-1);else if(eq.buf.length<8&&!(k==='/'&&(!eq.buf||eq.buf.includes('/')))&&!(k==='.'&&eq.buf.split('/').pop().includes('.')))eq.buf+=k;drawInv()}
+$('pad').onclick=e=>{const b=e.target.closest('button');if(b)keyInv(b.dataset.p)};
+document.addEventListener('keydown',e=>{if(!eq||!eq.st||e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT')return;const k=e.key==='Enter'?'ok':e.key==='Backspace'?'del':e.key===','?'.':/^[0-9./]$/.test(e.key)?e.key:'';if(k){e.preventDefault();keyInv(k)}});
+$('inv').onclick=e=>{const b=e.target.closest('button');if(!b||!eq)return;const{o,I}=eq;if(b.dataset.k)return kindInv(b.dataset.k);if(b.dataset.t){const i=+b.dataset.t;eq.sel=eq.sel.includes(i)?eq.sel.filter(z=>z!==i):[...eq.sel,i];return drawInv()}
  const a=b.dataset.a;if(a==='x'){eq=null;say(ready(sel.length));return draw()}
- if(a==='j'&&eq.sel.length===2){eq.st=1;eq.sel=[];say(I.two?`ทำตัวส่วนให้เท่ากัน ${I.two.join(' + ')} = ${I.sum} ตอนนี้ยังเป็น 1/R`:`${I.one.join(' + ')} = ${I.sum} ตอนนี้ยังเป็น 1/R`,'good');return drawInv()}
- if(a==='f')return eq.st?doneInv():badInv(`ยังกลับไม่ได้ ถ้ากลับทีละพจน์จะได้ ${num(o.a.v)} + ${num(o.b.v)} ซึ่งเป็นการบวกแบบอนุกรม ต้องรวมให้เหลือพจน์เดียวก่อน`)};
-$('inv').onsubmit=e=>{e.preventDefault();if(!eq)return;const{o,I}=eq,q=e.target.querySelector('input').value.trim().replace(',','.').split('/').map(Number),x=q.length===2?q[0]/q[1]:q.length===1?q[0]:NaN,is=v=>Math.abs(x-v)<=Math.max(.0051,.004*v);if(!(x>0&&x<1e6))return say('กรอกค่า R เป็นตัวเลขที่มากกว่าศูนย์','bad');
- if(is(I.v))return doneInv();const lo=Math.min(o.a.v,o.b.v);badInv(is(o.a.v+o.b.v)?'ยังไม่ถูก บวกกันตรง ๆ ใช้กับการต่ออนุกรม คู่นี้ต่อขนาน':Math.abs(x-1/I.v)<=.004/I.v+.0051?'ยังไม่ถูก ค่านี้คือ 1/R ต้องกลับเศษส่วนอีกครั้ง':x>=lo?`ยังไม่ถูก ต่อขนานแล้ว R ต้องน้อยกว่าตัวที่น้อยที่สุด คือ ${num(lo)} Ω`:'ยังไม่ถูก ลองทำทีละขั้นจากสมการด้านบน')};
-$('own').onclick=()=>{own=!own;try{localStorage.setItem(KEY+'-own',own?'1':'0')}catch(e){}say(own?'ต่อขนาน จะให้คิด 1/R เองก่อนรวม':'ต่อขนาน แอปคิดค่าให้เลย');draw()};
-function doJoin(){if(busy||eq||sel.length!==2)return;const[a,b]=sel,o=join(S,a,b);if(o.fail)return fail([a,b],'รวมไม่ได้ '+o.fail);if(own&&o.k==='p'&&!o.r.u)return openInv(o);run(o)}
+ if(a==='j'&&eq.sel.length===2){eq.t=1;eq.sel=[];say(I.two?`ทำตัวส่วนให้เท่ากัน ${I.two.join(' + ')} = ${I.sum} ตอนนี้ยังเป็น 1/R รวม`:`${I.one.join(' + ')} = ${I.sum} ตอนนี้ยังเป็น 1/R รวม`,'good');return drawInv()}
+ if(a==='f'){if(!eq.t)return badInv(`ยังกลับไม่ได้ ถ้ากลับทีละพจน์จะได้ ${num(o.a.v)} + ${num(o.b.v)} ซึ่งเป็นการบวกแบบอนุกรม ต้องรวมให้เหลือพจน์เดียวก่อน`,'t');eq.t=2;eq.sel=[];say('กลับเศษส่วนแล้ว คิดเลขแล้วเติม R รวม','good');drawInv()}};
+$('own').onclick=()=>{own=!own;try{localStorage.setItem(KEY+'-eq',own?'1':'0')}catch(e){}say(own?'กดรวมแล้วต้องเลือกสมการและเติม R รวมเอง':'กดรวมแล้วแอปคิดค่าให้เลย');draw()};
+function doJoin(){if(busy||eq||sel.length!==2)return;const[a,b]=sel,o=join(S,a,b);if(o.fail)return fail([a,b],'รวมไม่ได้ '+o.fail);if(own)return openInv(o);run(o)}
 function run(o,how){const a=o.a.id,b=o.b.id;
  save();busy=true;const A=S.r.find(r=>r.id===a),B=S.r.find(r=>r.id===b),p=[A.x,A.y,B.x,B.y],T=matchMedia('(prefers-reduced-motion:reduce)').matches?1:280,t0=performance.now(),st=S;
  const x=nv(o.a),y=nv(o.b),v=nv(o.r),xq=nq(o.a),yq=nq(o.b),vq=nq(o.r);
