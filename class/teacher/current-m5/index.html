@@ -116,18 +116,31 @@ dialog .tb{justify-content:flex-end;margin-top:18px}
 @media(max-width:860px){.lh{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){.lh,.bar{padding-inline:14px}.lh .tb>*{flex:1}.lh .tb .btn{order:-1;flex:1 0 100%}}
 .gn li button{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+/* หน้าไฟฟ้ากระแส: เรียงตามหัวข้อสอน กดชื่อเข้าข้อแรก กดหมวดเข้าหมวดนั้น */
+.tp{padding-bottom:32px}.tp h2{margin-bottom:12px;font:700 26px/1.4 var(--font)}.tp ol{list-style:none;display:grid;gap:14px}
+.tp li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:center;gap:12px 24px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mn{display:grid;grid-template-columns:180px minmax(0,1fr);align-items:center;gap:18px;min-height:112px;align-self:stretch}.mn:only-child{grid-column:1/-1}.mn .pic{align-self:stretch;background:#0d1020 center/cover}
+.mn .tx{padding:12px 0}.mn strong{display:block;font:700 24px/1.4 var(--font)}.mn:hover strong{color:var(--link)}.mn em{color:var(--ink2)}.mn:focus-visible{outline-offset:-4px;border-radius:12px}
+.ch{display:flex;flex-wrap:wrap;gap:8px;padding:14px 18px 14px 0}.ch a{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border-radius:980px;background:#f0f0f3;font-weight:600;white-space:nowrap}.ch a:hover{background:#e4e4e9}.ch small{color:var(--ink2);font-size:14px;font-weight:400}
+@media(max-width:900px){.tp li{grid-template-columns:minmax(0,1fr);gap:0}.ch{padding:14px}.mn{padding-right:14px}}@media(max-width:560px){.mn{grid-template-columns:104px minmax(0,1fr);gap:14px}.mn strong{font-size:21px}}
 </style>
 </head>
 <body>
 <header class="wrap top"><script src="/nav.js"></script><a class="brand" href="/"><span class="mark" aria-hidden="true">KP</span>KP Science</a><a href="/class/">ห้องเรียน</a></header>
 <main class="wrap">
   <a class="back" href="/class/teacher/"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg>เลือกวิชา</a>
-  <div class="hd h2"><h1>ไฟฟ้ากระแส ม.5</h1><p>เลือกแอปฝึกที่จะเปิด</p></div>
-  <ul class="subs">
-    <li><a href="/class/teacher/current-m5/reduce/"><span class="pic" style="background-image:url(/class/teacher/current-m5/reduce.svg)"></span><span class="tx"><strong>ยุบวงจร</strong><em>หาความต้านทานรวม เลือกสองตัวแล้วกดรวมจนเหลือตัวเดียว <span class="nb">102 ข้อ</span></em></span></a></li>
-    <li><a href="/class/teacher/current-m5/ohm/"><span class="pic" style="background-image:url(/class/teacher/current-m5/ohm.svg)"></span><span class="tx"><strong>กฎของโอห์ม</strong><em>หา ΔV I R ในวงจร เลือกสมการแล้วแตะแทนค่า <span class="nb">37 ข้อ</span></em></span></a></li>
-    <li><a href="/class/teacher/current-m5/kirchhoff/"><span class="pic" style="background-image:url(/class/teacher/current-m5/kirchhoff.svg)"></span><span class="tx"><strong>แบตเตอรี่ KCL และ KVL</strong><em>ต่อแบตเตอรี่ ตั้งสมการ แล้วแตะพจน์เพื่อแก้หาคำตอบ <span class="nb">49 ข้อ</span></em></span></a></li>
-  </ul>
+  <div class="hd h2"><h1>ไฟฟ้ากระแส ม.5</h1><p>เรียงตามลำดับที่สอน กดหมวดเพื่อเข้าเรื่องนั้นได้เลย</p></div>
+  <section class="tp"><h2>14.2 กระแสกับความต่างศักย์</h2>
+  <ol start="1">
+    <li><a class="mn" href="/class/teacher/current-m5/ohm/#1"><span class="pic" style="background-image:url(/class/teacher/current-m5/ohm1.svg)"></span><span class="tx"><strong>1. กฎของโอห์ม</strong><em>ตัวต้านทานตัวเดียว หา ΔV I R <span class="nb">4 ข้อ</span></em></span></a></li>
+    <li><a class="mn" href="/class/teacher/current-m5/reduce/#1"><span class="pic" style="background-image:url(/class/teacher/current-m5/reduce.svg)"></span><span class="tx"><strong>2. ยุบวงจร</strong><em>หาความต้านทานรวม เลือกอนุกรมหรือขนาน <span class="nb">102 ข้อ</span></em></span></a><span class="ch"><a href="/class/teacher/current-m5/reduce/#1">พื้นฐาน <small>7</small></a><a href="/class/teacher/current-m5/reduce/#8">ผสม <small>24</small></a><a href="/class/teacher/current-m5/reduce/#32">ขั้นบันได <small>5</small></a><a href="/class/teacher/current-m5/reduce/#37">จัดรูปใหม่ <small>18</small></a><a href="/class/teacher/current-m5/reduce/#55">สวิตช์และเครื่องวัด <small>11</small></a><a href="/class/teacher/current-m5/reduce/#66">บริดจ์สมดุล <small>8</small></a><a href="/class/teacher/current-m5/reduce/#74">บริดจ์ไม่สมดุล <small>7</small></a><a href="/class/teacher/current-m5/reduce/#81">วงจรสมมาตร <small>9</small></a><a href="/class/teacher/current-m5/reduce/#90">ย้อนหา R <small>13</small></a></span></li>
+    <li><a class="mn" href="/class/teacher/current-m5/ohm/#5"><span class="pic" style="background-image:url(/class/teacher/current-m5/ohm.svg)"></span><span class="tx"><strong>3. กฎของโอห์มในวงจร</strong><em>หา ΔV I R ของตัวต้านทานทุกตัว <span class="nb">33 ข้อ</span></em></span></a><span class="ch"><a href="/class/teacher/current-m5/ohm/#5">อนุกรม <small>7</small></a><a href="/class/teacher/current-m5/ohm/#12">ขนาน <small>7</small></a><a href="/class/teacher/current-m5/ohm/#19">ผสม <small>11</small></a><a href="/class/teacher/current-m5/ohm/#30">ย้อนหา <small>8</small></a></span></li>
+  </ol></section>
+  <section class="tp"><h2>14.4 การวิเคราะห์วงจร</h2>
+  <ol start="4">
+    <li><a class="mn" href="/class/teacher/current-m5/kirchhoff/#1"><span class="pic" style="background-image:url(/class/teacher/current-m5/cell.svg)"></span><span class="tx"><strong>4. ต่อแบตเตอรี่</strong><em>หาอีเอ็มเอฟรวม กระแส และความต่างศักย์ระหว่างขั้ว <span class="nb">12 ข้อ</span></em></span></a></li>
+    <li><a class="mn" href="/class/teacher/current-m5/kirchhoff/#13"><span class="pic" style="background-image:url(/class/teacher/current-m5/kirchhoff.svg)"></span><span class="tx"><strong>5. กฎของเคียร์ชฮอฟฟ์</strong><em>ตั้งสมการที่จุดต่อและรอบวง แล้วแก้หากระแส <span class="nb">37 ข้อ</span></em></span></a><span class="ch"><a href="/class/teacher/current-m5/kirchhoff/#13">กฎของจุดต่อ KCL <small>12</small></a><a href="/class/teacher/current-m5/kirchhoff/#25">กฎของวง KVL วงเดียว <small>14</small></a><a href="/class/teacher/current-m5/kirchhoff/#39">KCL กับ KVL สองวง <small>11</small></a></span></li>
+  </ol></section>
 </main>
 <footer><div class="wrap">© KP Science</div></footer>
 <script>if('serviceWorker' in navigator) navigator.serviceWorker.register('/class/sw.js',{scope:'/class/'}).catch(()=>{});</script>

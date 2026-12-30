@@ -498,5 +498,6 @@ sv.onpointerup=e=>{const d=drag;if(!d||e.pointerId!==d.pid)return;drag=null;cons
    if(!isT(d.id)&&w.length===2&&!S.r.some(r=>r.p===d.id||r.q===d.id)&&!w.some(q=>S.v[q[0]+' '+q[1]])&&dist([n.x,n.y],o.map(q=>[S.n[q].x,S.n[q].y])).d<9){delete S.n[d.id];S.w=S.w.filter(q=>!q.includes(d.id));S.w.push(o);tidy(S)}}}
  draw()};
 sv.onpointercancel=()=>{if(drag&&drag.on&&drag.k!=='box')revert(drag);drag=null;draw()};
-start(0);
+// ลิงก์จากหน้าครูระบุข้อเริ่มได้ เช่น #8
+start(Math.min(LV.length,Math.max(1,parseInt(location.hash.slice(1))||1))-1);
 </script></body></html>
