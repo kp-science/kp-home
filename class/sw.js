@@ -1,7 +1,7 @@
 /* ห้องเรียน: เปิดบทเรียนที่เคยโหลดแล้วต่อได้ตอนเน็ตหลุด · ดึงของใหม่จากเน็ตก่อนเสมอ ช้าเกิน 5 วินาทีหรือไม่มีเน็ตจึงใช้ที่เก็บไว้ */
 const C='kp-class-v1';
 /* เก็บหน้าไว้ตั้งแต่เปิดครั้งแรก ไม่ต้องรอเปิดรอบสอง */
-self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(C).then(c=>c.addAll(['/nav.js','/class/','/class/astro-m1/','/class/astro-m1/webb.jpg','/class/astro-m1/universe/lesson/']))); });
+self.addEventListener('install',e=>{ self.skipWaiting(); e.waitUntil(caches.open(C).then(c=>c.addAll(['/nav.js','/class/','/class/astro-m1/','/class/astro-m1/webb.jpg','/class/astro-m1/sun.jpg','/class/astro-m1/universe/lesson/','/class/astro-m1/stars/lesson/']))); });
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('kp-class-')&&x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
   const u=new URL(e.request.url);

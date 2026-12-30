@@ -59,6 +59,10 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .two{display:flex;flex-wrap:wrap;gap:12px}
 .alt,.alt:hover{background:#fff;color:var(--ink)}
 .on .btn:focus-visible{outline-color:#fff}
+.old{display:grid;grid-template-columns:84px 32px minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:14px 4px}
+.th{width:84px;height:60px;border-radius:8px;background:#0d1020 center/cover}
+.old .btn{min-height:44px;padding:0 18px;font-size:16px;background:#f0f0f3;color:var(--ink)}.old .btn:hover{background:#e4e4e9}
+.rmd{grid-template-columns:minmax(0,1fr)}.rmd .nb{margin-right:14px}
 .cr{margin-top:8px;color:var(--ink2);font-size:13px}
 .how{padding-block:clamp(40px,5vw,72px)}
 .how h2{margin-bottom:14px;font:700 clamp(26px,3vw,34px)/1.35 var(--font)}
@@ -79,7 +83,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .st.on{display:inline;min-height:0;background:#dff3e4;color:#0b5a26}
 .er{grid-column:1/-1;color:#b3261e;font-size:15px}.er:empty{display:none}
 @media(max-width:860px){.tr{grid-template-columns:minmax(0,1fr) auto}.tr .tb{grid-column:1/-1}}
-@media(max-width:700px){.list .on{grid-template-columns:32px minmax(0,1fr);padding:20px 18px}.on .two{grid-column:1/-1}.ph{inset:0}.ph::after{background:rgba(13,16,32,.72)}.off{grid-template-columns:44px minmax(0,1fr)}.how ol{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.list .on{grid-template-columns:32px minmax(0,1fr);padding:20px 18px}.on .two{grid-column:1/-1}.ph{inset:0}.ph::after{background:rgba(13,16,32,.72)}.off{grid-template-columns:44px minmax(0,1fr)}.old{grid-template-columns:64px 26px minmax(0,1fr)}.th{width:64px;height:48px}.old .two{grid-column:1/-1}.off.rmd{grid-template-columns:minmax(0,1fr)}.rmd .nb{display:block}.how ol{grid-template-columns:minmax(0,1fr)}}
 footer{padding:22px 0 32px;background:var(--bg);color:var(--ink2);font-size:13px}
 @media(max-width:640px){.wrap{padding-inline:16px}.top{gap:14px}}
 footer .tc{display:inline-block;margin-left:14px;padding:10px 0}
@@ -92,17 +96,15 @@ footer .tc:hover{text-decoration:underline}
   <a class="back" href="/class/"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 6 10l6 6"/></svg>ห้องเรียน</a>
   <div class="hd h2"><h1>ดาราศาสตร์ ม.1</h1><p>เลือกเรื่องที่จะเรียนวันนี้</p></div>
   <ol class="list">
-    <li class="off"><b>1</b><div class="nm"><h2>ดาราศาสตร์กับมนุษย์</h2><em>ยังไม่เปิด</em></div></li>
-    <li class="off"><b>2</b><div class="nm"><h2>กลุ่มดาวบนท้องฟ้า</h2><em>ยังไม่เปิด</em></div></li>
-    <li class="off"><b>3</b><div class="nm"><h2>การบอกตำแหน่งวัตถุท้องฟ้า</h2><em>ยังไม่เปิด</em></div></li>
-    <li class="on"><div class="ph" style="background-image:url(/class/astro-m1/webb.jpg)"></div><b>4</b><div class="nm"><h2>กำเนิดเอกภพ</h2><em>8 หน้า เรียน 2 คาบ</em></div><div class="two"><a class="btn" href="/class/astro-m1/universe/lesson/" aria-label="เรียนในห้อง เรื่องกำเนิดเอกภพ">เรียนในห้อง</a><a class="btn alt" href="/class/astro-m1/universe/self/" aria-label="เรียนเอง เรื่องกำเนิดเอกภพ">เรียนเอง</a></div></li>
-    <li class="off"><b>5</b><div class="nm"><h2>ดาวฤกษ์และดวงอาทิตย์</h2><em>ยังไม่เปิด</em></div></li>
+    <li class="on"><div class="ph" style="background-image:url(/class/astro-m1/sun.jpg)"></div><b>5</b><div class="nm"><h2>ดาวฤกษ์และดวงอาทิตย์</h2><em>5 หน้า</em></div><div class="two"><a class="btn" href="/class/astro-m1/stars/lesson/" aria-label="เรียนในห้อง เรื่องดาวฤกษ์และดวงอาทิตย์">เรียนในห้อง</a><a class="btn alt" href="/class/astro-m1/stars/self/" aria-label="เรียนเอง เรื่องดาวฤกษ์และดวงอาทิตย์">เรียนเอง</a></div></li>
+    <li class="old"><span class="th" style="background-image:url(/class/astro-m1/webb.jpg)"></span><b>4</b><div class="nm"><h2>กำเนิดเอกภพ</h2><em>เรียนแล้ว เข้าทบทวนได้</em></div><div class="two"><a class="btn" href="/class/astro-m1/universe/lesson/" aria-label="เรียนในห้อง เรื่องกำเนิดเอกภพ">เรียนในห้อง</a><a class="btn alt" href="/class/astro-m1/universe/self/" aria-label="เรียนเอง เรื่องกำเนิดเอกภพ">เรียนเอง</a></div></li>
     <li class="off"><b>6</b><div class="nm"><h2>ระบบสุริยะ</h2><em>ยังไม่เปิด</em></div></li>
     <li class="off"><b>7</b><div class="nm"><h2>โลกหมุนและโคจร</h2><em>ยังไม่เปิด</em></div></li>
     <li class="off"><b>8</b><div class="nm"><h2>ดวงจันทร์และปรากฏการณ์</h2><em>ยังไม่เปิด</em></div></li>
-    <li class="off"><b>9</b><div class="nm"><h2>เทคโนโลยีอวกาศ</h2><em>ยังไม่เปิด</em></div></li>
+    <li class="off"><b>9</b><div class="nm"><h2>น้ำขึ้นน้ำลง เทคโนโลยีอวกาศ และทบทวน</h2><em>ยังไม่เปิด</em></div></li>
+    <li class="off rmd"><div class="nm"><h2>หน่วย 1–3 เรียนในห้องแล้ว</h2><em><span class=nb>ดาราศาสตร์กับมนุษย์</span> <span class=nb>กลุ่มดาวบนท้องฟ้า</span> <span class=nb>การบอกตำแหน่งวัตถุท้องฟ้า</span></em></div></li>
   </ol>
-  <p class="cr">ภาพ NASA, ESA, CSA, STScI</p>
+  <p class="cr">ภาพ NASA/SDO และ ภาพ NASA, ESA, CSA, STScI</p>
   <section class="how"><h2>ก่อนเริ่มเรียน</h2>
     <ol><li><b>เรียนในห้องใช้รหัส 5 ตัว</b><br>ดูจากจอหน้าห้อง <span class="nb">แล้วใส่ชั้น ห้อง เลขที่</span></li><li><b>เรียนเองเข้าได้ตอนครูเปิดคอร์ส</b><br><span class="nb">ล็อกอินด้วย Google</span> <span class="nb">ไม่ต้องใช้รหัส</span></li><li><b>ใช้เครื่องเดิมทุกครั้ง</b><br><span class="nb">งานเก็บไว้ในเครื่องที่ใช้</span> <span class="nb">ถ้าเปลี่ยนเครื่อง</span> <span class="nb">งานเดิมจะไม่ตามไป</span></li><li><b>เน็ตหลุดก็ทำต่อได้</b><br><span class="nb">เปิดบทเรียนตอนมีเน็ตสักครั้งก่อน</span> <span class="nb">อย่าใช้โหมดส่วนตัว</span></li></ol>
     <p class="next"><a href="/drill/m-ton/astronomy/">ฝึกโจทย์ดาราศาสตร์ ม.ต้น</a></p>

@@ -59,6 +59,10 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .two{display:flex;flex-wrap:wrap;gap:12px}
 .alt,.alt:hover{background:#fff;color:var(--ink)}
 .on .btn:focus-visible{outline-color:#fff}
+.old{display:grid;grid-template-columns:84px 32px minmax(0,1fr) auto;align-items:center;gap:8px 12px;padding:14px 4px}
+.th{width:84px;height:60px;border-radius:8px;background:#0d1020 center/cover}
+.old .btn{min-height:44px;padding:0 18px;font-size:16px;background:#f0f0f3;color:var(--ink)}.old .btn:hover{background:#e4e4e9}
+.rmd{grid-template-columns:minmax(0,1fr)}.rmd .nb{margin-right:14px}
 .cr{margin-top:8px;color:var(--ink2);font-size:13px}
 .how{padding-block:clamp(40px,5vw,72px)}
 .how h2{margin-bottom:14px;font:700 clamp(26px,3vw,34px)/1.35 var(--font)}
@@ -79,7 +83,7 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
 .st.on{display:inline;min-height:0;background:#dff3e4;color:#0b5a26}
 .er{grid-column:1/-1;color:#b3261e;font-size:15px}.er:empty{display:none}
 @media(max-width:860px){.tr{grid-template-columns:minmax(0,1fr) auto}.tr .tb{grid-column:1/-1}}
-@media(max-width:700px){.list .on{grid-template-columns:32px minmax(0,1fr);padding:20px 18px}.on .two{grid-column:1/-1}.ph{inset:0}.ph::after{background:rgba(13,16,32,.72)}.off{grid-template-columns:44px minmax(0,1fr)}.how ol{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.list .on{grid-template-columns:32px minmax(0,1fr);padding:20px 18px}.on .two{grid-column:1/-1}.ph{inset:0}.ph::after{background:rgba(13,16,32,.72)}.off{grid-template-columns:44px minmax(0,1fr)}.old{grid-template-columns:64px 26px minmax(0,1fr)}.th{width:64px;height:48px}.old .two{grid-column:1/-1}.off.rmd{grid-template-columns:minmax(0,1fr)}.rmd .nb{display:block}.how ol{grid-template-columns:minmax(0,1fr)}}
 footer{padding:22px 0 32px;background:var(--bg);color:var(--ink2);font-size:13px}
 @media(max-width:640px){.wrap{padding-inline:16px}.top{gap:14px}}
 footer .tc{display:inline-block;margin-left:14px;padding:10px 0}
@@ -91,7 +95,7 @@ footer .tc:hover{text-decoration:underline}
 <main class="wrap">
   <div class="hd"><h1>ห้องเรียน</h1><p>เลือกวิชาที่จะเรียน</p></div>
   <ul class="subs">
-    <li><a href="/class/astro-m1/"><span class="pic" style="background-image:url(/class/astro-m1/webb.jpg)"></span><span class="tx"><strong>ดาราศาสตร์ ม.1</strong><em>9 หน่วย <span class="nb">เปิดแล้ว 1 เรื่อง</span></em></span></a></li>
+    <li><a href="/class/astro-m1/"><span class="pic" style="background-image:url(/class/astro-m1/webb.jpg)"></span><span class="tx"><strong>ดาราศาสตร์ ม.1</strong><em>9 หน่วย <span class="nb">เปิดแล้ว 2 เรื่อง</span></em></span></a></li>
   </ul>
 </main>
 <footer><div class="wrap">© KP Science <a class="tc" href="/class/teacher/">สำหรับครู</a></div></footer>
