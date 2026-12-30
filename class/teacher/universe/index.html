@@ -1009,7 +1009,7 @@ async function who(u){ const me=++seq; user=u; if(!fb()){ if(!yes) to('off'); re
  if(yes&&c&&c.uid!==u.uid) lock('wait'); if(!yes) to('wait');
  try{ const s=await lim(doc().get({source:'server'}),15000); if(me!==seq) return; let o=s.exists?s.data():null; if(!o){ o=await old()||await packed(); if(me!==seq) return; if(o) await lim(doc().set({say:o.say,clips:o.clips,at:Date.now()}),15000); }
   if(!o){ if(!yes&&window.TENC) return to('key'); if(!yes){ apply(null); yes=true; edit('ยังไม่มีบทครูบนเว็บ พิมพ์เอง หรือเลือกไฟล์ครูจากเครื่องให้เติมให้ แล้วกดบันทึก'); } return; }
-  if(dirty) return; apply(o); keep(); if(!yes){ yes=true; begin(); } else if(!BK.S()&&$('#sm7')) BK.leave(); else if(!BK.S()&&$('#nr')&&!$('.dlg')&&!$('#gr').value&&!$('#cl').value) BK.leave(); }
+  if(await fresh(o)){ if(me!==seq) return; lim(doc().set({say:o.say,at:Date.now()},{merge:true}),15000).catch(()=>{}); } if(me!==seq||dirty) return; apply(o); keep(); if(!yes){ yes=true; begin(); } else if(!BK.S()&&$('#sm7')) BK.leave(); else if(!BK.S()&&$('#nr')&&!$('.dlg')&&!$('#gr').value&&!$('#cl').value) BK.leave(); }
  catch(e){ if(me!==seq) return; if(e&&e.code==='permission-denied') return yes?lock('deny'):to('deny'); if(!yes) to('off'); } }
 /* ย้ายจากไฟล์ครูที่เคยนำเข้าแบบเดิม ทำครั้งแรกครั้งเดียว ไฟล์เดิมไม่ถูกลบ */
 function parse(h){ const v=/window\.VIMEO=(\{[^}]*\})/.exec(h),s=[...h.matchAll(/\n say:'([^'\n]*)'/g)].map(m=>m[1]); if(!v||s.length!==D9.pages.length) return null; const o={say:{},clips:JSON.parse(v[1])}; D9.pages.forEach((p,i)=>o.say[p.id]=s[i]); return o; }
@@ -1019,6 +1019,8 @@ async function old(){ const c=col('class_private'),m=(await lim(c.doc(ID).get({s
 const kd=()=>col('class_private').doc('teacher-key'),b64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 async function dec(k){ const z=b64(window.TENC),q=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']); return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:z.slice(0,12),additionalData:new TextEncoder().encode(ID)},q,z.slice(12)))); }
 async function packed(){ if(!window.TENC) return null; const d=(await lim(kd().get({source:'server'}),15000)).data(); if(!d||!d.k) return null; try{ return await dec(d.k); }catch(e){ return null; } }
+/* หน้าที่เพิ่มทีหลังหรือบทที่ครูไม่เคยแก้ (ตรงกับบทเดิมทุกตัว) เติมบทใหม่ให้เอง · บทที่ครูแก้หรือลบไว้ไม่แตะ */
+async function fresh(o){ const say=o.say||(o.say={}); if(!window.TENC) return false; let z=null; try{ z=await packed(); }catch(e){} if(!z) return false; let n=0; for(const p of D9.pages) if(z.say[p.id]&&say[p.id]!==z.say[p.id]&&(say[p.id]===undefined||((z.was||{})[p.id]||[]).includes(say[p.id]))){ say[p.id]=z.say[p.id]; n++; } return n>0; }
 async function setkey(){ const say=t=>{ const e=$('#er'); if(e) e.textContent=t; },k=$('#ky').value.trim(),b=$('#ks'); let o=null; b.disabled=true; say('กำลังตรวจกุญแจ'); try{ if(/^[\w-]{43}$/.test(k)) o=await dec(k); }catch(e){} if(!o){ b.disabled=false; return say('กุญแจไม่ถูก คัดลอกมาใหม่ทั้งบรรทัดแล้วลองอีกครั้ง'); }
  try{ await lim(kd().set({k,at:Date.now()}),15000); }catch(e){ b.disabled=false; return say('บันทึกกุญแจไม่สำเร็จ เช็กเน็ตแล้วลองอีกครั้ง'); } who(user); }
 /* ---------- ทางเข้า ---------- */
