@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ต่อแบตเตอรี่และกฎของเคียร์ชฮอฟฟ์</title>
+<style>
+:root{color-scheme:light;--k:#24313F;--bl:#1D4E89;--gr:#0F766E;--or:#C2410C;--bg:#EEF2F6;--ln:#C5CED8}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--k);font:17px/1.45 Sarabun,"Noto Sans Thai",Thonburi,"Leelawadee UI",Tahoma,sans-serif;display:flex;flex-direction:column;min-height:100dvh;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #E9A23B;outline-offset:2px}
+header{padding:10px 16px 8px;display:flex;flex-direction:column;gap:6px}
+h1{font-size:22px;line-height:1.2;margin:0;color:var(--bl)}
+#lv{display:flex;flex-direction:column;gap:6px}#lv div{display:flex;flex-wrap:wrap;gap:4px}
+#lv button{width:36px;height:36px;border:1.5px solid var(--ln);background:#fff;border-radius:6px;padding:0;font-variant-numeric:tabular-nums}
+#lv .g{width:auto;padding:0 10px;font-size:15px}#lv .g small{font-size:13px;opacity:.8}#lv .g[aria-pressed=true]{background:#DCE6F1;border-color:var(--bl);color:var(--bl);font-weight:700}#lv .ok{background:#DDF0ED;border-color:var(--gr);color:var(--gr);font-weight:700}#lv [aria-current=true]{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:12px;padding:0 16px 14px}
+#board{display:flex;flex-direction:column;min-height:0;background:#fff;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+#top{padding:8px 14px 0}#top b{font-size:18px}#top p{margin:2px 0 0;font-size:18px}
+svg{flex:1 1 300px;min-height:200px;width:100%;display:block}svg text{font-family:inherit}svg .hit{cursor:pointer}
+#msg{min-height:50px;padding:10px 14px;border-top:1px solid var(--ln);display:flex;align-items:center;gap:12px}
+#msg.bad{background:#FCEBE3;color:#8F2D07;font-weight:700}#msg.good{background:#DDF0ED;color:#0A554F;font-weight:700}
+#msg button{margin-left:auto;flex:none}
+#bar{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-top:1px solid var(--ln)}
+.b{min-height:46px;padding:6px 16px;border:1.5px solid var(--ln);background:#fff;border-radius:6px}.b:disabled{opacity:.42;cursor:default}
+ol{list-style:none;margin:0;padding:0}li{padding:2px 0;font-variant-numeric:tabular-nums}li b{margin-right:10px}li span{font-size:15px;color:#4B5A69}
+aside{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
+#pad[hidden]{display:none}#pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pad output{grid-column:1/-1;min-height:46px;background:#fff;border:2px solid var(--bl);border-radius:6px;font-size:21px;padding:6px 12px;font-variant-numeric:tabular-nums}
+#pad button{height:46px;border:1.5px solid var(--ln);background:#fff;border-radius:6px;font-size:20px}#pad .go{grid-row:span 2;height:auto;background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700;font-size:18px}
+.shake{animation:sh .38s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@media(max-width:820px){html,body{height:auto}main{flex:none;grid-template-columns:minmax(0,1fr)}svg{flex:none;aspect-ratio:1000/540}aside{overflow:visible}}
+@media(prefers-reduced-motion:reduce){.shake{animation:none}}
+.b.main{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700;font-size:18px}
+aside h2{font-size:17px;margin:2px 0}#eqs{background:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px 12px}#eqs li{border-top:1px solid var(--ln);padding:6px 0}#eqs li b{display:block;font-size:19px}#eqs li.now b{color:var(--or)}
+#sp[hidden]{display:none}#sp{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 4px}#sp li{padding:2px 10px;border:1.5px solid var(--ln);border-radius:6px;font-size:15px;color:#4B5A69}#sp .now{background:#FFF6E2;border-color:#B7791F;color:#7A4B00;font-weight:700}#sp .ok{background:#EAF6F4;border-color:var(--gr);color:var(--gr)}
+#work[hidden]{display:none}#work{border-top:1px solid var(--ln);padding:6px 14px 8px;display:flex;flex-direction:column;gap:4px}
+.eq{display:flex;flex-wrap:wrap;align-items:center;gap:4px;font-size:22px;font-variant-numeric:tabular-nums}.eq small{font-size:14px;color:#4B5A69;min-width:64px;white-space:nowrap}.eq i{font-style:normal;font-weight:700;padding:0 6px}
+.eq button{min-height:44px;min-width:44px;padding:2px 9px;border:1.5px solid var(--ln);background:#F5F8FB;border-radius:6px;font-size:22px;font-weight:700}.eq .on{background:#FFE9BD;border-color:#B7791F}.eq .no{background:#FCEBE3;border-color:#C2410C}.eq.got button,.eq.got i{color:var(--gr);border-color:var(--gr);background:#EAF6F4}.eq.got i{background:none}
+#log{max-height:min(26vh,216px);overflow:auto}
+#ask[hidden]{display:none}#fs{display:flex;flex-direction:column;gap:6px}#fs button{min-height:46px;border:2px solid var(--ln);background:#fff;border-radius:6px;font-size:20px;text-align:left;padding:4px 12px;font-variant-numeric:tabular-nums}#fs .on{border-color:var(--bl);background:#FFF6E2}#fs .got{border-color:var(--gr);background:#EAF6F4;color:var(--gr);font-weight:700}
+</style></head><body>
+<header><script src="/nav.js"></script><h1>ต่อแบตเตอรี่และกฎของเคียร์ชฮอฟฟ์</h1><nav id="lv" aria-label="เลือกข้อ"></nav></header>
+<main><section id="board"><div id="top"><b id="name"></b><ol id="sp" hidden></ol><p id="q"></p></div>
+<svg id="s" viewBox="0 0 1000 540" role="img" aria-label="วงจรไฟฟ้า"></svg>
+<div id="work" hidden></div><div id="msg" role="status" aria-live="polite"></div><div id="bar"></div></section>
+<aside><div id="eqs"><h2>สมการที่ได้</h2><ol id="log"></ol></div><div id="ask"><div id="fs"></div></div><div id="pad"></div></aside></main>
+<script>
+/*ENGINE*/
+// y:'cell' ต่อแบตเตอรี่ c วงจร (S อนุกรม P ขนาน อีเอ็มเอฟ:ความต้านทานภายใน เครื่องหมายลบคือหันขั้วกลับ) R ตัวต้านทานภายนอก
+// y:'kcl' n จุดต่อ, e สาย [ต้นทาง,ปลายทาง,กระแส,'?' ถ้าไม่บอก] เรียงตามทิศจริง
+// y:'ring' วงเดียว t r b l ของแต่ละด้านไล่ตามเข็มนาฬิกา +12 แบตเตอรี่ที่ศักย์เพิ่มตามเข็ม -6 ศักย์ลด ตัวเลขคือตัวต้านทาน r1 ความต้านทานภายใน ? ไม่บอกค่า A B จุดในวงจร
+// y:'two' สองวง b สามสาขา แต่ละสาขาไล่จากจุดต่อล่าง b ขึ้นไปจุดต่อบน a, d ทิศกระแสเริ่มต้นของสาขาซ้ายและขวา (1 คือขึ้น) สาขากลางคือ I3 ให้ไปทางเดียวกับ I1, x กระแสจริงที่คิดมือ (ขึ้นเป็นบวก)
+const LV=[
+{g:'ต่อแบตเตอรี่',y:'cell',t:'อนุกรมเสริมกัน 2 ก้อน',c:'S(1.5,1.5)',R:6},
+{g:'ต่อแบตเตอรี่',y:'cell',t:'อนุกรมเสริมกัน 3 ก้อน',c:'S(2,2,2)',R:3},
+{g:'ต่อแบตเตอรี่',y:'cell',t:'อนุกรมหักล้างกัน',c:'S(9,-3)',R:3},
+{g:'ต่อแบตเตอรี่',y:'cell',t:'ใส่กลับขั้วหนึ่งก้อน',c:'S(6,-2,6)',R:5},
+{g:'ต่อแบตเตอรี่',y:'cell',t:'อนุกรมที่มีความต้านทานภายใน',c:'S(1.5:0.5,1.5:0.5)',R:5},
+{g:'ต่อแบตเตอรี่',y:'cell',t:'ขนาน 2 ก้อน',c:'P(6:1,6:1)',R:2.5},
+{g:'ต่อแบตเตอรี่',y:'cell',t:'ขนาน 3 ก้อน',c:'P(6:3,6:3,6:3)',R:5},
+{g:'ต่อแบตเตอรี่',y:'cell',t:'หักล้างกันและมีความต้านทานภายใน',c:'S(12:1,-4:1)',R:2},
+{g:'ต่อแบตเตอรี่',y:'cell',t:'สองแถวขนานกัน แถวละ 2 ก้อน',c:'P(S(3:1,3:1),S(3:1,3:1))',R:2},
+{g:'ต่อแบตเตอรี่',y:'cell',t:'คู่ขนานต่ออนุกรมกับอีกก้อน',c:'S(P(4:2,4:2),8:1)',R:4},
+{g:'ต่อแบตเตอรี่',y:'cell',t:'สามแถวขนานกัน แถวละ 2 ก้อน',c:'P(S(2:0.75,2:0.75),S(2:0.75,2:0.75),S(2:0.75,2:0.75))',R:1.5},
+{g:'ต่อแบตเตอรี่',y:'cell',t:'คู่ขนานกับก้อนที่กลับขั้ว',c:'S(P(9:2,9:2),-3:1)',R:1},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'เข้าสอง ออกหนึ่ง',n:{a:[500,270]},e:[[[200,120],'a',3],[[200,420],'a',2],['a',[820,270],5,'?']]},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'เข้าหนึ่ง แยกเป็นสอง',n:{a:[500,270]},e:[[[180,270],'a',8],['a',[800,120],3],['a',[800,420],5,'?']]},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'สี่เส้นที่จุดเดียว',n:{a:[500,270]},e:[[[180,270],'a',4],[[500,50],'a',1],['a',[820,270],2],['a',[500,490],3,'?']]},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'เส้นที่ไม่รู้ไหลเข้าหรือออก',n:{a:[500,270]},e:[[[180,270],'a',2],['a',[500,50],5],['a',[820,270],3],[[500,490],'a',6,'?']],f:1},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'ห้าเส้นที่จุดเดียว',n:{a:[500,270]},e:[[[180,270],'a',2.5],[[280,60],'a',4],['a',[720,60],1.5],['a',[820,270],3],['a',[500,490],2,'?']]},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'สองจุดต่อเรียงกัน',n:{a:[340,270],b:[660,270]},e:[[[80,270],'a',7],['a',[340,60],2],['a','b',5,'?'],[[660,60],'b',3,'?'],['b',[920,270],8]],f:1},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'แยกแล้วกลับมารวม',n:{a:[280,270],b:[720,270],c:[500,110],d:[500,430]},e:[[[70,270],'a',10],['a','c',4],['c','b',4,'?'],['a','d',6,'?'],['d','b',6,'?'],['b',[930,270],10,'?']]},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'สามเหลี่ยม',n:{a:[500,170],b:[270,400],c:[730,400]},e:[[[500,40],'a',6],['a','b',4],['a','c',2,'?'],['b',[80,400],1],['b','c',3,'?'],['c',[920,400],5,'?']]},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'สี่เหลี่ยม',n:{a:[320,130],b:[680,130],c:[680,410],d:[320,410]},e:[[[100,130],'a',10],['a','b',6],['a','d',4,'?'],['b',[900,130],1],['b','c',5,'?'],['d',[100,410],1],['d','c',3,'?'],['c',[900,410],8,'?']]},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'กระแสในวงจรบริดจ์',n:{a:[230,270],b:[500,80],c:[770,270],d:[500,460]},e:[[[50,270],'a',9],['a','b',5],['a','d',4,'?'],['d','b',1,'?'],['d','c',3],['b','c',6,'?'],['c',[950,270],9,'?']],f:1},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'สามจุดต่อเรียงกัน',n:{a:[250,270],b:[500,270],c:[750,270]},e:[[[70,270],'a',6],['a',[250,70],2],['a','b',4,'?'],[[500,70],'b',3],['b',[500,470],5],['b','c',2,'?'],[[750,470],'c',1],['c',[930,270],3,'?']],f:1},
+{g:'กฎของจุดต่อ KCL',y:'kcl',t:'หกเหลี่ยม',n:{a:[500,120],b:[710,195],c:[710,355],d:[500,430],e:[290,355],f:[290,195]},e:[[[500,20],'a',11],['a','b',7],['a','f',4,'?'],['b',[900,120],5],['b','c',2,'?'],[[900,430],'c',3],['c','d',5,'?'],['d',[500,530],8],['e','d',3,'?'],[[100,430],'e',1],['f','e',2,'?'],['f',[100,120],2]],f:1},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'แบตเตอรี่ก้อนเดียว',l:'+12',t0:'2',r:'4',b:'',x:2},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'ตัวต้านทาน 3 ตัว',l:'+18',t0:'2',r:'3',b:'4',x:2},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'แบตเตอรี่เสริมกัน',l:'+12',t0:'4',r:'+6',b:'5',x:2},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'แบตเตอรี่หักล้างกัน',l:'+12',t0:'1',r:'-6',b:'2',x:2},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'ทิศที่สมมติอาจไม่ตรง',l:'+4',t0:'1',r:'-16',b:'3',x:-3},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'มีความต้านทานภายใน',l:'+10 r1',t0:'',r:'4',b:'',x:2},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'สองก้อนมีความต้านทานภายใน',l:'+12 r1',t0:'3',r:'-3 r0.5',b:'',x:2},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'แบตเตอรี่ 3 ก้อน',l:'+10',t0:'2 +8',r:'-3',b:'3',x:3},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'หาความต้านทานที่ไม่รู้ค่า',l:'+20',t0:'3',r:'?7',b:'',x:2,k:1},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'หาอีเอ็มเอฟที่ไม่รู้ค่า',l:'?+12',t0:'4',r:'-3',b:'2',x:1.5,k:1},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'ความต่างศักย์ระหว่างสองจุด',l:'+12',t0:'A 2 B',r:'4',b:'',x:2},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'ศักย์ระหว่างสองจุดคร่อมแบตเตอรี่',l:'+14',t0:'1 A',r:'-2',b:'B 3',x:3},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'สามก้อน สี่ตัวต้านทาน หาศักย์ระหว่างสองจุด',l:'2 +20',t0:'-6 3',r:'A 4',b:'+6 1 B',x:2},
+{g:'กฎของวง KVL วงเดียว',y:'ring',t:'จุด C ต่อลงดิน หาศักย์ที่ A และ B',l:'',t0:'2 A 3',r:'C',b:'-6 r1 B +20 r1',x:2,gnd:1},
+{g:'KCL กับ KVL สองวง',y:'two',t:'สองแบตเตอรี่จ่ายตัวกลาง',b:[{l:'+12',t:'3'},'2',{r:'+8',t:'2'}],d:[1,-1,1],x:[2,-3,1]},
+{g:'KCL กับ KVL สองวง',y:'two',t:'ตัวต้านทานอยู่สาขาขวา',b:[{l:'+15',t:'3'},'+11 2',{r:'3',t:''}],d:[1,1,-1],x:[2,1,-3]},
+{g:'KCL กับ KVL สองวง',y:'two',t:'แบตเตอรี่ก้อนหนึ่งถูกประจุ',b:[{l:'+22',t:'4'},'5',{r:'+6',t:'4'}],d:[1,-1,1],x:[3,-2,-1]},
+{g:'KCL กับ KVL สองวง',y:'two',t:'แบตเตอรี่หันขั้วกลับ',b:[{l:'+10',t:'2'},'4',{r:'-8',t:'6'}],d:[1,-1,1],x:[3,-1,-2]},
+{g:'KCL กับ KVL สองวง',y:'two',t:'มีความต้านทานภายในทั้งสองก้อน',b:[{l:'+20 r1',t:'3'},'4',{r:'+15 r1',t:'2'}],d:[1,-1,1],x:[2,-3,1]},
+{g:'KCL กับ KVL สองวง',y:'two',t:'แบตเตอรี่ทั้งสามสาขา',b:[{l:'+17',t:'4'},'-5 5',{r:'+3',t:'2'}],d:[1,-1,1],x:[3,-2,-1]},
+{g:'KCL กับ KVL สองวง',y:'two',t:'หากระแสและศักย์ระหว่าง a กับ b',b:[{l:'+9',t:'3'},'+18 4',{r:'-2',t:'2'}],d:[1,1,-1],x:[1,3,-4],pq:1},
+{g:'KCL กับ KVL สองวง',y:'two',t:'สาขาละสองตัว',b:[{l:'+30',t:'2 3'},'1 2',{r:'+25',t:'4 1'}],d:[1,-1,1],x:[3,-5,2],pq:1},
+{g:'KCL กับ KVL สองวง',y:'two',t:'แบตเตอรี่ต่อคร่อมตัวกลางโดยตรง',b:[{l:'+16',t:'2'},'4',{r:'+12',t:''}],d:[1,-1,1],x:[2,-3,1]},
+{g:'KCL กับ KVL สองวง',y:'two',t:'สองเซลล์ขนานกันจ่ายตัวต้านทาน',b:[{l:'+10 r2',t:''},'+10 r2',{r:'4',t:''}],d:[1,-1,-1],x:[1,1,-2],pq:1},
+{g:'KCL กับ KVL สองวง',y:'two',t:'หาค่าที่แอมมิเตอร์อ่านได้',b:[{l:'M',t:''},'+6 2',{r:'+10',t:'4 1'}],d:[-1,1,1],x:[-5,3,2]}
+];
+const SUB=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]),fmt=v=>String(+(+v).toFixed(3)).replace('-','−'),last=a=>a[a.length-1];
+// ต่อแบตเตอรี่
+function parse(src){let i=0,n=0;const go=()=>{if(src[i]==='S'||src[i]==='P'){const o={k:src[i],ch:[]};i+=2;for(;;){o.ch.push(go());if(src[i++]===')')break}return o}let s='';while(/[-\d.:]/.test(src[i]||''))s+=src[i++];const[e,r]=s.split(':');return{k:'c',e:Math.abs(+e),s:e[0]==='-'?-1:1,r:+(r||0),id:++n}};return go()}
+const walk=(t,f,p)=>{f(t,p);(t.ch||[]).forEach(c=>walk(c,f,t))};
+function mergeCells(T0,ia,ib,kind,id){const T=JSON.parse(JSON.stringify(T0));let A,B,pa,pb;walk(T,(t,p)=>{if(t.id===ia){A=t;pa=p}if(t.id===ib){B=t;pb=p}});
+ if(pa!==pb)return{why:'สองก้อนนี้ยังไม่ได้ต่อกันโดยตรง รวมก้อนที่อยู่ในแถวหรือคู่เดียวกันก่อน'};
+ if(pa.k==='S'){if(kind==='P')return{why:'สองก้อนนี้ต่อเรียงกัน กระแสไฟฟ้าผ่านเท่ากัน จึงเป็นอนุกรม'};const op=A.s!==B.s;if(op&&kind==='S')return{why:'ดูขั้วให้ดี สองก้อนนี้หันขั้วสวนทางกัน'};if(!op&&kind==='O')return{why:'ดูขั้วให้ดี สองก้อนนี้หันขั้วทางเดียวกัน'}}
+ else if(kind!=='P')return{why:'ขั้วเดียวกันของสองก้อนนี้ต่อถึงกันทั้งสองข้าง จึงเป็นขนาน'};
+ const S=pa.k==='S',v=A.s*A.e+B.s*B.e,N=S?{k:'c',e:Math.abs(v),s:v<0?-1:1,r:A.r+B.r,id}:{k:'c',e:A.e,s:A.s,r:A.r+B.r?A.r*B.r/(A.r+B.r):0,id};
+ pa.ch=pa.ch.filter(c=>c!==B).map(c=>c===A?N:c);if(pa.ch.length===1){delete pa.ch;delete pa.k;Object.assign(pa,N)}
+ const big=A.e>=B.e?A:B,sm=big===A?B:A;const txt=S?(kind==='S'?`ε = ${fmt(A.e)} + ${fmt(B.e)} = ${fmt(N.e)} V`:`ε = ${fmt(big.e)} − ${fmt(sm.e)} = ${fmt(N.e)} V`):`ε = ${fmt(N.e)} V เท่าเดิม`;
+ return{T,N,txt,rt:A.r+B.r?(S?`r = ${fmt(A.r)} + ${fmt(B.r)} = ${fmt(N.r)} Ω`:`r = (${fmt(A.r)} × ${fmt(B.r)}) / (${fmt(A.r)} + ${fmt(B.r)}) = ${fmt(N.r)} Ω`):''}}
+// กฎของจุดต่อ: หาจุดที่เส้น j เป็นเส้นเดียวที่ยังไม่รู้
+const ends=(L,j)=>L.e[j].slice(0,2).filter(z=>typeof z==='string');
+const single=(L,kn,j)=>ends(L,j).find(n=>L.e.every((e,i)=>i===j||kn.has(i)||!ends(L,i).includes(n)));
+// วงจรที่ต้องเดินวง
+function circuit(L){const E=[],B=[],H=[90,460];const tok=(s,b,A,Z)=>{const T=(s||'').split(' ').filter(Boolean),n=T.length;T.forEach((w,i)=>{const f=(i+1)/(n+1),x=A[0]+(Z[0]-A[0])*f,y=A[1]+(Z[1]-A[1])*f,u=w[0]==='?';if(u)w=w.slice(1);const e={id:E.length,b,x,y,o:A[1]===Z[1]?'h':'v',f:(Z[0]-A[0]||A[1]-Z[1])>0?1:-1,u};
+  if(/^[ABC]$/.test(w))e.k='pt',e.n=w,e.v=0;else if(w==='M')e.k='am',e.v=0;else if(w[0]==='+'||w[0]==='-')e.k='e',e.v=Math.abs(+w),e.s=w[0]==='+'?1:-1;else if(w[0]==='r')e.k='R',e.v=+w.slice(1),e.r=1;else e.k='R',e.v=+w;E.push(e)})};
+ if(L.y==='ring'){const P=[[170,H[0]],[830,H[0]],[830,H[1]],[170,H[1]],[170,H[0]]];B.push(P);[L.t0,L.r,L.b,L.l].forEach((s,i)=>tok(s,0,P[i],P[i+1]));return{E,B,loops:[[[0,1]]],ar:[[215,H[0],'h',1]]}}
+ const a=[500,H[0]],b=[500,H[1]],PL=[b,[130,H[1]],[130,H[0]],a],PR=[b,[850,H[1]],[850,H[0]],a];B.push(PL,[b,a],PR);tok(L.b[0].l,0,PL[1],PL[2]);tok(L.b[0].t,0,PL[2],a);tok(L.b[1],1,b,a);tok(L.b[2].r,2,PR[1],PR[2]);tok(L.b[2].t,2,PR[2],a);
+ return{E,B,loops:[[[0,1],[1,-1]],[[1,1],[2,-1]]],ar:[[130,430,'v',1],[500,430,'v',1],[850,430,'v',1]]}}
+// ลำดับชิ้นส่วนที่เดินผ่านในวง m ทิศ wd
+function steps(C,m,wd){let q=C.loops[m].flatMap(([b,w])=>{const l=C.E.filter(e=>e.b===b&&e.k!=='pt'&&e.k!=='am').map(e=>({e,w}));return w>0?l:l.reverse()});return wd>0?q:q.reverse().map(s=>({e:s.e,w:-s.w}))}
+const sign=(s,d)=>s.e.k==='e'?s.w*s.e.s:-s.w*d[s.e.b];
+function gauss(A){const n=A.length;for(let i=0;i<n;i++){let p=i;for(let k=i;k<n;k++)if(Math.abs(A[k][i])>Math.abs(A[p][i]))p=k;[A[i],A[p]]=[A[p],A[i]];for(let k=0;k<n;k++)if(k!==i){const f=A[k][i]/A[i][i];for(let j=i;j<=n;j++)A[k][j]-=f*A[i][j]}}return A.map((r,i)=>r[n]/r[i])}
+// สัมประสิทธิ์ของสมการวง ผลรวม c I = k
+function eqn(C,m,wd,d){const c=C.B.map(()=>0);let k=0;steps(C,m,wd).forEach(s=>{const g=sign(s,d);if(s.e.k==='e')k+=g*s.e.v;else c[s.e.b]-=g*s.e.v});return{c,k}}
+function currents(C,d,wd=1){const n=C.B.length,A=C.loops.map((_,m)=>{const q=eqn(C,m,wd,d);return[...q.c,q.k]});if(n>1)A.push([...d,0]);return gauss(A)}
+// V_A - V_B ในวงเดียว
+function vab(C,I,A='A',B='B'){const n=C.E.length,j=C.E.findIndex(e=>e.n===B);let v=0,t=[];for(let i=1;i<n;i++){const e=C.E[(j+i)%n];if(e.n===A)break;const g=e.k==='e'?e.s*e.v:-I*e.v;v+=g}return v}
+const vpq=(C,I0)=>C.E.filter(e=>e.b===0).reduce((t,e)=>t+(e.k==='e'?e.s*e.v:-I0*e.v),0);
+// วิธี 5 ขั้นของครู: ขั้วบวกของ R อยู่ปลายที่กระแสเข้า (1 คือขวาหรือบน) และใช้เครื่องหมายแรกที่เจอ
+const plusEnd=(e,d)=>e.k==='e'?e.s*e.f:-d[e.b]*e.f;
+const first=(s,d)=>plusEnd(s.e,d)===-s.w*s.e.f?1:-1;
+// กระแสวง: d ของสาขา [ซ้าย,กลาง,ขวา] กลางไปทาง I1 เสมอ join เป็น 1 เมื่อ I3 = I1 + I2 เป็น -1 เมื่อ I3 = I1 - I2
+const setMid=d=>d.length>1?[d[0],-d[0],d[2]]:d,join=d=>d[0]===d[2]?1:-1;
+// ทิศตามกระแสของวง m เทียบกับตามเข็มนาฬิกา
+const along=(d,m)=>m?-d[2]:d[0];
+function route(C,m,wd,id){const q=steps(C,m,wd),j=Math.max(0,q.findIndex(s=>s.e.id===id));return q.slice(j).concat(q.slice(0,j))}
+// จัดรูปสมการ: q = {L:[พจน์],R:[พจน์]} พจน์ {c สัมประสิทธิ์, s ตัวแปร} s ว่างคือตัวเลข
+const Z=v=>Math.abs(v)<1e-9;
+const other=z=>z==='L'?'R':'L';
+function eqJoin(q,a,b){if(a.z!==b.z)return{why:'สองพจน์นี้อยู่คนละข้างของเท่ากับ ย้ายให้มาอยู่ข้างเดียวกันก่อน'};const A=q[a.z],x=A[a.i],y=A[b.i];if(x.s!==y.s)return{why:x.s&&y.s?'สองพจน์นี้คนละตัวแปร บวกลบกันไม่ได้':'พจน์ที่มีตัวแปรกับตัวเลข บวกลบกันไม่ได้'};const i=Math.min(a.i,b.i),j=Math.max(a.i,b.i),c=x.c+y.c,n=A.slice();n[i]={c,s:x.s};n.splice(j,1);if(Z(c))n.splice(i,1);return{q:{...q,[a.z]:n}}}
+function eqMove(q,a){const x=q[a.z][a.i],o=other(a.z);return{q:{...q,[a.z]:q[a.z].filter((_,i)=>i!==a.i),[o]:[...q[o],{c:-x.c,s:x.s}]}}}
+function eqDiv(q,a){const x=q[a.z][a.i],o=q[other(a.z)];if(q[a.z].length>1||o.length>1||o.some(y=>y.s))return{why:'จัดให้เหลือตัวแปรพจน์เดียวข้างหนึ่ง และตัวเลขพจน์เดียวอีกข้างก่อน แล้วค่อยหาร'};return{q:{...q,[a.z]:[{c:1,s:x.s}],[other(a.z)]:o.map(y=>({c:y.c/x.c,s:''}))}}}
+// แทนพจน์ด้วยหลายพจน์ เช่น I3 = I1 + I2 หรือแทนด้วยตัวเลข
+function eqSub(q,a,w){const A=q[a.z],x=A[a.i];return{q:{...q,[a.z]:A.flatMap((y,i)=>i===a.i?w.map(k=>({c:x.c*k.c,s:k.s})).filter(k=>!Z(k.c)):[y])}}}
+const eqTidy=q=>{const s=[...q.L,...q.R].map(x=>x.s);return new Set(s).size===s.length};
+const eqCoef=(q,s)=>['L','R'].reduce((t,z)=>t+q[z].reduce((u,x)=>u+(x.s===s?x.c:0),0)*(z==='L'?1:-1),0);
+function eqElim(p,q,s){const a=eqCoef(p,s),b=eqCoef(q,s),A=Math.abs(a),B=Math.abs(b),g=(x,y)=>y?g(y,x%y):x,I=Number.isInteger(A)&&Number.isInteger(B),d=I?g(A,B):A===B?A:1,m=B/d,n=A/d,k=a*b>0?-1:1,o=s==='0'?'2':'0',c=m*eqCoef(p,o)+k*n*eqCoef(q,o),v=-(m*eqCoef(p,'')+k*n*eqCoef(q,''));return{m,n,k,q:{L:Z(c)?[]:[{c,s:o}],R:Z(v)?[]:[{c:v,s:''}]}}}
+const eqDone=q=>{for(const z of['L','R']){const A=q[z],B=q[other(z)];if(A.length===1&&A[0].s&&Z(A[0].c-1)&&B.length<=1&&!B.some(y=>y.s))return{s:A[0].s,v:B.length?B[0].c:0}}return null};
+/*END*/
+const $=i=>document.getElementById(i),KEY='kp-kirchhoff-1';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+let li=0,G=LV[0].g,L,C,st,F,cur,buf,log,miss,won,hist,bad=null;
+const DK='#24313F',OR='#C2410C',GR='#0F766E',BL='#1D4E89';
+const say=(t,c='')=>{$('msg').className=c;$('msg').textContent=t};
+const Iname=b=>C.B.length>1?'I'+SUB([1,3,2][b]):'I';
+const STEP=['ทิศกระแส','ขั้วของอุปกรณ์','ความต่างศักย์','ตั้งสมการ','คำนวณ'],PH={set:0,join:0,pol:1,pd:2,dir:3,walk:3,solve:4},isR=e=>e.k==='R';
+const field=(id,label,v,u,o={})=>({id,label,v,u,ok:false,...o});
+function start(i){li=i;L=LV[i];G=L.g;log=[];miss=0;won=false;hist=[];cur=null;buf='';F=[];st={};
+ if(L.y==='cell'){st={T:parse(L.c),sel:[],id:100,ph:'merge'};say('แตะแบตเตอรี่ 2 ก้อน แล้วเลือกว่าต่อกันแบบไหน')}
+ if(L.y==='kcl'){st={kn:new Set(L.e.map((e,i)=>e[3]?-1:i).filter(i=>i>=0)),d:L.e.map((e,i)=>e[3]&&(L.f||i%2)?-1:1)};F=L.e.flatMap((e,i)=>e[3]?[field(i,'I'+SUB(L.e.filter((q,j)=>q[3]&&j<=i).length),e[2],'A')]:[]);cur=F[0].id;say('แตะสายที่ไม่รู้ค่า เลือกทิศลูกศร แล้วกรอกขนาดของกระแสไฟฟ้า')}
+ if(L.y==='ring'||L.y==='two'){C=circuit(L);st={ph:'set',d:L.y==='two'?setMid(L.d):[1],wd:1,m:0,i:0,eq:[],pol:[],pd:[],s0:null,tm:[],E:[],sel:[]};say(L.k?`โจทย์บอกว่ากระแสไฟฟ้าในวงเท่ากับ ${fmt(L.x)} A ตามลูกศร กดไปขั้นที่ 2 ได้เลย`:'กำหนดทิศใดก็ได้ แตะลูกศรวงกลมเพื่อกลับทิศ')}
+ menu();draw()}
+function menu(){const gs=[...new Set(LV.map(l=>l.g))];$('lv').innerHTML='<div>'+gs.map(g=>{const m=LV.filter(l=>l.g===g);return`<button class="g" data-g="${g}" aria-pressed="${g===G}">${g} <small>${m.filter(l=>done[l.t]).length}/${m.length}</small></button>`}).join('')+'</div><div>'+LV.map((l,i)=>l.g!==G?'':`<button data-i="${i}" class="${done[l.t]?'ok':''}" aria-current="${i===li}" aria-label="ข้อ ${i+1} ${l.t}${done[l.t]?' ทำแล้ว':''}">${i+1}</button>`).join('')+'</div>'}
+const save=()=>hist.push(JSON.stringify({st:{...st,kn:st.kn&&[...st.kn]},F:F.map(f=>f.ok),n:F.length,log,cur,won}));
+function fail(t,b){miss++;bad=b;say(t,'bad');draw();setTimeout(()=>{bad=null;draw()},600)}
+const ln=(p,c=DK,w=4)=>`<polyline points="${p.map(q=>q.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+const tx=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" font-size="${o.s||20}" font-weight="700" fill="${o.c||DK}">${t}</text>`;
+// แบตเตอรี่แนวนอน s=1 ขั้วบวกอยู่ขวา
+const batt=(x,y,s,o)=>{const v=o==='v',P=(u,w)=>v?[x+w,y-u]:[x+u,y+w];return`<rect x="${x-8}" y="${y-8}" width="16" height="16" fill="#fff"/>`+ln([P(s*8,-28),P(s*8,28)])+ln([P(-s*8,-15),P(-s*8,15)],DK,7)+(()=>{const a=P(s*24,-19),b=P(-s*24,-19);return tx(a[0],a[1]+(v?7:3),'+',{c:OR,s:23})+tx(b[0],b[1]+(v?7:3),'−',{c:BL,s:23})})()};
+const arrow=(x,y,t,c=OR,z=1)=>`<path d="M-13,-10L13,0L-13,10L-7,0Z" transform="translate(${x} ${y}) rotate(${t}) scale(${z})" fill="${c}"/>`;
+function cellLay(T){const W=[],D=[],E=[],U=170,H=118,sz=t=>{if(t.k==='c')return t.z=[1,1];const z=t.ch.map(sz);return t.z=t.k==='S'?[z.reduce((a,c)=>a+c[0],0),Math.max(...z.map(c=>c[1]))]:[Math.max(...z.map(c=>c[0]))+.4,z.reduce((a,c)=>a+c[1],0)]};sz(T);
+ const go=(t,x,y,w)=>{if(t.k==='c'){W.push([[x,y],[x+w/2-8,y]],[[x+w/2+8,y],[x+w,y]]);E.push({t,x:x+w/2,y});return}if(t.k==='S'){const f=w/t.z[0];t.ch.forEach(c=>{go(c,x,y,c.z[0]*f);x+=c.z[0]*f});return}
+  const a=x+30,b=x+w-30;let h=y-t.z[1]*H/2;const ys=[];t.ch.forEach(c=>{const m=h+c.z[1]*H/2;ys.push(m);go(c,a,m,b-a);h+=c.z[1]*H});W.push([[x,y],[a,y]],[[b,y],[x+w,y]],[[a,ys[0]],[a,last(ys)]],[[b,ys[0]],[b,last(ys)]]);[a,b].forEach(q=>{D.push([q,y]);ys.slice(1,-1).forEach(Y=>D.push([q,Y]))})};
+ const w=Math.max(3,T.z[0])*U,h=T.z[1]*H,x0=500-w/2,yb=460,y0=Math.min(200,yb-110-h/2);go(T,x0,y0,w);W.push([[x0,y0],[x0-45,y0],[x0-45,yb],[454,yb]],[[x0+w,y0],[x0+w+45,y0],[x0+w+45,yb],[546,yb]]);return{W,D,E,x0:x0-45,y0,yb}}
+function box(x,y,t,o,on,c=DK){const v=o==='v';return`<rect x="${x-(v?21:46)}" y="${y-(v?46:21)}" width="${v?42:92}" height="${v?92:42}" rx="6" fill="${on?'#FFE9BD':'#fff'}" stroke="${on?'#B7791F':c}" stroke-width="3.5"/>`+(v?tx(x+30,y+7,t,{a:'start'}):tx(x,y+7,t))}
+function draw(){let h='';const bar=[];const B=(id,t,main,dis)=>bar.push(`<button class="b${main?' main':''}" data-a="${id}" ${dis?'disabled':''}>${t}</button>`);let head='';
+ if(L.y==='cell'){const o=cellLay(st.T);o.W.forEach(p=>h+=ln(p));o.D.forEach(([x,y])=>h+=`<circle cx="${x}" cy="${y}" r="7" fill="${DK}"/>`);
+  o.E.forEach(({t,x,y})=>{const on=st.sel.includes(t.id);h+=`<g class="hit" data-c="${t.id}"><g class="${bad&&bad.includes(t.id)?'shake':''}"><rect x="${x-44}" y="${y-54}" width="88" height="${t.r?108:92}" rx="8" fill="${bad&&bad.includes(t.id)?'#FCEBE3':on?'#FFE9BD':t.id>=100?'#EAF6F4':'#F5F8FB'}" stroke="${on?'#B7791F':'#DCE3EA'}" stroke-width="${on?3.5:1.5}"/>`+ln([[x-44,y],[x-8,y]])+ln([[x+8,y],[x+44,y]])+batt(x,y,-t.s,'h').replace(/<rect[^>]*>/,'')+tx(x,y-34,fmt(t.e)+' V')+(t.r?tx(x,y+47,'r '+fmt(t.r)+' Ω',{s:18}):'')+'</g></g>'});
+  h+=box(500,o.yb,fmt(L.R)+' Ω','h');head=st.ph==='merge'?'ยุบแบตเตอรี่ให้เหลือก้อนเดียว':'หากระแสไฟฟ้าในวงจร'+(F.length>1?' และความต่างศักย์ระหว่างขั้วของชุดแบตเตอรี่':'');
+  if(st.ph==='merge'){const n=st.sel.length!==2;B('S','อนุกรม เสริมกัน',1,n);B('O','อนุกรม หักล้างกัน',1,n);B('P','ขนาน',1,n)}}
+ if(L.y==='kcl'){head='หากระแสไฟฟ้าในสายที่ไม่รู้ค่าให้ครบ พร้อมทิศ';const P=z=>typeof z==='string'?L.n[z]:z;
+  L.e.forEach((e,i)=>{const f=F.find(f=>f.id===i),a=P(e[0]),b=P(e[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,l=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/l,uy=(b[1]-a[1])/l,on=cur===i&&!won,c=f?(f.ok?GR:on?OR:'#8A5A44'):DK,t=Math.atan2(uy,ux)*180/Math.PI+(st.d[i]<0?180:0);
+   const s=Math.abs(uy)<.3?[0,-22,'middle']:Math.abs(ux)<.3?[20,7,'start']:[(ux*uy>0?1:-1)*18,-12,ux*uy>0?'start':'end'];
+   h+=`<g class="${f?'hit':''}" ${f?`data-e="${i}"`:''}><g class="${bad===i?'shake':''}">`+(f?ln([a,b],on?'#FFE9BD':'transparent',34):'')+ln([a,b],c,on?6:4)+arrow(mx,my,t,c,1.25)+tx(mx+s[0],my+s[1],f?(f.ok?`${f.label} = ${fmt(f.v)} A`:`${f.label} = ?`):fmt(e[2])+' A',{a:s[2],s:23,c})+'</g></g>'});
+  for(const k in L.n){const[x,y]=L.n[k];h+=`<circle cx="${x}" cy="${y}" r="15" fill="${DK}"/>`+`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">${k}</text>`}
+  if(!won)B('flip','กลับทิศลูกศร',0,cur===null||F.find(f=>f.id===cur).ok)}
+ $('sp').hidden=!(L.y==='ring'||L.y==='two');if(!$('sp').hidden)$('sp').innerHTML=STEP.map((z,i)=>{const n=PH[st.ph];return`<li class="${won||i<n?'ok':i===n?'now':''}">${i+1} ${z}</li>`}).join('');
+ if(C&&(L.y==='ring'||L.y==='two')){const two=L.y==='two',W=st.ph==='walk'||st.ph==='dir',S=W?route(C,st.m,st.wd,st.s0):null,s=st.ph==='walk'&&S[st.i],now=st.ph==='pol'||st.ph==='pd'?C.E.find(e=>isR(e)&&!st[st.ph].includes(e.id)):st.ph==='dir'?S[0].e:null;
+  const set=st.ph==='set';if(set||W)(two?[[315,275],[675,275]]:[[500,275]]).forEach(([x,y],m)=>{const act=set||m===st.m,r=two?44:62,c=!act?'#D7DEE6':set?BL:'#E9A23B',cw=set?along(st.d,m):m===st.m?st.wd:0;if(st.ph==='dir'&&m===st.m)return void(h+=tx(x,y+8,two?'วง '+(m+1):'',{s:18,c:'#8A5A0A'}));
+   h+=`<g class="${set&&!L.k?'hit':''}" data-i="${m?2:0}"><circle cx="${x}" cy="${y}" r="${r+18}" fill="transparent"/>`+`<path d="M${x-r*.87},${y+r*.5}A${r},${r} 0 1 1 ${x+r*.87},${y+r*.5}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`+(cw>0?arrow(x+r*.87,y+r*.5,120,c,1.2):cw<0?arrow(x-r*.87,y+r*.5,60,c,1.2):'')+tx(x,y+8,set?Iname(m?2:0):two?'วง '+(m+1):'ทิศที่ไล่',{s:set?24:18,c:act?(set?BL:'#8A5A0A'):'#8595A5'})+'</g>'});
+  C.B.forEach(p=>h+=ln(p));if(two)[[500,90,'a',-20],[500,460,'b',38]].forEach(([x,y,n,d])=>h+=`<circle cx="${x}" cy="${y}" r="9" fill="${DK}"/>`+tx(x,y+d,n,{s:24,c:OR}));
+  C.E.forEach(e=>{const on=s&&s.e===e||now===e,v=e.o==='v',sh=bad===e.id;h+=`<g class="${sh?'shake':''} ${st.ph==='dir'&&e.k!=='pt'?'hit':''}" data-s="${e.id}">`;
+   if(e.k==='pt')h+=`<circle cx="${e.x}" cy="${e.y}" r="8" fill="${OR}"/>`+(v?tx(e.x-24,e.y+8,e.n,{s:25,c:OR}):tx(e.x,e.y+(e.y>400?36:-18),e.n,{s:25,c:OR}))+(L.gnd&&e.n==='C'?ln([[e.x,e.y],[e.x+50,e.y],[e.x+50,e.y+26]])+[24,15,6].map((q,i)=>ln([[e.x+50-q,e.y+26+i*9],[e.x+50+q,e.y+26+i*9]])).join('')+tx(e.x+50,e.y+70,'0 V',{s:18}):'');
+   else if(e.k==='am')h+=`<circle cx="${e.x}" cy="${e.y}" r="26" fill="#fff" stroke="${DK}" stroke-width="3.5"/>`+tx(e.x,e.y+9,'A',{s:26});
+   else if(e.k==='e'){const lab=e.u&&!won?'ε = ?':fmt(e.v)+' V';if(on)h+=`<rect x="${e.x-40}" y="${e.y-40}" width="80" height="80" rx="8" fill="#FFE9BD" stroke="#B7791F" stroke-width="3"/>`+ln(v?[[e.x,e.y-40],[e.x,e.y-8]]:[[e.x-40,e.y],[e.x-8,e.y]])+ln(v?[[e.x,e.y+8],[e.x,e.y+40]]:[[e.x+8,e.y],[e.x+40,e.y]]);h+=batt(e.x,e.y,e.s*e.f,e.o).replace(/<rect[^>]*>/,on?'':'<rect x="'+(e.x-7)+'" y="'+(e.y-7)+'" width="14" height="14" fill="#fff"/>')+(v?tx(e.x+48,e.y+7,lab,{a:'start'}):tx(e.x,e.y+(e.y>300?-38:52),lab))}
+   else{h+=box(e.x,e.y,e.u&&!won?'R = ?':(e.r?'r ':'')+fmt(e.v)+' Ω',e.o,on);const at=q=>v?[e.x-36,e.y-q*32+7]:[e.x+q*36,e.y-27];
+    if(st.pol.includes(e.id)){const q=plusEnd(e,st.d),a=at(q),b=at(-q);h+=tx(a[0],a[1],'+',{c:OR,s:25})+tx(b[0],b[1],'−',{c:BL,s:25})}
+    else if(st.ph==='pol')[1,-1].forEach(q=>{const[x,y]=at(q);h+=`<g class="hit" data-p="${e.id}" data-q="${q}"><circle cx="${x}" cy="${y-8}" r="26" fill="transparent"/><circle cx="${x}" cy="${y-8}" r="12" fill="#fff" stroke="${e===now?'#B7791F':'#8595A5'}" stroke-width="2.5" stroke-dasharray="4 3"/></g>`});
+    if(st.pd.includes(e.id))h+=v?tx(e.x+30,e.y+33,pdTx(e),{a:'start',c:GR}):tx(e.x,e.y-28,pdTx(e),{c:GR})}
+   if(on&&s){const g=s.w*e.f,q=46;h+=v?ln([[e.x-64,e.y+g*q],[e.x-64,e.y-g*q]],'#E07B00',5)+arrow(e.x-64,e.y-g*q,g>0?-90:90,'#E07B00',1.3):(Y=>ln([[e.x-g*q,Y],[e.x+g*q,Y]],'#E07B00',5)+arrow(e.x+g*q,Y,g>0?0:180,'#E07B00',1.3))(e.y+(e.y>300?52:-58))}h+='</g>'});
+  C.ar.forEach(([x,y,o],b)=>{const lab=(X,Y,A,n,a)=>{h+=arrow(X,Y,A,BL,1.35)+tx(X+(a==='end'?-20:o==='v'?22:0),Y+(o==='v'?8:36),n,{a:o==='v'?a||'start':'middle',s:22,c:BL})},ang=d=>o==='v'?(d>0?-90:90):(d>0?0:180);
+   if(b===1&&set)return;if(b===1&&st.ph==='join'){h+='<rect x="440" y="402" width="120" height="52" rx="8" fill="#FFF6E2" stroke="#B7791F" stroke-width="2"/>'+ln([[500,402],[500,454]]);lab(480,428,ang(st.d[1]),Iname(0),'end');lab(520,428,ang(-st.d[2]),Iname(2));return}
+   lab(x,y,ang(st.d[b]),Iname(b)+(L.k?' = '+fmt(L.x)+' A':''))});
+  const nm=e=>e.k==='e'?'แบตเตอรี่ '+(e.u?'ε':fmt(e.v)+' V'):(e.r?'ความต้านทานภายใน ':'ตัวต้านทาน ')+(e.u?'R':fmt(e.v)+' Ω');
+  head={set:two?'กำหนดทิศกระแสของแต่ละวง':'กำหนดทิศกระแส',join:'สาขากลางมีกระแสของทั้งสองวง ให้กระแสรวมเป็น I₃ ทิศเดียวกับ I₁',pol:'กระแสเข้าตัวต้านทานด้านใด ด้านนั้นเป็นขั้วบวก แตะปลายที่เป็นขั้วบวก',pd:now?`ความต่างศักย์ของ${nm(now)} เท่ากับเท่าไร`:'',dir:`${two?`วง ${st.m+1} `:''}เลือกทิศที่จะไล่ และแตะอุปกรณ์ที่จะเริ่ม`,walk:s?`${two?`วง ${st.m+1} `:''}ไล่ผ่าน${nm(s.e)} เจอเครื่องหมายใดก่อน`:'',solve:'แตะพจน์ในสมการเพื่อรวม ย้ายข้าง หรือหาร จะกรอกคำตอบเองเลยก็ได้'}[st.ph];
+  if(set){B('go',two?'ต่อไป ดูสาขากลาง':'ไปขั้นที่ 2',1);if(!L.k){B('fi',two?'กลับทิศ I₁':'กลับทิศกระแส');if(two)B('f2','กลับทิศ I₂')}}
+  if(st.ph==='join'){B('jp','I₃ = I₁ + I₂',1);B('jm','I₃ = I₁ − I₂',1)}
+  if(st.ph==='pol'&&now){const v=now.o==='v';B(v?'p+':'p-',v?'บวกอยู่ด้านบน':'บวกอยู่ด้านซ้าย',1);B(v?'p-':'p+',v?'บวกอยู่ด้านล่าง':'บวกอยู่ด้านขวา',1)}
+  if(st.ph==='pd'&&now)pdOpt(now).forEach(([k,x])=>B('d'+k,x,1));
+  if(st.ph==='dir'){B('w+','ไล่ตามกระแส',1);B('w-','ไล่ตรงข้ามกระแส',1)}
+  if(st.ph==='walk'){B('up','เจอ + ก่อน',1);B('dn','เจอ − ก่อน',1)}}
+ const wk=st.ph==='solve'&&st.E&&st.E.length;$('work').hidden=!wk;if(wk){const S=st.sel,x=S[0],T=x&&st.E[x.k][x.z][x.i],sm=(p,k,z,i)=>p.k===k&&p.z===z&&p.i===i;
+  $('work').innerHTML=st.E.map((q,k)=>{const sd=z=>q[z].map((x,i)=>`<button data-t="${k},${z},${i}" class="${bad&&bad.t&&bad.t.some(p=>sm(p,k,z,i))?'no shake':S.some(p=>sm(p,k,z,i))?'on':''}" aria-pressed="${S.some(p=>sm(p,k,z,i))}" ${won?'disabled':''}>${tt(x,!i)}</button>`).join('')||'<i>0</i>';return`<div class="eq ${eqDone(q)?'got':''}"><small>${q.n}</small>${sd('L')}<i>=</i>${sd('R')}</div>`}).join('');
+  if(!won){if(S.length===2)B('ej','รวมกัน',1);else if(T){B('em','ย้ายข้าง',1);if(T.s){const v=known(T.s);if(v!==null&&!eqDone(st.E[x.k]))B('ev',`แทน ${vn(T.s)} = ${fmt(v)}`,1);else if(T.s==='1'&&L.y==='two'&&x.k)B('e3',`แทน I₃ = ${side(relI3())}`,1);if(!Z(T.c-1))B('ed',`หารด้วย ${fmt(T.c)}`,1)}}else if(L.y==='two'&&known('0')===null&&known('2')===null){B('e:0','กำจัด I₁',1);B('e:2','กำจัด I₂',1)}else B('ej','รวมกัน',1,1)}}
+ $('s').innerHTML=h;$('name').textContent=`ข้อ ${li+1} ${L.t}`;$('q').textContent=won?'':head;
+ const eq=[...log.map(l=>`<li><b>${l[0]}</b>${l[1]?`<span>${l[1]}</span>`:''}</li>`)];if(st.ph==='walk')eq.push(`<li class="now"><b>${st.eq.join(' ')} … = 0</b><span>ΣE = 0 ${L.y==='two'?'ของวง '+(st.m+1):'รอบวง'} ใช้เครื่องหมายแรกที่เจอ</span></li>`);
+ $('log').innerHTML=eq.join('')||'<li><span>ยังไม่มี</span></li>';$('log').scrollTop=9999;
+ $('fs').innerHTML=F.map(f=>`<button data-f="${f.id}" class="${f.ok?'got':cur===f.id?'on':''}">${f.label} = ${f.ok?fmt(f.v):cur===f.id&&buf?buf:'?'} ${f.u}</button>`).join('');$('ask').hidden=!F.length;$('pad').hidden=!F.length||won;
+ if((F.length||st.ph==='set')&&!won&&L.y!=='kcl'&&st.ph==='solve'||L.y==='kcl'&&!won)B('hint','ขอคำใบ้');B('undo','ย้อนกลับ',0,!hist.length);B('reset','เริ่มใหม่');$('bar').innerHTML=bar.join('')}
+$('pad').innerHTML=['7','8','9','ลบ','4','5','6','/','1','2','3','ตอบ','−','0','.'].map(k=>`<button data-k="${k}" class="${k==='ตอบ'?'go':''}" ${k==='/'?'aria-label="เศษส่วน"':k==='−'?'aria-label="เครื่องหมายลบ"':''}>${k}</button>`).join('');
+function win(){won=true;cur=null;done[L.t]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}menu();draw();const t=$('msg').textContent;say(`${t} ครบแล้ว ตอบผิด ${miss} ครั้ง`,'good');if(li<LV.length-1){const b=document.createElement('button');b.className='b';b.textContent='ข้อต่อไป';b.onclick=()=>start(li+1);$('msg').append(b)}}
+// ต่อแบตเตอรี่
+function doMerge(k){const[a,b]=st.sel,o=mergeCells(st.T,a,b,k,st.id);if(o.why){st.sel=[];return fail('รวมไม่ได้ '+o.why,[a,b])}save();st.T=o.T;st.id++;st.sel=[];log.push([o.txt,o.rt||{S:'อนุกรม เสริมกัน',O:'อนุกรม หักล้างกัน',P:'ขนาน'}[k]]);
+ if(o.T.k==='c')cellAsk();else say('รวมได้ '+o.txt,'good');draw()}
+function cellAsk(){const T=st.T,I=T.e/(L.R+T.r);st.ph='solve';F=[field('I','I',I,'A',{e:T.r?`I = ε/(R + r) = ${fmt(T.e)}/(${fmt(L.R)} + ${fmt(T.r)})`:`I = ε/R = ${fmt(T.e)}/${fmt(L.R)}`,w:x=>T.r&&Math.abs(x-T.e/L.R)<.01?'ลืมความต้านทานภายใน r':'ใช้ ε ของชุดแบตเตอรี่ หารด้วยความต้านทานทั้งวงจร',h:T.r?'ใช้ I = ε/(R + r)':'ใช้ I = ε/R'})];
+ if(T.r)F.push(field('V','ΔV ระหว่างขั้ว',I*L.R,'V',{e:`ΔV = ε − Ir = ${fmt(T.e)} − (${fmt(I)})(${fmt(T.r)})`,w:x=>Math.abs(x-T.e)<.01?'ε คือความต่างศักย์ตอนไม่มีกระแส ตอนนี้มีกระแสผ่าน r อยู่':'ใช้ ΔV = ε − Ir',h:'ใช้ ΔV = ε − Ir หรือ ΔV = IR'}));cur='I';say('เหลือก้อนเดียวแล้ว หากระแสไฟฟ้าต่อได้เลย','good')}
+// KVL 5 ขั้น
+const pdTx=e=>L.k?(e.u?fmt(L.x)+'R':fmt(L.x*e.v)+' V'):(e.v===1?'':fmt(e.v))+Iname(e.b);
+// ตัวเลือกความต่างศักย์ ข้อแรกในแต่ละชุดคือคำตอบ แล้วสลับที่ตามลำดับชิ้น
+function pdOpt(e){const o=C.B.length>1?[0,2,1].map(b=>[b===e.b?'y':'n'+b,(e.v===1?'':fmt(e.v))+Iname(b)]):L.k?(x=>[['y',`${fmt(L.x)} × ${x}`],['nq',`${fmt(L.x)} ÷ ${x}`],['nr',`${x} ÷ ${fmt(L.x)}`]])(e.u?'R':fmt(e.v)):[['y',`I × ${fmt(e.v)}`],['nq',`I ÷ ${fmt(e.v)}`],['nr',`${fmt(e.v)} ÷ I`]];if(C.B.length>1)return o;const k=e.id%3;return o.slice(k).concat(o.slice(0,k))}
+function go(){save();if(L.y==='two'){st.ph='join';say(`ดูลูกศร I₁ กับ I₂ ในสาขากลาง ไปทางเดียวกันหรือสวนทางกัน`)}else toPol()}
+function toPol(){st.ph='pol';say('แบตเตอรี่ใช้ขั้วจริงที่เห็นในรูป เหลือกำหนดขั้วให้ตัวต้านทานทุกตัว')}
+function joinPick(v){const g=join(st.d);if(v!==g)return fail(g>0?'ในสาขากลาง I₁ กับ I₂ ไปทางเดียวกัน กระแสต้องเสริมกัน':'ในสาขากลาง I₁ กับ I₂ สวนทางกัน กระแสต้องหักล้างกัน');save();log.push([`I₃ = I₁ ${v>0?'+':'−'} I₂`,'กระแสในสาขากลาง ทิศเดียวกับ I₁']);st.E.push({n:'สาขากลาง',L:[{c:1,s:'1'}],R:[{c:1,s:'0'},{c:v,s:'2'}]});toPol();draw()}
+const nextR=k=>C.E.find(e=>isR(e)&&!st[k].includes(e.id));
+function polPick(id,q){const e=C.E[id];if(plusEnd(e,st.d)!==q)return fail(`ดูลูกศร ${Iname(e.b)} อีกครั้ง กระแสเข้าด้านใด ด้านนั้นเป็นบวก ด้านที่กระแสออกเป็นลบ`,id);save();st.pol.push(id);if(nextR('pol'))say('ถูกต้อง','good');else{st.ph='pd';say('ครบทุกตัวแล้ว แบตเตอรี่ใช้ค่าตามที่มี ส่วนตัวต้านทานใช้ I คูณ R','good')}draw()}
+function pdPick(k){const e=nextR('pd');if(k!=='y')return fail(k[0]==='n'&&C.B.length>1?`ดูลูกศรในสาขานี้ กระแสที่ผ่านตัวต้านทานตัวนี้คือ ${Iname(e.b)}`:'ความต่างศักย์ของตัวต้านทานเท่ากับ I คูณ R',e.id);save();st.pd.push(e.id);if(nextR('pd'))say(`ถูกต้อง ΔV = ${pdTx(e)}`,'good');else{st.ph='dir';say('ได้ความต่างศักย์ครบแล้ว จะไล่จากตรงไหน ทางไหนก็ได้ แต่ต้องไล่ทางเดียวจนครบวง','good')}draw()}
+function dirPick(v){save();const id=route(C,st.m,st.wd,st.s0)[0].e.id;st.s0=id;st.wd=v*along(st.d,st.m);st.ph='walk';st.i=0;say('ลูกศรสีส้มคือทิศที่กำลังไล่ ดูว่าเจอเครื่องหมายใดก่อน');draw()}
+const raw=(s,g)=>{const e=s.e;return e.k==='e'?{c:g*(e.u?1:e.v),s:e.u?'u':''}:L.k?{c:g*L.x*(e.u?1:e.v),s:e.u?'u':''}:{c:g*e.v,s:String(e.b)}};
+const term=(s,g)=>{const e=s.e,p=st.eq.length?(g>0?'+ ':'− '):(g>0?'':'−');return p+(e.k==='e'?(e.u?'ε':fmt(e.v)):L.k&&!e.u?fmt(L.x*e.v):pdTx(e))};
+function step(v){const S=route(C,st.m,st.wd,st.s0),s=S[st.i],g=first(s,st.d);if(v!==g)return fail(`ไล่ตามลูกศรสีส้ม จะเจอขั้ว ${g>0?'+':'−'} ของอุปกรณ์นี้ก่อน จึงใช้เครื่องหมาย ${g>0?'+':'−'}`,s.e.id);
+ save();st.eq.push(term(s,g));st.tm.push(raw(s,g));st.i++;if(st.i<S.length){say('ถูกต้อง','good');return draw()}
+ log.push([st.eq.join(' ')+' = 0',L.y==='two'?`ΣE = 0 ของวง ${st.m+1}`:'ΣE = 0']);st.E.push({n:L.y==='two'?'วง '+(st.m+1):'สมการ',L:st.tm,R:[]});st.tm=[];st.eq=[];st.i=0;st.s0=null;st.wd=1;st.m++;if(st.m<C.loops.length){st.ph='dir';say('ได้สมการของวง 1 แล้ว ต่อไปวง 2','good');return draw()}
+ st.ph='solve';solveAsk();say('ได้สมการครบแล้ว แตะสองพจน์แล้วกดรวมกัน หรือแตะพจน์เดียวแล้วกดย้ายข้าง','good');draw()}
+// แตะพจน์ในสมการ
+const vn=s=>s==='u'?(C.E.find(e=>e.u).k==='e'?'ε':'R'):Iname(+s),tt=(x,first)=>(x.c<0?(first?'−':'− '):first?'':'+ ')+(x.s&&Z(Math.abs(x.c)-1)?'':fmt(Math.abs(x.c)))+(x.s?vn(x.s):''),side=A=>A.map((x,i)=>tt(x,!i)).join(' ')||'0',eqTx=q=>side(q.L)+' = '+side(q.R);
+const fid=s=>s==='u'?'u':'I'+s,known=s=>{const f=F.find(f=>f.id===fid(s));return f&&f.ok?f.v:null};
+const relI3=()=>[{c:1,s:'0'},{c:join(st.d),s:'2'}];
+function put(k,q,why){save();st.E[k]={...st.E[k],...q};st.sel=[];log.push([eqTx(st.E[k]),why]);say(why,'good');
+ for(const e of st.E){const o=eqDone(e),f=o&&F.find(f=>f.id===fid(o.s));if(f&&!f.ok&&Math.abs(f.v-o.v)<1e-6){f.ok=true;buf='';say(`ได้ ${f.label} = ${fmt(f.v)} ${f.u}${f.v<0&&f.id[0]==='I'?' ติดลบ ทิศจริงตรงข้ามกับลูกศร':''}`,'good')}}next()}
+function eqAct(a){const S=st.sel,x=S[0],q=x&&st.E[x.k],T=x&&q[x.z][x.i];
+ if(a==='ej'){const o=eqJoin(q,S[0],S[1]);if(o.why){st.sel=[];return fail(o.why,{t:S})}const y=q[S[1].z][S[1].i];return put(x.k,o.q,`รวม ${tt(T,1)} กับ ${tt(y,1)}`)}
+ if(a==='em')return put(x.k,eqMove(q,x).q,`ย้าย ${tt(T,1)} ไปอีกข้าง เปลี่ยนเครื่องหมาย`);
+ if(a==='ed'){const o=eqDiv(q,x);if(o.why){st.sel=[];return fail(o.why,{t:S})}return put(x.k,o.q,`หารทั้งสองข้างด้วย ${fmt(T.c)}`)}
+ if(a==='e3')return put(x.k,eqSub(q,x,relI3()).q,`แทน I₃ = ${side(relI3())}`);
+ if(a==='ev')return put(x.k,eqSub(q,x,[{c:known(T.s),s:''}]).q,`แทน ${vn(T.s)} = ${fmt(known(T.s))}`);
+ const s=a.slice(2),[p,r]=[st.E[1],st.E[2]];if([p,r].some(e=>eqCoef(e,'1')||[...e.L,...e.R].some(y=>y.s==='1')))return fail('แทน I₃ ในสมการของทั้งสองวงให้หมดก่อน',{});
+ if(![p,r].every(eqTidy))return fail('จัดสมการของแต่ละวงให้เหลือ I₁ I₂ และตัวเลข อย่างละพจน์เดียวก่อน',{});
+ if([p,r].some(e=>Z(eqCoef(e,s))))return fail(`มีสมการที่ไม่มี ${vn(s)} อยู่แล้ว ใช้สมการนั้นหาตัวแปรที่เหลือได้เลย`,{});
+ const o=eqElim(p,r,s),m=(v,n)=>v===1?`วง ${n}`:`(วง ${n} คูณ ${fmt(v)})`;if(!st.E[3])st.E[3]=null;put(3,{n:'กำจัด '+vn(s),...o.q},`${m(o.m,1)} ${o.k<0?'ลบ':'บวก'} ${m(o.n,2)} เพื่อกำจัด ${vn(s)}`)}
+// ขั้นที่ควรทำต่อ ใช้กับคำใบ้
+function nextMove(){const un=q=>[...new Set([...q.L,...q.R].filter(x=>x.s&&known(x.s)===null).map(x=>x.s))],two=L.y==='two',ix=st.E.map((_,k)=>k),find=(k,f)=>{for(const z of['L','R'])for(let i=0;i<st.E[k][z].length;i++)if(f(st.E[k][z][i],z))return{k,z,i}};
+ const tidy=k=>{const q=st.E[k];for(const z of['L','R'])for(let i=0;i<q[z].length;i++)for(let j=i+1;j<q[z].length;j++)if(q[z][i].s===q[z][j].s)return{a:'ej',sel:[{k,z,i},{k,z,i:j}],t:`รวม ${tt(q[z][i],1)} กับ ${tt(q[z][j],1)} ได้`};
+  const vz=q.L.some(x=>x.s)?'L':'R',m=find(k,(x,z)=>z===vz?!x.s:!!x.s);if(m)return{a:'em',sel:[m],t:`ย้าย ${tt(q[m.z][m.i],1)} ไปอีกข้าง`}};
+ const one=ix.filter(k=>un(st.E[k]).length===1).sort((a,b)=>b-a)[0];
+ if(one!==undefined){const v=find(one,x=>x.s&&known(x.s)!==null);if(v){const x=st.E[one][v.z][v.i];return{a:'ev',sel:[v],t:`รู้ ${vn(x.s)} แล้ว แทนค่าในสมการ${st.E[one].n}`}}const m=tidy(one);if(m)return m;const d=find(one,x=>x.s);return{a:'ed',sel:[d],t:`หารทั้งสองข้างด้วย ${fmt(st.E[one][d.z][d.i].c)}`}}
+ if(!two)return null;for(const k of[1,2]){const v=find(k,x=>x.s==='1');if(v)return{a:'e3',sel:[v],t:`แทน I₃ = ${side(relI3())} ในสมการวง ${k}`}}
+ for(const k of[1,2]){const m=tidy(k);if(m)return m}return{a:'e:2',sel:[],t:'ทั้งสองสมการเหลือ I₁ กับ I₂ แล้ว กำจัดตัวแปรหนึ่งตัว'}}
+function solveAsk(){const X=currents(C,st.d),neg=x=>'ขนาดถูกแล้ว ดูเครื่องหมายอีกครั้ง ถ้าทิศจริงตรงข้ามกับลูกศร ค่าต้องติดลบ';F=[];
+ if(L.k){const u=C.E.find(e=>e.u);F.push(field('u',u.k==='e'?'ε':'R',u.v,u.k==='e'?'V':'Ω',{e:'จากสมการของวง',h:'ย้ายพจน์ที่รู้ค่าไปอีกข้างของสมการ',w:()=>'แทนกลับในสมการแล้วยังไม่เท่ากับ 0'}))}
+ else(C.B.length>1?[0,2,1]:[0]).forEach(b=>{const v=X[b];F.push(field('I'+b,Iname(b),v,'A',{e:v<0?'ติดลบ ทิศจริงตรงข้ามกับลูกศร':'ทิศตรงกับลูกศร',neg,w:()=>'แทนกลับในสมการแล้วยังไม่เท่ากัน'}))});
+ if(L.gnd)['A','B'].forEach(n=>F.push(field('V'+n,'V_'+n,vab(C,X[0]*st.d[0],n,'C'),'V',{e:`ไล่จาก ${n} ไป C ใช้เครื่องหมายแรกที่เจอ และ C มีศักย์เป็น 0`,neg:()=>'ขนาดถูกแล้ว ดูว่าจุดนี้มีศักย์สูงหรือต่ำกว่า 0',w:()=>`เริ่มที่จุด ${n} ไล่ไปจุด C แล้วรวมค่าโดยใช้เครื่องหมายแรกที่เจอ`,h:`หา I ก่อน แล้วไล่จาก ${n} ไป C ซึ่งมีศักย์เป็น 0 รวมค่าโดยใช้เครื่องหมายแรกที่เจอ`})));
+ else if(C.E.some(e=>e.n))F.push(field('V','V_A − V_B',vab(C,X[0]*st.d[0]),'V',{e:'ไล่จาก A ไป B ใช้เครื่องหมายแรกที่เจอ',neg:()=>'ขนาดถูกแล้ว ดูว่าจุดใดมีศักย์สูงกว่า',w:()=>'เริ่มที่จุด A ไล่ไปจุด B แล้วรวมค่าโดยใช้เครื่องหมายแรกที่เจอ',h:'หา I ก่อน แล้วไล่จาก A ไป B รวมค่าโดยใช้เครื่องหมายแรกที่เจอ'}));
+ if(L.pq)F.push(field('V','V_a − V_b',vpq(C,X[0]*st.d[0]),'V',{e:'ไล่จาก a ลงไป b ตามสาขาใดก็ได้ ใช้เครื่องหมายแรกที่เจอ',neg:()=>'ขนาดถูกแล้ว ดูว่าจุดใดมีศักย์สูงกว่า',w:()=>'เริ่มที่จุด a ไล่ลงไปจุด b ตามสาขาใดก็ได้ ใช้เครื่องหมายแรกที่เจอ',h:'หากระแสให้ครบก่อน แล้วไล่จาก a ลงไป b ตามสาขาใดก็ได้ ใช้เครื่องหมายแรกที่เจอ'}));cur=F[0].id}
+const readNum=s=>{const m=s.replace(/−/g,'-').split('/');if(m.length>2||m.some(z=>z===''||isNaN(z)))return NaN;return m.length===2?m[0]/m[1]:+m[0]};
+function answer(){const f=F.find(f=>f.id===cur);if(!f||f.ok)return say('แตะช่องที่จะตอบก่อน');const x=readNum(buf);if(!isFinite(x))return say('กรอกตัวเลขก่อน ใช้เศษส่วนได้ เช่น 3/2','bad');const near=(a,b)=>Math.abs(a-b)<=.0051*Math.abs(b)+1e-9;buf='';
+ if(L.y==='kcl')return kclAns(f,x);
+ if(!near(x,f.v))return fail(`${f.label} ยังไม่ถูก ${near(-x,f.v)&&f.neg?f.neg(x):f.w(x)}`,'ans');
+ save();f.ok=true;log.push([f.id==='u'||f.id[0]==='V'&&L.y!=='cell'||/^I\d/.test(f.id)?`${f.label} = ${fmt(f.v)} ${f.u}`:`${f.e} = ${fmt(f.v)} ${f.u}`,L.y==='cell'?'':f.e]);say(`ถูกต้อง ${f.label} = ${fmt(f.v)} ${f.u}${f.v<0&&f.id[0]==='I'?' ทิศจริงตรงข้ามกับลูกศร':''}`,'good');next()}
+function next(){const n=F.find(f=>!f.ok);if(!n)return win();cur=n.id;draw()}
+function kclAns(f,x){const i=f.id,n=single(L,st.kn,i);if(x<0)return fail('กรอกเฉพาะขนาด ส่วนทิศให้ใช้ปุ่มกลับทิศลูกศร',i);
+ const ok=Math.abs(x-f.v)<=.0051*f.v&&st.d[i]>0,sum=(n,y)=>{const a=[],b=[];L.e.forEach((e,j)=>{if(j!==i&&!st.kn.has(j))return;const v=j===i?y:e[2];if(!ends(L,j).includes(n))return;((e[1]===n)===(st.d[j]>0)?a:b).push(v)});const z=q=>q.length?q.map(fmt).join(' + ')+(q.length>1?' = '+fmt(q.reduce((s,v)=>s+v,0)):''):'0';return[z(a),z(b)]};
+ if(!ok){if(!n)return fail('จุดต่อที่ปลายเส้นนี้ยังมีกระแสที่ไม่รู้อีกเส้น เริ่มจากจุดที่เหลือไม่รู้เส้นเดียวก่อน',i);const[a,b]=sum(n,x);return fail(`ที่จุด ${n} เข้า ${a} A ออก ${b} A ยังไม่เท่ากัน`,i)}
+ save();const q=n||ends(L,i)[0],[a,b]=n?sum(q,x):['',''];st.kn.add(i);f.ok=true;log.push([`${f.label} = ${fmt(f.v)} A`,n?`จุด ${q} เข้า ${a} ออก ${b}`:'']);say(`ถูกต้อง ${n?`ที่จุด ${q} กระแสเข้าเท่ากับกระแสออก`:''}`,'good');const z=F.find(f=>!f.ok&&single(L,st.kn,f.id));if(z){cur=z.id;draw()}else next()}
+function hint(){const f=F.find(f=>f.id===cur);if(!f)return;if(L.y==='kcl'){const z=F.find(q=>!q.ok&&single(L,st.kn,q.id));cur=z.id;say(`ดูที่จุด ${single(L,st.kn,z.id)} มี ${z.label} เส้นเดียวที่ยังไม่รู้ กระแสเข้ารวมต้องเท่ากับกระแสออกรวม`);return draw()}if(st.E&&(f.id==='u'||f.id[0]==='I'||F.some(z=>z.id[0]==='I'&&!z.ok))){const m=nextMove();if(m){st.sel=m.sel;say(m.t);return draw()}}say(f.h)}
+const flipI=b=>{st.d[b]*=-1;st.d=setMid(st.d)};
+function act(a){if(a==='reset')return start(li);if(a==='undo'){const h=hist.pop();if(!h)return;const o=JSON.parse(h);st=o.st;if(st.kn)st.kn=new Set(st.kn);log=o.log;won=o.won;cur=o.cur;buf='';if(!o.n)F=[];else F.forEach((f,i)=>f.ok=o.F[i]);say('ย้อนกลับแล้ว');return draw()}
+ if('SOP'.includes(a))return doMerge(a);if(a==='flip')st.d[cur]*=-1;if(/^e[jmd3v:]/.test(a))return eqAct(a);if(a==='fi')flipI(0);if(a==='f2')flipI(2);if(a==='go')go();if(a==='jp')return joinPick(1);if(a==='jm')return joinPick(-1);if(a==='p+'||a==='p-')return polPick(nextR('pol').id,a==='p+'?1:-1);if(a[0]==='d'&&a!=='dn')return pdPick(a.slice(1));if(a==='w+')return dirPick(1);if(a==='w-')return dirPick(-1);if(a==='up')return step(1);if(a==='dn')return step(-1);if(a==='hint')return hint();draw()}
+function key(k){if(!F.length||won)return;if(k==='ตอบ')return answer();if(k==='ลบ')buf=buf.slice(0,-1);else if(k==='−')buf=buf[0]==='−'?buf.slice(1):'−'+buf;else if(buf.length<9)buf+=k;draw()}
+$('bar').onclick=e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)};
+$('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
+$('fs').onclick=e=>{const b=e.target.closest('[data-f]');if(!b||won)return;const f=F.find(f=>String(f.id)===b.dataset.f);if(f.ok)return;cur=f.id;buf='';draw()};
+$('s').onclick=e=>{if(won)return;const q=k=>{const b=e.target.closest(`[data-${k}]`);return b&&+b.dataset[k]};let v;if(L.y==='cell'&&st.ph==='merge'&&(v=q('c'))){if(st.sel.includes(v))st.sel=st.sel.filter(z=>z!==v);else if(st.sel.length>1)say('เลือกได้ครั้งละ 2 ก้อน แตะก้อนเดิมเพื่อยกเลิก','bad');else{st.sel.push(v);say(st.sel.length===2?'สองก้อนนี้ต่อกันแบบไหน':'เลือกอีก 1 ก้อน')}draw()}
+ else if(L.y==='kcl'&&(v=q('e'))!=null){if(F.find(f=>f.id===v).ok)return;if(cur===v)st.d[v]*=-1;else{cur=v;buf=''}draw()}else if(st.ph==='set'&&!L.k&&(v=q('i'))!=null){flipI(v);draw()}else if(st.ph==='pol'&&(v=q('p'))!=null)polPick(v,q('q'));else if(st.ph==='dir'&&(v=q('s'))!=null&&route(C,st.m,1,null).some(s=>s.e.id===v)){st.s0=v;draw()}};
+$('work').onclick=e=>{const b=e.target.closest('[data-t]');if(!b||won)return;const[k,z,i]=b.dataset.t.split(','),p={k:+k,z,i:+i},S=st.sel,j=S.findIndex(q=>q.k===p.k&&q.z===z&&q.i===p.i);if(j>=0)S.splice(j,1);else if(S.length&&S[0].k!==p.k||S.length>1)st.sel=[p];else S.push(p);say(st.sel.length===2?'กดรวมกัน ถ้าสองพจน์นี้บวกลบกันได้':st.sel.length?'แตะอีกพจน์เพื่อรวม หรือกดย้ายข้าง':'แตะพจน์ในสมการ');draw()};
+$('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){G=b.dataset.g;menu()}else start(+b.dataset.i)};
+onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(/^[\d./]$/.test(e.key)){e.preventDefault();key(e.key)}else if(e.key==='-')key('−');else if(e.key==='Backspace')key('ลบ');else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();key('ตอบ')}};
+start(0);
+</script></body></html>
