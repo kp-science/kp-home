@@ -37,10 +37,11 @@ td button{width:100%;height:40px;border:0;background:#fff}td .giv{font-weight:70
 .shake{animation:sh .38s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 @media(max-width:820px){html,body{height:auto}main{flex:none;grid-template-columns:minmax(0,1fr)}svg{flex:none;aspect-ratio:1000/540}aside{overflow:visible}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
-.fr{display:inline-grid;vertical-align:middle;text-align:center;line-height:1.15;font-size:.88em}.fr span+span{border-top:2px solid currentColor}
 #ex th{padding:2px 8px;line-height:1.15;cursor:pointer;text-align:left}#ex th small{font-weight:400;font-size:12px;margin-left:0;line-height:1.3}#ex th,#ex td,#ex td button{height:40px}#ex td{min-width:84px}#ex .u{min-width:64px;font-size:14px}#ex .cur th{background:#FFE9BD}#ex .c{text-align:center;font-size:13px;padding:2px}#ex .nt{padding:10px 12px;text-align:left;font-size:15px;height:auto}
 .eq .yes{background:#DDF0ED;border-color:var(--gr);color:var(--gr)}.lp{margin-bottom:6px;font-size:18px}.lp b{min-width:64px}.lp button{font-size:17px;font-weight:400}.lp .yes{font-weight:700}
 #ex td button{font-size:16px;white-space:nowrap}#ex td{min-width:112px}#pad .go{grid-row:auto}.dir main{grid-template-columns:minmax(0,1fr)}.lamp td{padding:0 4px}.lamp #th th{font-size:14px;line-height:1.2}[hidden]{display:none!important}
+.fr{position:relative;display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;font-size:.86em;margin:0 .12em}.fr>span:first-child{padding:0 .3em .06em;border-bottom:2px solid currentColor}.fr>span:last-child{padding:.06em .3em 0}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.fr.bx{gap:3px}.fr.bx>span{width:14px;height:13px;padding:0!important;border:1.5px solid currentColor!important}.fr.bx:after{content:'';position:absolute;left:-4px;right:-4px;top:50%;border-top:2px solid currentColor;margin-top:-1px}
 </style></head><body>
 <header><script src="/nav.js"></script><h1>กระแสไฟฟ้า</h1><nav id="lv" aria-label="เลือกข้อ"></nav></header>
 <main><section id="board"><div id="top"><b id="name"></b><p id="q"></p></div>
@@ -204,6 +205,13 @@ function why(M,k,x,K){const v=M.val(k),eq=(a,b)=>Math.abs(a-b)<=.01*Math.abs(b);
  if(eq(x*60,v)||eq(x,v*60))return'ดูหน่วยเวลาอีกครั้ง';const p=Math.log10(x/v);if(x>0&&Math.abs(p-Math.round(p))<.005)return'ตัวเลขถูก แต่เลขยกกำลังของสิบผิด ดูการแปลงหน่วยอีกครั้ง';if(eq(x,1/v))return'กลับเศษส่วนอยู่ ดูว่าอะไรหารอะไร';if(eq(x,v*1.6e-19)||eq(x,v/1.6e-19))return'ดูว่าต้องคูณหรือหารด้วย e';
  return ways(M,k,K).length?'หาได้จากค่าที่มีแล้ว ลองเลือกสมการด้านล่างรูป':'ค่าที่มียังไม่พอหาตัวนี้ในขั้นเดียว ลองหาตัวอื่นก่อน'}
 const readNum=s=>{const g=z=>z===''||isNaN(z)?NaN:+z,m=s.split('/');return m.length===2?g(m[0])/g(m[1]):m.length>2?NaN:g(s)};
+// เขียน a/b ให้เป็นเศษบนส่วนล่าง หน่วยอย่าง m/s คงไว้ รับข้อความหรือ HTML ง่าย ๆ ที่ยังไม่มีเศษส่วน
+function H(s){s=String(s).replace(/ \/ /g,'/').replace(/<br>/g,' \u0003 ').replace(/<\//g,'\u0001').replace(/(kg m|kg|J|m|ตัว)\/(\(kg K\)|kg|mol|m³|s²?)(?![\w₀-₉])/g,'$1\u0002$2');
+ const go=s=>{const i=s.indexOf('/');if(i<0)return s;const end=c=>c===undefined||c===' '||c==='=',all=t=>{if(t[0]!=='('||!t.endsWith(')'))return t;let d=0;for(let k=0;k<t.length;k++){if(t[k]==='(')d++;if(t[k]===')'&&!--d)return k===t.length-1?t.slice(1,-1):t}return t};
+  let a=i,b=i+1,d=0;while(a>0){const c=s[a-1];if(c===')')d++;else if(c==='('){if(!d)break;d--}else if(!d&&end(c))break;a--}if(s[a]==='−')a++;
+  for(d=0;b<s.length;b++){const c=s[b];if(c==='(')d++;else if(c===')'){if(!d)break;d--}else if(!d&&(end(c)||c==='/'))break}
+  return s.slice(0,a)+`<span class="fr"><span>${go(all(s.slice(a,i)))||'&nbsp;'}\u0001span><span class="vh"> ส่วน \u0001span><span>${go(all(s.slice(i+1,b)))||'&nbsp;'}\u0001span>\u0001span>`+go(s.slice(b))};
+ return go(s).replace(/ \u0003 /g,'<br>').replace(/\u0001/g,'</').replace(/\u0002/g,'/')}
 /*END*/
 // ภาพประกอบโจทย์
 const DK='#24313F',BL='#1D4E89',OR='#C2410C',GR='#0F766E';
@@ -241,9 +249,9 @@ const $=i=>document.getElementById(i),KEY='kp-current-1';let done={};try{done=JS
 let li=0,G=LV[0].g,M,K,got,log,hist,cur,buf,eq,sel,no,hn,bad,won,miss;
 const kv=k=>vu(M,k),Lv=()=>LV[li];
 const T0='แตะค่าที่จะหา แล้วเลือกสมการที่ใช้ หรือกรอกค่าเองเลยก็ได้';
-function say(t,c=''){$('msg').className=c;$('msg').textContent=t}
+function say(t,c=''){$('msg').className=c;$('msg').innerHTML='<span>'+H(t)+'</span>'}
 function start(i){li=i;const L=Lv();G=L.g;M=build(L);log=[];hist=[];buf='';hn=bad=no=null;won=false;miss=0;eq=null;sel=[];K=new Set(M.K);got=new Set;$('hint').hidden=$('undo').hidden=!!L.ty;document.querySelector('aside').hidden=!!L.ty;document.body.classList.toggle('dir',!!L.ty);
- cur=L.ty?null:M.F[0];$('q').textContent=story(M,L);say(L.ty?'ดูชนิดของประจุและทิศที่เคลื่อนที่ แล้วเลือกคำตอบ':T0);menu();draw()}
+ cur=L.ty?null:M.F[0];$('q').innerHTML=H(story(M,L));say(L.ty?'ดูชนิดของประจุและทิศที่เคลื่อนที่ แล้วเลือกคำตอบ':T0);menu();draw()}
 function menu(){const gs=[...new Set(LV.map(l=>l.g))];$('lv').innerHTML='<div>'+gs.map(g=>{const m=LV.filter(l=>l.g===g);return`<button class="g" data-g="${g}" aria-pressed="${g===G}">${g} <small>${m.filter(l=>done[l.t]).length}/${m.length}</small></button>`}).join('')+'</div><div>'+LV.map((l,i)=>l.g!==G?'':`<button data-i="${i}" class="${done[l.t]?'ok':''}" aria-current="${i===li}" aria-label="ข้อ ${i+1} ${l.t}${done[l.t]?' ทำแล้ว':''}">${i+1}</button>`).join('')+'</div>'}
 function win(t){won=true;cur=null;done[Lv().t]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}menu();say(t,'good');if(li<LV.length-1){const b=document.createElement('button');b.className='b';b.id='next';b.textContent='ข้อต่อไป';b.onclick=()=>start(li+1);$('msg').append(b)}}
 // เลือกทิศ
@@ -252,14 +260,14 @@ function pickDir(o){const L=Lv();if(won)return;if(o!==L.a){miss++;bad=o;const n=
  log.push([DO[o],L.b?'อิเล็กตรอนเคลื่อนที่เข้าหาขั้วบวก':L.a===2?'กระแสสองทิศหักล้างกัน กระแสสุทธิเป็นศูนย์':'กระแสไฟฟ้ามีทิศเดียวกับประจุบวก และตรงข้ามกับประจุลบ']);win(`ถูกต้อง ตอบผิด ${miss} ครั้ง`);draw()}
 function drawDir(){$('work').hidden=false;$('act').innerHTML='';$('work').innerHTML='<div class="eq lp">'+DO.map((t,i)=>`<button data-l="${i}" class="${bad===i?'no shake':won&&Lv().a===i?'yes':''}">${t}</button>`).join('')+'</div>'}
 // สมการของช่องที่กำลังหา
-const fh=(x,first)=>{const[a,b]=parts(M,x);return(x.c<0?(first?'−':'− '):first?'':'+ ')+(b?`<span class="fr"><span>${a}</span><span>${b}</span></span>`:a)};
-const optH=q=>q.lb||['L','R'].map(z=>q[z].map((x,i)=>{const[a,b]=parts(M,x);return(x.c<0?'− ':i?'+ ':'')+(b?`<span class="fr"><span>${a}</span><span>${b}</span></span>`:a)}).join(' ')).join(' = ');
+const fh=(x,first)=>{const[a,b]=parts(M,x);return(x.c<0?(first?'−':'− '):first?'':'+ ')+(b?`<span class="fr"><span>${H(a)}</span><span>${H(b)}</span></span>`:H(a))};
+const optH=q=>q.lb&&H(q.lb)||['L','R'].map(z=>q[z].map((x,i)=>{const[a,b]=parts(M,x);return(x.c<0?'− ':i?'+ ':'')+(b?`<span class="fr"><span>${H(a)}</span><span>${H(b)}</span></span>`:H(a))}).join(' ')).join(' = ');
 const snap=()=>hist.push({K:new Set(K),got:new Set(got),log:[...log],cur,eq});
 const lab=a=>{const k=a.slice(2);return a==='j'?'รวมกัน':a==='m'?'ย้ายข้าง':a==='s'?'ถอดรากที่สอง':a==='x'?'เปลี่ยนสมการ':a[0]==='u'?`คูณสองข้างด้วย ${name(M,k)}`:a[0]==='p'?`แทน ${name(M,k)} = ${fmt(M.val(k))}`:(x=>Z(x.c-1)?'คูณสองข้างด้วย '+fmt(x.d):'หารด้วย '+fmt(x.c/x.d))(eq[sel[0].z][sel[0].i])};
-function drawEq(){const on=cur&&!K.has(cur)&&!won,B=(a,d)=>`<button class="b ${a==='x'?'':'main'}" data-a="${a}" ${d?'disabled':''}>${lab(a)}</button>`;$('work').hidden=!on;$('act').innerHTML='';if(!on)return;
- if(!eq){$('work').innerHTML=`<p>เลือกสมการที่จะใช้หา ${name(M,cur)}</p><div class="eq">`+eqOpts(M,cur,K).map((o,i)=>`<button class="op ${no===i?'no shake':''}" data-o="${i}" aria-label="${eqTx(M,o)}">${optH(o)}</button>`).join('')+'</div>';return}
+function drawEq(){const on=cur&&!K.has(cur)&&!won,B=(a,d)=>`<button class="b ${a==='x'?'':'main'}" data-a="${a}" ${d?'disabled':''}>${H(lab(a))}</button>`;$('work').hidden=!on;$('act').innerHTML='';if(!on)return;
+ if(!eq){$('work').innerHTML=`<p>เลือกสมการที่จะใช้หา ${name(M,cur)}</p><div class="eq">`+eqOpts(M,cur,K).map((o,i)=>`<button class="op ${no===i?'no shake':''}" data-o="${i}" aria-label="${eqTx(M,o)}"><span>${optH(o)}</span></button>`).join('')+'</div>';return}
  const h=(z,i)=>sel.some(p=>p.z===z&&p.i===i),b=(z,i)=>Array.isArray(no)&&no.some(p=>p.z===z&&p.i===i),sd=z=>eq[z].map((x,i)=>`<button data-t="${z},${i}" class="${b(z,i)?'no shake':h(z,i)?'on':''}" aria-pressed="${h(z,i)}" aria-label="${tx(M,x,!i)}">${fh(x,!i)}</button>`).join('')||'<i>0</i>';
- $('work').innerHTML=`<p>${eq.r} แตะพจน์เพื่อแทนค่า รวม หรือย้ายข้าง</p><div class="eq">${sd('L')}<i>=</i>${sd('R')}</div>`;
+ $('work').innerHTML=`<p>${H(eq.r)} แตะพจน์เพื่อแทนค่า รวม หรือย้ายข้าง</p><div class="eq">${sd('L')}<i>=</i>${sd('R')}</div>`;
  let o=sel.length===2?B('j'):sel.length?acts(eq,sel[0],K).map(a=>B(a)).join(''):B('j',1);$('act').innerHTML=o+B('x')}
 function nope(t,n){miss++;no=n;say(t,'bad');draw();setTimeout(()=>{no=null;draw()},600)}
 function choose(i){const o=eqOpts(M,cur,K)[i];if(o.w)return nope(o.w,i);const u=unknown(o,K).filter(z=>z!==cur);if(u.length)return say(`สมการนี้ถูก แต่ยังไม่รู้ ${u.map(z=>name(M,z)).join(' และ ')} จึงยังหา ${name(M,cur)} ไม่ได้ ลองสมการอื่น หรือหาค่าอื่นก่อน`,'bad');
@@ -270,13 +278,13 @@ function act(a){
  const o=run(eq,{a,sel:s},M.val);if(o.why){sel=[];return nope(o.why,s)}
  snap();eq=o.q;sel=[];log.push([eqTx(M,eq),why]);say(why,'good');const e=eqDone(eq);if(e&&Math.abs(e.v-M.val(e.s))<=1e-6*Math.abs(e.v))return got1(e.s);draw()}
 function draw(){const L=Lv();L.ty?drawDir():drawEq();$('name').textContent=`ข้อ ${li+1} ${L.t}`;$('s').innerHTML=fig();
- $('log').innerHTML=log.length?log.map(l=>`<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join(''):'<li><span>ยังไม่มี</span></li>';$('logs').scrollTop=1e5;$('undo').disabled=!hist.length;$('hint').disabled=won;if(L.ty)return;
- $('ex').innerHTML=M.ex.map(k=>{const kn=K.has(k),c=[M.K.has(k)?'giv':'',got.has(k)?'got':'',M.F.includes(k)?'tg':'',!kn&&cur===k?'on':'',hn===k?'hn':'',bad===k?'shake':''].join(' ');return`<tr class="${cur===k?'cur':''}"><th data-c="${k}">${name(M,k)}<small>${XN[k][2]}</small></th><td><button data-c="${k}" class="${c}" aria-label="${name(M,k)}">${kn?fmt(M.val(k)):cur===k&&buf?show(buf):'?'}</button></td><td class="u">${unit(k)}</td></tr>`}).join('');
- $('out').textContent=won?'หาครบแล้ว':cur?`${name(M,cur)} = ${show(buf)||'…'} ${unit(cur)}`:'เลือกค่าที่จะหาก่อน'}
+ $('log').innerHTML=log.length?log.map(l=>`<li><b>${H(l[0])}</b><span>${H(l[1])}</span></li>`).join(''):'<li><span>ยังไม่มี</span></li>';$('logs').scrollTop=1e5;$('undo').disabled=!hist.length;$('hint').disabled=won;if(L.ty)return;
+ $('ex').innerHTML=M.ex.map(k=>{const kn=K.has(k),c=[M.K.has(k)?'giv':'',got.has(k)?'got':'',M.F.includes(k)?'tg':'',!kn&&cur===k?'on':'',hn===k?'hn':'',bad===k?'shake':''].join(' ');return`<tr class="${cur===k?'cur':''}"><th data-c="${k}">${name(M,k)}<small>${XN[k][2]}</small></th><td><button data-c="${k}" class="${c}" aria-label="${name(M,k)}">${kn?H(fmt(M.val(k))):cur===k&&buf?H(show(buf)):'?'}</button></td><td class="u">${unit(k)}</td></tr>`}).join('');
+ $('out').innerHTML=won?'หาครบแล้ว':cur?`${name(M,cur)} = ${buf?H(show(buf)):'…'} ${unit(cur)}`:'เลือกค่าที่จะหาก่อน'}
 const show=b=>b.replace(/^e/,'1e').replace(/e(-?\d*)$/,(_,n)=>' × 10'+(n?SP(n):'ⁿ'));
-$('pad').innerHTML='<output id="out"></output>'+['7','8','9','ลบ','4','5','6','×10ⁿ','1','2','3','−','0','.','/','ตอบ'].map(k=>`<button data-k="${k}" class="${k==='ตอบ'?'go':''}" ${k==='/'?'aria-label="เศษส่วน"':k==='×10ⁿ'?'aria-label="คูณสิบยกกำลัง"':k==='−'?'aria-label="เครื่องหมายลบของเลขยกกำลัง"':''}>${k}</button>`).join('');
+$('pad').innerHTML='<output id="out"></output>'+['7','8','9','ลบ','4','5','6','×10ⁿ','1','2','3','−','0','.','/','ตอบ'].map(k=>`<button data-k="${k}" class="${k==='ตอบ'?'go':''}" ${k==='/'?'aria-label="เศษส่วน"':k==='×10ⁿ'?'aria-label="คูณสิบยกกำลัง"':k==='−'?'aria-label="เครื่องหมายลบของเลขยกกำลัง"':''}>${k==='/'?'<span class="fr bx"><span></span><span></span></span>':k}</button>`).join('');
 function pick(k){if(won||K.has(k))return;if(cur!==k){cur=k;eq=null;sel=[]}buf='';hn=null;say(eq?'แตะพจน์ในสมการ หรือกรอกค่าเอง':`เลือกสมการที่จะใช้หา ${name(M,k)} หรือกรอกค่าเอง`);draw()}
-function key(k){if(won||Lv().ty)return;if(!cur||K.has(cur))return say('แตะค่าที่ยังไม่รู้ก่อน');if(k==='ลบ')buf=buf.slice(0,-1);else if(k==='ตอบ')return answer();else if(k==='×10ⁿ'){if(!buf.includes('e')&&!buf.includes('/'))buf=(buf||'1')+'e'}else if(k==='−'){if(buf.endsWith('e'))buf+='-'}else if(buf.length<12&&!((k==='.'||k==='/')&&buf.includes('e')))buf+=k;draw()}
+function key(k){if(won||Lv().ty)return;if(!cur||K.has(cur))return say('แตะค่าที่ยังไม่รู้ก่อน');if(k==='ลบ')buf=buf.slice(0,-1);else if(k==='ตอบ')return answer();else if(k==='×10ⁿ'){if(!buf.includes('e')&&!buf.includes('/'))buf=(buf||'1')+'e'}else if(k==='−'){if(buf.endsWith('e'))buf+='-'}else if(buf.length<12&&!((k==='.'||k==='/')&&buf.includes('e'))&&!(k==='/'&&(!buf||buf.includes('/'))))buf+=k;draw()}
 function answer(){const x=readNum(buf),k=cur;if(!isFinite(x))return say('กรอกตัวเลขก่อน เลขยกกำลังกด ×10ⁿ แล้วใส่เลขชี้กำลัง','bad');const v=M.val(k);
  if(Math.abs(x-v)>.0101*Math.abs(v)){miss++;bad=k;say(`${name(M,k)} ยังไม่ถูก ${why(M,k,x,K)}`,'bad');buf='';draw();setTimeout(()=>{bad=null;draw()},600);return}
  snap();const w=ways(M,k,K)[0];log.push([`${name(M,k)} = ${kv(k)}`,w?'ใช้ '+eqTx(M,w):'คิดรวบหลายขั้น']);got1(k)}
