@@ -31,7 +31,7 @@ td button{width:100%;height:40px;border:0;background:#fff}td .giv{font-weight:70
 #pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pad output{grid-column:1/-1;min-height:46px;background:#fff;border:2px solid var(--bl);border-radius:6px;font-size:21px;padding:6px 12px;font-variant-numeric:tabular-nums}
 #pad button{height:46px;border:1.5px solid var(--ln);background:#fff;border-radius:6px;font-size:20px}#pad .go{grid-row:span 2;height:auto;background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700;font-size:18px}
 .b.main{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700;font-size:18px}#act{display:contents}
-#work[hidden]{display:none}#work{border-top:1px solid var(--ln);padding:6px 14px 8px}#work p{margin:0 0 4px;font-size:15px;color:#4B5A69}
+#work[hidden]{display:none}#work{border-top:1px solid var(--ln);padding:6px 14px 8px}#work{min-height:92px}#st{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}#st:empty{display:none}#st span{padding:2px 12px;border:1.5px solid var(--ln);border-radius:6px;font-size:15px;color:#4B5A69}#st .on{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700}#work p{margin:0 0 4px;font-size:15px;color:#4B5A69}
 .eq{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:22px;font-variant-numeric:tabular-nums}.eq i{font-style:normal;font-weight:700;padding:0 4px}
 .eq button{min-height:44px;min-width:44px;padding:2px 10px;border:1.5px solid var(--ln);background:#F5F8FB;border-radius:6px;font-size:22px;font-weight:700}.eq .op{font-size:19px;background:#fff}.eq .on{background:#FFE9BD;border-color:#B7791F}.eq .no{background:#FCEBE3;border-color:#C2410C}
 .shake{animation:sh .38s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
@@ -39,15 +39,15 @@ td button{width:100%;height:40px;border:0;background:#fff}td .giv{font-weight:70
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
 </style></head><body>
 <header><script src="/nav.js"></script><h1>กฎของโอห์ม หา ΔV I R ในวงจร</h1><nav id="lv" aria-label="เลือกข้อ"></nav></header>
-<main><section id="board"><div id="top"><b id="name"></b><p id="q"></p></div>
+<main><section id="board"><div id="top"><b id="name"></b><p id="q"></p><div id="st"></div></div>
 <svg id="s" viewBox="0 0 1000 540" role="img" aria-label="วงจรไฟฟ้า"></svg>
 <div id="work" hidden></div><div id="msg" role="status" aria-live="polite"></div>
 <div id="logs"><h2>วิธีคิดที่ทำมาแล้ว</h2><ol id="log"></ol></div>
-<div id="bar"><span id="act"></span><button class="b" id="hint">ขอคำใบ้</button><button class="b" id="undo">ย้อนกลับ</button><button class="b" id="reset">เริ่มใหม่</button></div></section>
+<div id="bar"><span id="act"></span><button class="b" id="fold">ยุบรวม</button><button class="b" id="unf">คลี่ออก</button><button class="b" id="hint">ขอคำใบ้</button><button class="b" id="undo">ย้อนกลับ</button><button class="b" id="reset">เริ่มใหม่</button></div></section>
 <aside><table><thead><tr><th></th><th id="hV"></th><th id="hI"></th><th id="hR"></th></tr></thead><tbody id="tb"></tbody></table><div id="pad"></div></aside></main>
 <script>
 /*ENGINE*/
-// ข้อมูลโจทย์: c วงจร (S อนุกรม P ขนาน ตัวเลขคือความต้านทาน), V ความต่างศักย์ของแบตเตอรี่, k ค่าที่บอก, f ค่าที่ให้หา, l แบบวาดขั้นบันได, m หน่วย mA และ kΩ
+// ข้อมูลโจทย์: c วงจร (S อนุกรม P ขนาน ตัวเลขคือความต้านทาน), V ความต่างศักย์ของแบตเตอรี่, k ค่าที่บอก, f ค่าที่ให้หา, l แบบวาดขั้นบันได, u แถวของกลุ่มขึ้นในตารางเมื่อยุบแล้วเท่านั้น, m หน่วย mA และ kΩ
 // ชื่อช่อง: V1 I1 R1 ของตัวที่ 1, V23 ของกลุ่มที่มีตัวที่ 2 กับ 3, Vt It Rt ของทั้งวงจร, R* คือความต้านทานทุกตัว
 const LV=[
 {g:'ตัวเดียว',t:'หากระแสไฟฟ้า',c:'4',V:12,k:'Vt R*',f:'It'},
@@ -86,7 +86,32 @@ const LV=[
 {g:'ย้อนหา',t:'กิ่งนอกไม่รู้ค่า',c:'P(12,S(2,P(6,3)))',V:12,k:'It I3 R2 R3 R4',f:'R1'},
 {g:'ย้อนหา',t:'รู้ ΔV ที่ปลายขั้นบันได',c:'S(2,P(6,S(4,2)))',V:10,k:'V4 R*',f:'Vt',l:1},
 {g:'ย้อนหา',t:'คู่ขนานสองชุดกับตัวท้าย',c:'S(P(4,4),P(6,3),1)',V:15,k:'Vt I1 R1 R2 R3 R5',f:'R4'},
-{g:'ย้อนหา',t:'ไล่จากกิ่งในออกมา',c:'S(3,P(S(2,4),6))',V:24,k:'I4 R*',f:'Vt V2'}
+{g:'ย้อนหา',t:'ไล่จากกิ่งในออกมา',c:'S(3,P(S(2,4),6))',V:24,k:'I4 R*',f:'Vt V2'},
+{g:'ยุบแล้วคลี่กลับ',t:'อนุกรม 2 ตัว ถาม ΔV ตัวหลัง',c:'S(3,7)',V:20,k:'Vt R*',f:'V2',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'ขนาน 2 ตัว ถามกระแสกิ่งล่าง',c:'P(20,5)',V:20,k:'Vt R*',f:'I2',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'อนุกรม 3 ตัว ถามตัวท้าย',c:'S(2,7,3)',V:24,k:'Vt R*',f:'V3',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'ขนาน 3 กิ่ง ถามกิ่งล่างสุด',c:'P(9,18,3)',V:18,k:'Vt R*',f:'I3',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'ตัวเดี่ยวหน้าคู่ขนาน ถาม ΔV ของตัวในคู่',c:'S(7,P(4,12))',V:20,k:'Vt R*',f:'V2',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'ตัวเดี่ยวหน้าคู่ขนาน ถามกระแสในกิ่ง',c:'S(6,P(18,9))',V:36,k:'Vt R*',f:'I3',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'คู่ขนานหน้าตัวเดี่ยว',c:'S(P(12,4),9)',V:24,k:'Vt R*',f:'I1',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'กิ่งบนสองตัว ถามตัวแรก',c:'P(S(7,2),18)',V:18,k:'Vt R*',f:'V1',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'คู่ขนานอยู่กลาง ถามกิ่งล่าง',c:'S(3,P(8,24),6)',V:30,k:'Vt R*',f:'I3',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'คู่ขนานหลังตัวเดี่ยว หน่วยกิโลโอห์ม',c:'S(9,P(12,4))',V:24,k:'Vt R*',f:'I3',u:1,m:1},
+{g:'ยุบแล้วคลี่กลับ',t:'สองกิ่ง กิ่งละสองตัว ถามตัวท้ายกิ่งล่าง',c:'P(S(5,7),S(1,5))',V:12,k:'Vt R*',f:'V4',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'คู่ขนานสองชุด ถามชุดหลัง',c:'S(P(4,12),P(9,18))',V:27,k:'Vt R*',f:'I4',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'ตัวหน้ากับสามกิ่ง',c:'S(3,P(10,15,30))',V:24,k:'Vt R*',f:'I4',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'คู่อนุกรมอยู่ในขนาน',c:'S(4,P(S(5,7),6))',V:24,k:'Vt R*',f:'V3',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'คู่ขนานอยู่ในกิ่งล่าง',c:'P(8,S(4,P(6,12)))',V:24,k:'Vt R*',f:'I4',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'ขั้นบันไดสองช่วง ถามตัวท้าย',c:'S(5,P(12,S(1,3)))',V:32,k:'Vt R*',f:'V4',u:1,l:1},
+{g:'ยุบแล้วคลี่กลับ',t:'ตัวหน้ากับสองกิ่ง กิ่งละสองตัว',c:'S(2,P(S(8,4),S(1,5)))',V:18,k:'Vt R*',f:'V5',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'คู่ขนานหัวท้าย ตัวเดี่ยวอยู่กลาง',c:'S(P(20,5),3,P(6,3))',V:27,k:'Vt R*',f:'I2 I5',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'กิ่งบนมีคู่ขนานซ้อน',c:'P(S(3,P(9,18)),S(4,14))',V:27,k:'Vt R*',f:'V3',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'คู่ขนานซ้อนกลางกิ่งล่าง',c:'P(10,S(2,P(4,12),5))',V:20,k:'Vt R*',f:'I3 V5',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'ซ้อนสามชั้น',c:'S(1,P(S(2,P(6,12)),3))',V:27,k:'Vt R*',f:'V4',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'ขั้นบันไดปลายเป็นคู่ขนาน ถามกิ่งใน',c:'S(2,P(12,S(4,P(12,24))))',V:24,k:'Vt R*',f:'I5',u:1,l:1},
+{g:'ยุบแล้วคลี่กลับ',t:'ซ้อนสามชั้น มีตัวหน้าและตัวท้าย',c:'S(1,P(12,S(6,P(9,18))),3)',V:30,k:'Vt R*',f:'V5',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'กลุ่มเหมือนกันสองชุดต่อกัน',c:'S(P(9,S(4,14)),P(8,S(3,5)))',V:30,k:'Vt R*',f:'I3 V6',u:1},
+{g:'ยุบแล้วคลี่กลับ',t:'ขั้นบันไดสามช่วง',c:'S(3,P(10,S(4,P(9,S(7,11)))))',V:48,k:'Vt R*',f:'V6',u:1,l:1}
 ];
 const SUB=n=>String(n).replace(/\d/g,d=>'₀₁₂₃₄₅₆₇₈₉'[d]);
 // สร้างต้นไม้ของวงจร แล้วคิดค่าจริงทุกช่อง
@@ -97,7 +122,7 @@ function build(L){const T=parse(L.c);T.root=true;T.id='t';const res=t=>t.R=t.k==
  const flow=(t,V)=>{t.V=V;t.I=V/t.R;(t.ch||[]).forEach(c=>flow(c,t.k==='S'?t.I*c.R:V))};flow(T,L.V);
  const N=[];walk(T,(t,p)=>{t.p=p;N.push(t)});const by={};N.forEach(t=>by[t.id]=t);
  const cells=s=>s.split(' ').flatMap(z=>z==='R*'?N.filter(t=>t.k==='r').map(t=>'R'+t.id):[z]);
- return{T,N,by,val:k=>by[k.slice(1)][k[0]],K:new Set(cells(L.k)),F:cells(L.f)}}
+ return{T,N,by,u:L.u,val:k=>by[k.slice(1)][k[0]],K:new Set(cells(L.k)),F:cells(L.f)}}
 // ทุกวิธีที่หาช่อง k ได้ในขั้นเดียว: {need ช่องที่ต้องรู้, r ชื่อหลัก, e สมการแทนค่า}
 function ways(M,k){const q=k[0],t=M.by[k.slice(1)],o=[],nm=z=>name(M,z),f=z=>fmt(M.val(z)),id=t.id;
  const A={V:['I','R'],I:['V','R'],R:['V','I']}[q].map(x=>x+id);
@@ -149,6 +174,29 @@ const frac=v=>{for(let q=1;q<3000;q++)if(Math.abs(v*q-Math.round(v*q))<1e-7)retu
 function nextStep(q,K){const S=['L','R'];for(const z of S)for(let i=0;i<q[z].length;i++){const k=syms(q[z][i].s).find(s=>K.has(s));if(k)return{a:'p:'+k,sel:[{z,i}]}}
  for(const z of S)for(let i=0;i<q[z].length;i++)for(let j=i+1;j<q[z].length;j++)if(q[z][i].s===q[z][j].s)return{a:'j',sel:[{z,i},{z,i:j}]};
  const v=q.L.some(x=>x.s)?'L':'R',n=q[v].findIndex(x=>!x.s);if(n>=0)return{a:'m',sel:[{z:v,i:n}]};if(q[v][0].s[0]==='/')return{a:'f',sel:[]};return{a:'d',sel:[{z:v,i:0}]}}
+// ยุบและคลี่วงจร: C คือกลุ่มที่ยุบเป็นตัวเดียวอยู่ตอนนี้
+const view=(M,C)=>{const go=t=>t.k==='r'||C.has(t.id)?{k:'r',id:t.id,R:t.R}:{k:t.k,id:t.id,ch:t.ch.map(go)};return go(M.T)};
+const shown=(M,C)=>{const o=[];walk(view(M,C),t=>t.k==='r'&&o.push(t.id));return o};
+const rn=(M,a)=>a.map(i=>name(M,'R'+i)).join(' กับ ').replace(/ กับ (?=.* กับ )/g,' ');
+// ตัวที่เลือกยุบเป็นตัวเดียวได้ไหม: g กลุ่มที่ได้, part เลือกไม่ครบกลุ่ม, why ต่อคนละแบบ
+function group(M,C,ids){const ts=ids.map(i=>M.by[i]),S=shown(M,C),g=ts[0].p,lv=t=>{const o=[];walk(t,z=>S.includes(z.id)&&o.push(z.id));return o};
+ if(ts.length<2||!g)return{part:'เลือกอย่างน้อย 2 ตัว'};
+ if(ts.every(t=>t.p===g)){const rest=g.ch.filter(c=>!ids.includes(c.id));if(!rest.length)return{g};const op=rest.find(c=>!S.includes(c.id));
+  return{part:op?`${rn(M,ids)} ยังยุบไม่ได้ ต้องยุบ ${rn(M,lv(op))} ที่อยู่กลุ่มเดียวกันให้เหลือตัวเดียวก่อน`:`${rn(M,ids)} อยู่กลุ่มเดียวกันแล้ว แต่ยังขาด ${rn(M,rest.map(c=>c.id))} เลือกให้ครบแล้วยุบทีเดียว`}}
+ const dep=t=>t.p?1+dep(t.p):0,d=ts.slice().sort((a,b)=>dep(b)-dep(a))[0],oth=d.p.ch.filter(c=>c!==d).flatMap(lv);
+ return{why:`${rn(M,ids)} ไม่ได้ต่ออนุกรมหรือขนานกันโดยตรง ${name(M,'R'+d.id)} ต่อ${d.p.k==='S'?'อนุกรม':'ขนาน'}อยู่กับ${oth.length>1&&d.p.ch.length===2?'กลุ่มของ':''} ${rn(M,oth)}`}}
+// สมการหาความต้านทานของกลุ่ม แทนตัวเลขให้แล้ว
+function foldEq(M,g){const S=g.k==='S',T=s=>({c:1,s});let q=S?{L:[T('R'+g.id)],R:g.ch.map(c=>T('R'+c.id)),r:'ต่ออนุกรม ความต้านทานบวกกัน'}:{L:[T('/R'+g.id)],R:g.ch.map(c=>T('/R'+c.id)),fr:1,r:'ต่อขนาน ส่วนกลับของความต้านทานบวกกัน'};g.ch.forEach((c,i)=>q=eqPut(q,{z:'R',i},'R'+c.id,c.R).q);return q}
+const carry=g=>g.k==='S'?'I':'V';
+// ขั้นต่อไปที่ควรทำ: m ยุบ ids, x คลี่ id, c คำนวณช่อง k
+function guide(M,K,C,F){const f=F.find(z=>!K.has(z));if(!f)return null;const c=k=>({a:'c',k});if(ways(M,f).some(w=>w.need.every(z=>K.has(z))))return c(f);
+ if(!K.has('Rt')){const S=shown(M,C);let g=null;walk(M.T,t=>{if(t.ch&&!C.has(t.id)&&t.ch.every(z=>S.includes(z.id)))g=t});return g?{a:'m',ids:g.ch.map(z=>z.id)}:c('Rt')}
+ if(!K.has('It'))return c('It');const path=[];for(let t=M.by[f.slice(1)];t;t=t.p)path.unshift(t);
+ for(let i=0;i<path.length-1;i++){const g=path[i],q=carry(g),n=path[i+1];if(K.has(q+n.id))continue;if(!K.has(q+g.id))return c(q+g.id);return shown(M,C).includes(g.id)?{a:'x',id:g.id}:c(q+n.id)}return c(f)}
+// คำถามเป็นประโยค
+function ask1(M,k){const q=k[0],id=k.slice(1),n=M.N.length===1?'R':'R'+SUB(id),z=` (${name(M,k)})`,b='แบตเตอรี่';
+ if(id==='t')return(q==='V'?'ความต่างศักย์ของ'+b:q==='I'?(M.N.length===1?'กระแสที่ผ่าน R':'กระแสที่ออกจาก'+b):M.N.length===1?'ความต้านทาน R':'ความต้านทานรวมของวงจร')+z;
+ return q==='V'?`ความต่างศักย์ตกคร่อม ${n}${z}`:q==='I'?`กระแสที่ไหลผ่าน ${n}${z}`:`ความต้านทาน ${n}`}
 /*DRAW*/
 // วางตำแหน่ง: คืน {W สายไฟ, D จุดต่อ, E ตัวต้านทาน {id,x,y,o}, b แบตเตอรี่}
 function layout(L,M){const W=[],D=[],E=[];
@@ -168,12 +216,13 @@ function fit(o){let a=1e9,b=-1e9,c=1e9,d=-1e9;const p=(x,y)=>{a=Math.min(a,x);b=
  const s=Math.min(1.35,940/(b-a),500/(d-c));o.t=[s,500-s*(a+b)/2,270-s*(c+d)/2];return o}
 /*END*/
 const $=i=>document.getElementById(i),KEY='kp-ohm-1';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-let eq=null,sel=[],no=null,li=0,G=LV[0].g,M,O,K,got,log,hist,cur,buf,hn,bad,won,miss,row;
+let eq=null,sel=[],no=null,li=0,G=LV[0].g,M,O,K,got,log,hist,cur,buf,hn,bad,won,miss,row,C,seen,rs=[],mg=null,ask=null,fx=null;
 const un=q=>LV[li].m?{V:'V',I:'mA',R:'kΩ'}[q]:{V:'V',I:'A',R:'Ω'}[q],kv=k=>fmt(M.val(k))+' '+un(k[0]);
 const T0='แตะช่องที่จะหา แล้วเลือกสมการที่ใช้ หรือกรอกค่าเองเลยก็ได้';
+const U0='แตะตัวต้านทานที่ต่ออนุกรมหรือขนานกันให้ครบ แล้วกดยุบรวม';
 function say(t,c=''){$('msg').className=c;$('msg').textContent=t}
-function start(i){li=i;const L=LV[i];G=L.g;M=build(L);O=layout(L,M);K=new Set(M.K);got=new Set;log=[];hist=[];buf='';hn=null;bad=null;won=false;miss=0;cur=M.F[0];row=null;clr();$('hV').textContent='ΔV (V)';$('hI').textContent=`I (${un('I')})`;$('hR').textContent=`R (${un('R')})`;
- $('q').textContent='จงหา '+M.F.map(k=>name(M,k)).join(' และ ').replace(/ และ (?=.* และ )/g,' ');say(T0);menu();draw()}
+function start(i){li=i;const L=LV[i];G=L.g;M=build(L);O=layout(L,{T:view(M,new Set)});K=new Set(M.K);got=new Set;log=[];hist=[];buf='';hn=null;bad=null;won=false;miss=0;cur=L.u?null:M.F[0];row=null;C=new Set;seen=new Set;rs=[];mg=ask=fx=null;clr();$('hV').textContent='ΔV (V)';$('hI').textContent=`I (${un('I')})`;$('hR').textContent=`R (${un('R')})`;
+ $('q').textContent='จงหา'+M.F.map(k=>ask1(M,k)).join(' และ').replace(/ และ(?=.* และ)/g,' ');say(L.u?U0:M.N.length>1?T0+' แตะตัวต้านทานหลายตัวเพื่อยุบวงจรได้':T0);menu();draw()}
 function menu(){const gs=[...new Set(LV.map(l=>l.g))];$('lv').innerHTML='<div>'+gs.map(g=>{const m=LV.filter(l=>l.g===g);return`<button class="g" data-g="${g}" aria-pressed="${g===G}">${g} <small>${m.filter(l=>done[l.t]).length}/${m.length}</small></button>`}).join('')+'</div><div>'+LV.map((l,i)=>l.g!==G?'':`<button data-i="${i}" class="${done[l.t]?'ok':''}" aria-current="${i===li}" aria-label="ข้อ ${i+1} ${l.t}${done[l.t]?' ทำแล้ว':''}">${i+1}</button>`).join('')+'</div>'}
 const BL='#1D4E89',DK='#24313F',col=k=>got.has(k)?'#0F766E':DK;
 // สมการของช่องที่กำลังหา
@@ -181,15 +230,19 @@ const sy=s=>syms(s).map(k=>name(M,k)).join(M.N.length>1?' ':''),nu=(x,fr)=>x.d?'
 const tt=(x,first,fr)=>(x.c<0?(first?'−':'− '):first?'':'+ ')+(!x.s?nu(x,fr):x.s[0]==='/'?fmt(Math.abs(x.c))+'/'+sy(x.s):(Z(Math.abs(x.c)-1)?'':fmt(Math.abs(x.c))+' ')+sy(x.s));
 const side=(q,z)=>q[z].map((x,i)=>tt(x,!i,q.fr)).join(' ')||'0',eqTx=q=>side(q,'L')+' = '+side(q,'R');
 function clr(){eq=null;sel=[];no=null;if(M.N.length===1&&cur&&!K.has(cur)){const{w,...q}=eqOpts(M,cur,K)[0];eq=q}}
-const snap=()=>hist.push({K:new Set(K),got:new Set(got),log:[...log],cur,eq,sel:[]});
-function drawEq(){const on=cur&&!K.has(cur)&&!won,B=(a,t,d)=>`<button class="b main" data-a="${a}" ${d?'disabled':''}>${t}</button>`;$('work').hidden=!on;$('act').innerHTML='';if(!on)return;
- if(!eq){$('work').innerHTML=`<p>เลือกสมการที่จะใช้หา ${name(M,cur)}</p><div class="eq">`+eqOpts(M,cur,K).map((o,i)=>`<button class="op ${no===i?'no shake':''}" data-o="${i}">${eqTx(o)}</button>`).join('')+'</div>';return}
+const vis=t=>!M.u||!t.ch||t.root||seen.has(t.id)||mg===t.id,opts=()=>eqOpts(M,cur,K).filter(o=>[...o.L,...o.R].every(x=>syms(x.s).every(s=>vis(M.by[s.slice(1)]))));
+const snap=()=>hist.push({C:new Set(C),seen:new Set(seen),mg,K:new Set(K),got:new Set(got),log:[...log],cur,eq,sel:[]});
+function drawEq(){const one=M.N.length===1,S=shown(M,C);$('fold').hidden=$('unf').hidden=one;$('fold').disabled=won||rs.length<2||!!ask;$('unf').disabled=won||rs.length!==1||!C.has(rs[0])||!!ask;$('fold').className='b'+($('fold').disabled?'':' main');$('unf').className='b'+($('unf').disabled?'':' main');
+ const on=cur&&!K.has(cur)&&!won&&!ask&&rs.length<2,B=(a,t,d)=>`<button class="b main" data-a="${a}" ${d?'disabled':''}>${t}</button>`;$('work').hidden=won;$('act').innerHTML='';if(won)return;
+ if(ask){const g=M.by[ask.id],n=rn(M,g.ch.map(c=>c.id)),m=ask.t==='m';$('work').innerHTML=`<p>${m?n+' ต่อกันแบบใด':`คลี่ ${name(M,'R'+g.id)} กลับเป็น ${n} แล้ว ค่าใดของทุกตัวเท่ากับค่าของ ${name(M,'R'+g.id)}`}</p><div class="eq">`+(m?[['S','อนุกรม'],['P','ขนาน']]:[['I','กระแสไฟฟ้า I'],['V','ความต่างศักย์ ΔV']]).map(([k,t])=>`<button class="op ${no===k?'no shake':''}" data-q="${k}">${t}</button>`).join('')+'</div>';return}
+ if(!on){$('work').innerHTML=`<p>${rs.length>1?`เลือก ${rn(M,rs)} แล้ว กดยุบรวม`:rs.length&&C.has(rs[0])?`เลือก ${rn(M,rs)} แล้ว กดคลี่ออก`:S.length>1?'แตะตัวต้านทานในรูปเพื่อยุบ หรือแตะช่องในตารางเพื่อคำนวณ':'แตะตัวต้านทานในรูปเพื่อคลี่ออก หรือแตะช่องในตารางเพื่อคำนวณ'}</p>`;return}
+ if(!eq){$('work').innerHTML=`<p>เลือกสมการที่จะใช้หา ${name(M,cur)}</p><div class="eq">`+opts().map((o,i)=>`<button class="op ${no===i?'no shake':''}" data-o="${i}">${eqTx(o)}</button>`).join('')+'</div>';return}
  const h=(z,i)=>sel.some(p=>p.z===z&&p.i===i),b=(z,i)=>no&&no.some&&no.some(p=>p.z===z&&p.i===i),sd=z=>eq[z].map((x,i)=>`<button data-t="${z},${i}" class="${b(z,i)?'no shake':h(z,i)?'on':''}" aria-pressed="${h(z,i)}">${tt(x,!i,eq.fr)}</button>`).join('')||'<i>0</i>';
  $('work').innerHTML=`<p>${eq.r} แตะพจน์เพื่อแทนค่า รวม หรือย้ายข้าง</p><div class="eq">${sd('L')}<i>=</i>${sd('R')}</div>`;
  const T=sel[0]&&eq[sel[0].z][sel[0].i];let o='';if(sel.length===2)o=B('j','รวมกัน');else if(T){o=syms(T.s).filter(k=>K.has(k)).map(k=>B('p:'+k,`แทน ${name(M,k)} = ${fmt(M.val(k))}`)).join('');if(!o&&T.s&&T.s[0]!=='/'&&!T.s.includes('*')&&!Z(T.c-1))o=B('d','หารด้วย '+fmt(T.c));o+=B('m','ย้ายข้าง')}else o=B('j','รวมกัน',1);
  if([...eq.L,...eq.R].some(x=>x.s[0]==='/')&&sel.length<2)o+=B('f','กลับเศษส่วน');if(M.N.length>1)o+='<button class="b" data-a="x">เปลี่ยนสมการ</button>';$('act').innerHTML=o}
 function nope(t,n){miss++;no=n;say(t,'bad');draw();setTimeout(()=>{no=null;draw()},600)}
-function choose(i){const o=eqOpts(M,cur,K)[i];if(!o.ok)return nope(o.w,i);const u=unknown(o,K).filter(z=>z!==cur);if(u.length)return say(`สมการนี้ถูก แต่ยังไม่รู้ ${u.map(z=>name(M,z)).join(' และ ')} จึงยังหา ${name(M,cur)} ไม่ได้ ลองสมการอื่น หรือหาช่องอื่นก่อน`,'bad');
+function choose(i){const o=opts()[i];if(!o.ok)return nope(o.w,i);const u=unknown(o,K).filter(z=>z!==cur);if(u.length)return say(`สมการนี้ถูก แต่ยังไม่รู้ ${u.map(z=>name(M,z)).join(' และ ')} จึงยังหา ${name(M,cur)} ไม่ได้ ลองสมการอื่น หรือหาช่องอื่นก่อน`,'bad');
  snap();const{w,ok,...q}=o;eq=q;sel=[];log.push([eqTx(eq),eq.r]);say('แตะพจน์ที่รู้ค่า แล้วกดแทนค่า','good');draw()}
 function put(q,why){snap();eq=q;sel=[];log.push([eqTx(eq),why]);say(why,'good');const o=eqDone(eq);if(o&&Math.abs(o.v-M.val(o.s))<=1e-6*Math.abs(o.v)){solved(o.s);return}draw()}
 function act(a){const x=sel[0],T=x&&eq&&eq[x.z][x.i];if(a==='x'){snap();eq=null;sel=[];say(T0);return draw()}
@@ -198,46 +251,73 @@ function act(a){const x=sel[0],T=x&&eq&&eq[x.z][x.i];if(a==='x'){snap();eq=null;
  if(a==='d'){const o=eqDiv(eq,x);if(o.why){const s=sel;sel=[];return nope(o.why,s)}return put(o.q,`หารทั้งสองข้างด้วย ${fmt(T.c)}`)}
  if(a==='f'){const o=eqFlip(eq);sel=[];if(o.why)return nope(o.why,[]);return put(o.q,'กลับเศษส่วนทั้งสองข้าง')}
  if(a[0]==='p'){const k=a.slice(2);return put(eqPut(eq,x,k,M.val(k)).q,`แทน ${name(M,k)} = ${kv(k)}`)}}
-function draw(){drawEq();const L=LV[li],ln=(p,c=DK,w=4)=>`<polyline points="${p.map(q=>q.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
- let h=`<g transform="translate(${O.t[1]} ${O.t[2]}) scale(${O.t[0]})">`;const act=row||(cur?cur.slice(1):null),A=act&&M.by[act];
- if(A&&A.ch&&!A.root){const ids=[];walk(A,t=>t.k==='r'&&ids.push(t.id));const B=O.E.filter(e=>ids.includes(e.id)),x=Math.min(...B.map(e=>e.x-(e.o==='v'?30:60))),X=Math.max(...B.map(e=>e.x+(e.o==='v'?125:60))),y=Math.min(...B.map(e=>e.y-54)),Y=Math.max(...B.map(e=>e.y+54));h+=`<rect x="${x}" y="${y}" width="${X-x}" height="${Y-y}" rx="12" fill="#FFF6E2" stroke="#B7791F" stroke-width="2.5" stroke-dasharray="8 6"/>`}
- O.W.forEach(p=>h+=ln(p));O.D.forEach(([x,y])=>h+=`<circle cx="${x}" cy="${y}" r="6.5" fill="${DK}"/>`);
+// ยุบและคลี่ ภาพเลื่อนระหว่างสองรูปวงจร
+const relay=()=>O=layout(LV[li],{T:view(M,C)}),mid=E=>[E.reduce((a,e)=>a+e.x,0)/E.length,E.reduce((a,e)=>a+e.y,0)/E.length];
+function anim(P,ids,out){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const E=P.E.filter(e=>ids.includes(e.id)),f={P,ids,c:mid(E),k:out?1:0},t0=performance.now(),T=380;fx=f;const go=n=>{if(fx!==f)return;const p=Math.min(1,Math.max(0,(n-t0)/T)),s=p*p*(3-2*p);f.k=out?1-s:s;if(p<1){drawS();requestAnimationFrame(go)}else{fx=null;drawS()}};requestAnimationFrame(go);setTimeout(()=>{if(fx===f){fx=null;drawS()}},T+120)}
+const under=g=>g.ch.flatMap(c=>{const o=[],S=shown(M,C);walk(c,t=>S.includes(t.id)&&o.push(t.id));return o});
+function fold(g){const P=O,ids=under(g);C.add(g.id);seen.add(g.id);mg=null;rs=[];relay();anim(P,ids,false)}
+function unfold(g){C.delete(g.id);seen.add(g.id);rs=[];relay();anim(O,under(g),true)}
+function tryFold(){const o=group(M,C,rs);if(o.part)return say(o.part);if(o.why){miss++;bad=rs.map(i=>'R'+i);rs=[];say(o.why,'bad');draw();setTimeout(()=>{bad=null;draw()},600);return}
+ if(K.has('R'+o.g.id)){snap();fold(o.g);say(`ยุบกลับเป็น ${name(M,'R'+o.g.id)} แล้ว`,'good');return draw()}ask={t:'m',id:o.g.id};say('เลือกแบบการต่อก่อน');draw()}
+function tryUnfold(){const g=M.by[rs[0]];if(!K.has('V'+g.id)&&!K.has('I'+g.id)){snap();const n=name(M,'R'+g.id);unfold(g);say(`คลี่ ${n} แล้ว แต่ยังไม่รู้ I หรือ ΔV ของ ${n} จึงยังไม่มีค่าส่งต่อ`);return draw()}
+ if(g.ch.every(c=>K.has(carry(g)+c.id))){snap();unfold(g);say('คลี่กลับแล้ว','good');return draw()}ask={t:'x',id:g.id};say('เลือกค่าที่ส่งต่อให้ทุกตัว');draw()}
+function reply(k){const g=M.by[ask.id],S=g.k==='S',n=rn(M,g.ch.map(c=>c.id)),G='R'+g.id;
+ if(ask.t==='m'){if(k!==g.k)return nope(S?`${n} อยู่บนทางเดียวกัน กระแสผ่านตัวหนึ่งแล้วต้องผ่านตัวถัดไปทั้งหมด ลองเลือกใหม่`:`${n} มีปลายทั้งสองข้างต่อร่วมกัน กระแสจึงแยกไปแต่ละตัว ลองเลือกใหม่`,k);
+  snap();ask=null;rs=[];row=null;buf='';if(!g.ch.every(c=>K.has('R'+c.id))){fold(g);say(`ยุบแล้ว แต่ยังหา ${name(M,G)} ไม่ได้ เพราะมีตัวที่ยังไม่รู้ค่า`,'good');return draw()}
+  mg=g.id;cur=G;sel=[];eq=foldEq(M,g);log.push([eqTx(eq),eq.r]);say(S?'แตะสองพจน์แล้วกดรวมกัน หรือกรอกคำตอบเลยก็ได้':'แตะสองพจน์แล้วกดรวมกัน เหลือพจน์เดียวแล้วกลับเศษส่วน หรือกรอกคำตอบเลยก็ได้','good');return draw()}
+ const q=carry(g);if(k!==q)return nope(S?`${n} ต่ออนุกรม ความต่างศักย์ถูกแบ่งไปแต่ละตัว ลองเลือกใหม่`:`${n} ต่อขนาน กระแสแยกไปแต่ละกิ่ง ลองเลือกใหม่`,k);
+ const c=q+g.id;if(!K.has(c)){ask=null;rs=[];cur=c;buf='';clr();say(`ถูกต้อง แต่ยังไม่รู้ ${name(M,c)} หาค่านี้ก่อน แล้วค่อยคลี่`,'good');return draw()}
+ snap();ask=null;eq=null;sel=[];cur=null;buf='';const A=g.ch.map(z=>q+z.id);A.forEach(z=>{if(!K.has(z)){K.add(z);got.add(z)}});unfold(g);log.push([A.map(z=>name(M,z)).join(' = ')+` = ${name(M,c)} = ${kv(c)}`,S?'ต่ออนุกรม กระแสไฟฟ้าเท่ากัน':'ต่อขนาน ΔV เท่ากัน']);after(`${A.map(z=>name(M,z)).join(' = ')} = ${kv(c)} ใช้ค่านี้หาอีกค่าของแต่ละตัวต่อได้`)}
+function tapR(id){if(fx)return;ask=null;const i=rs.indexOf(id);if(i>=0)rs.splice(i,1);else rs.push(id);if(M.N.length===1){rs=[];return pickRow(id)}
+ if(rs.length===1&&(!M.u||K.has('V'+rs[0])||K.has('I'+rs[0]))){const k=rs;pickRow(rs[0]);rs=k;if(C.has(rs[0]))say(`${name(M,'R'+rs[0])} มาจากการยุบ กดคลี่ออกได้`);return draw()}
+ if(M.u)cur=eq=null;row=null;say(!rs.length?(M.u?U0:T0):rs.length>1?`เลือก ${rn(M,rs)} แล้ว ถ้าอนุกรมหรือขนานกันกดยุบรวม`:C.has(rs[0])?`${name(M,'R'+rs[0])} มาจากการยุบ กดคลี่ออก หรือแตะตัวอื่นเพื่อยุบต่อ`:'แตะตัวที่ต่ออนุกรมหรือขนานกับตัวนี้ให้ครบ');draw()}
+function draw(){drawEq();drawS();drawT()}
+function drawS(){const X=fx?fx.P:O,L=LV[li],ln=(p,c=DK,w=4)=>`<polyline points="${p.map(q=>q.join()).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+ let h=`<g transform="translate(${X.t[1]} ${X.t[2]}) scale(${X.t[0]})">`;const act=row||(cur?cur.slice(1):null),A=act&&M.by[act];
+ if(A&&A.ch&&!A.root){const ids=[];walk(A,t=>ids.push(t.id));const B=fx||C.has(A.id)?[]:X.E.filter(e=>ids.includes(e.id));if(B.length>1){const x=Math.min(...B.map(e=>e.x-(e.o==='v'?30:60))),X=Math.max(...B.map(e=>e.x+(e.o==='v'?125:60))),y=Math.min(...B.map(e=>e.y-54)),Y=Math.max(...B.map(e=>e.y+54));h+=`<rect x="${x}" y="${y}" width="${X-x}" height="${Y-y}" rx="12" fill="#FFF6E2" stroke="#B7791F" stroke-width="2.5" stroke-dasharray="8 6"/>`}}
+ X.W.forEach(p=>h+=ln(p));X.D.forEach(([x,y])=>h+=`<circle cx="${x}" cy="${y}" r="6.5" fill="${DK}"/>`);
  const one=M.N.length===1;
- O.E.forEach(e=>{const id=one?'t':e.id,t=M.by[id],v=e.o==='v',on=act===id,R=K.has('R'+id),nm=one?'R':'R'+SUB(id),sh=bad&&bad.slice(1)===id;
-  h+=`<g class="hit" data-r="${id}"><g class="${sh?'shake':''}"><rect x="${e.x-(v?21:46)}" y="${e.y-(v?46:21)}" width="${v?42:92}" height="${v?92:42}" rx="6" fill="${sh?'#FCEBE3':on?'#FFE9BD':'#fff'}" stroke="${sh?'#C2410C':on?'#B7791F':DK}" stroke-width="3.5"/>`;
+ const tg=won?[]:M.F.filter(z=>!K.has(z)).map(z=>z.slice(1)).filter(z=>z!=='t'),has=id=>tg.filter(z=>{for(let q=M.by[z];q;q=q.p)if(q.id===id)return true;return false});
+ X.E.map(e=>fx&&fx.ids.includes(e.id)?{...e,x:e.x+(fx.c[0]-e.x)*fx.k,y:e.y+(fx.c[1]-e.y)*fx.k}:e).forEach(e=>{const id=one?'t':e.id,t=M.by[id],v=e.o==='v',on=rs.length?rs.includes(id):act===id,R=K.has('R'+id),nm=name(M,'R'+id),sh=bad&&[].concat(bad).includes('R'+id)||bad&&typeof bad==='string'&&bad.slice(1)===id,qm=M.u&&has(id).length;
+  h+=`<g class="hit" data-r="${id}" data-e="1"><g class="${sh?'shake':''}"><rect x="${e.x-(v?21:46)}" y="${e.y-(v?46:21)}" width="${v?42:92}" height="${v?92:42}" rx="6" fill="${sh?'#FCEBE3':on?'#FFE9BD':'#fff'}" stroke="${sh?'#C2410C':on?'#B7791F':DK}" stroke-width="3.5"/>`;
   const rt=R?kv('R'+id):nm,iv=['I','V'].map(q=>K.has(q+id)?[(q==='V'?'ΔV':'I')+' = '+kv(q+id),col(q+id)]:null);
   if(v){h+=`<text x="${e.x+30}" y="${e.y-6}" font-size="20" font-weight="700" fill="${DK}">${nm}${R?' = '+rt:''}</text>`;iv.filter(Boolean).forEach((z,i)=>h+=`<text x="${e.x+30}" y="${e.y+18+i*23}" font-size="18" font-weight="700" fill="${z[1]}">${z[0]}</text>`)}
   else{h+=`<text x="${e.x}" y="${e.y+7}" text-anchor="middle" font-size="20" font-weight="700" fill="${R?col('R'+id):DK}">${rt}</text>`;if(R)h+=`<text x="${e.x}" y="${e.y-29}" text-anchor="middle" font-size="17" fill="${DK}">${nm}</text>`;iv.filter(Boolean).forEach((z,i)=>h+=`<text x="${e.x}" y="${e.y+41+i*20}" text-anchor="middle" font-size="17" font-weight="700" fill="${z[1]}">${z[0]}</text>`)}
-  h+='</g></g>'});
- const b=O.b,on=act==='t'&&!one,vt=K.has('Vt')?kv('Vt'):'ΔV = ?',it=K.has('It')?'I = '+kv('It'):'';h+=`<g class="hit" data-r="t"><rect x="${b.x-36}" y="${b.y-36}" width="72" height="72" rx="8" fill="${on?'#FFF1D6':'transparent'}"/>`;
+  if(qm)h+=`<circle cx="${e.x+(v?21:46)}" cy="${e.y-(v?46:21)}" r="13" fill="#C2410C"/><text x="${e.x+(v?21:46)}" y="${e.y-(v?46:21)+6}" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">?</text>`;h+='</g></g>'});
+ const b=X.b,on=act==='t'&&!one,vt=K.has('Vt')?kv('Vt'):'ΔV = ?',it=K.has('It')?'I = '+kv('It'):'';h+=`<g class="hit" data-r="t"><rect x="${b.x-36}" y="${b.y-36}" width="72" height="72" rx="8" fill="${on?'#FFF1D6':'transparent'}"/>`;
  if(b.o==='h')h+=ln([[b.x-8,b.y-28],[b.x-8,b.y+28]])+ln([[b.x+8,b.y-15],[b.x+8,b.y+15]],DK,7)+`<text x="${b.x-26}" y="${b.y-12}" text-anchor="middle" font-size="22" font-weight="700" fill="#C2410C">+</text><text x="${b.x+26}" y="${b.y-12}" text-anchor="middle" font-size="22" font-weight="700" fill="${BL}">−</text><text x="${b.x}" y="${b.y+54}" text-anchor="middle" font-size="21" font-weight="700" fill="${col('Vt')}">${one&&!K.has('Vt')?'ΔV = ?':vt}</text>`+(it&&!one?`<text x="${b.x-150}" y="${b.y-12}" text-anchor="middle" font-size="18" font-weight="700" fill="${col('It')}">${it}</text>`:'');
  else h+=ln([[b.x-28,b.y-8],[b.x+28,b.y-8]])+ln([[b.x-15,b.y+8],[b.x+15,b.y+8]],DK,7)+`<text x="${b.x-22}" y="${b.y-18}" text-anchor="middle" font-size="22" font-weight="700" fill="#C2410C">+</text><text x="${b.x-24}" y="${b.y+32}" text-anchor="middle" font-size="22" font-weight="700" fill="${BL}">−</text><text x="${b.x-38}" y="${b.y+7}" text-anchor="end" font-size="21" font-weight="700" fill="${col('Vt')}">${K.has('Vt')?vt:'?'}</text>`+(it?`<text x="${b.x+8}" y="${b.y+90}" font-size="18" font-weight="700" fill="${col('It')}">${it}</text>`:'');
- h+='</g></g>';$('s').innerHTML=h;
+ h+='</g></g>';$('s').innerHTML=h}
+function drawT(){const L=LV[li],one=M.N.length===1,act=rs.length>1?null:row||(cur?cur.slice(1):null);
+ const sg=!L.u?0:!K.has('Rt')?1:!K.has('It')?2:3;$('st').innerHTML=!L.u?'':['ขั้นที่ 1 ยุบวงจร','ขั้นที่ 2 หากระแสรวม','ขั้นที่ 3 คลี่กลับหาตัวที่ถาม'].map((t,i)=>`<span class="${sg===i+1?'on':''}" ${sg===i+1?'aria-current="step"':''}>${t}</span>`).join('');
  $('name').textContent=`ข้อ ${li+1} ${L.t}`;
- const rows=[...M.N].sort((a,b)=>(a.root?2:a.ch?1:0)-(b.root?2:b.ch?1:0)||a.id.length-b.id.length||(a.id<b.id?-1:1));
- $('tb').innerHTML=rows.map(t=>`<tr class="${act===t.id?'cur':''}"><th data-r="${t.id}">${one?'R':t.root?`รวม<small>${t.k==='S'?'ต่ออนุกรม':'ต่อขนาน'}</small>`:'R'+SUB(t.id)+(t.ch?`<small>${t.ch.map(c=>'R'+SUB(c.id)).join(t.k==='S'?' อนุกรม ':' ขนาน ')}</small>`:'')}</th>`+['V','I','R'].map(q=>{const k=q+t.id,kn=K.has(k),c=[M.K.has(k)?'giv':'',got.has(k)?'got':'',M.F.includes(k)?'tg':'',!kn&&cur===k?'on':'',hn===k?'hn':''].join(' ');return`<td><button data-c="${k}" class="${c}" ${kn?'tabindex="-1"':''} aria-label="${name(M,k)}">${kn?fmt(M.val(k)):cur===k&&buf?buf:'?'}</button></td>`}).join('')+'</tr>').join('');
+ const rows=M.N.filter(vis).sort((a,b)=>(a.root?2:a.ch?1:0)-(b.root?2:b.ch?1:0)||a.id.length-b.id.length||(a.id<b.id?-1:1));
+ $('tb').innerHTML=rows.map(t=>`<tr class="${act===t.id?'cur':''}"><th data-r="${t.id}">${one?'R':t.root?`รวม${M.u&&!seen.has('t')?'':`<small>${t.k==='S'?'ต่ออนุกรม':'ต่อขนาน'}</small>`}`:'R'+SUB(t.id)+(t.ch?`<small>${t.ch.map(c=>'R'+SUB(c.id)).join(t.k==='S'?' อนุกรม ':' ขนาน ')}</small>`:'')}</th>`+['V','I','R'].map(q=>{const k=q+t.id,kn=K.has(k),c=[M.K.has(k)?'giv':'',got.has(k)?'got':'',M.F.includes(k)?'tg':'',!kn&&cur===k?'on':'',hn===k?'hn':''].join(' ');return`<td><button data-c="${k}" class="${c}" ${kn?'tabindex="-1"':''} aria-label="${name(M,k)}">${kn?fmt(M.val(k)):cur===k&&buf?buf:'?'}</button></td>`}).join('')+'</tr>').join('');
  $('out').textContent=won?'หาครบแล้ว':cur?`${name(M,cur)} = ${buf||'…'} ${un(cur[0])}`:'เลือกช่องก่อน';
  $('log').innerHTML=log.length?log.map(l=>`<li><b>${l[0]}</b><span>${l[1]}</span></li>`).join(''):'<li><span>ยังไม่มี</span></li>';$('logs').scrollTop=1e5;$('undo').disabled=!hist.length;$('hint').disabled=won}
 $('pad').innerHTML='<output id="out"></output>'+['7','8','9','ลบ','4','5','6','/','1','2','3','ตอบ','0','.','C'].map(k=>`<button data-k="${k}" class="${k==='ตอบ'?'go':''}" ${k==='/'?'aria-label="เศษส่วน"':k==='C'?'aria-label="ล้างค่า"':''}>${k}</button>`).join('');
-function pick(k){row=null;if(K.has(k)){row=k.slice(1);return draw()}if(cur!==k||!eq){cur=k;clr()}buf='';hn=null;say(eq?'แตะพจน์ในสมการ หรือกรอกค่าเอง':`เลือกสมการที่จะใช้หา ${name(M,k)} หรือกรอกค่าเอง`);draw()}
-function pickRow(id){const k=['V','I','R'].map(q=>q+id).filter(k=>!K.has(k)),f=k.find(z=>M.F.includes(z))||k[0];if(f)return pick(f);row=id;draw()}
-function key(k){if(won)return;if(!cur||K.has(cur))return say('แตะช่องว่างในตารางก่อน');row=null;if(k==='ลบ')buf=buf.slice(0,-1);else if(k==='C')buf='';else if(k==='ตอบ')return answer();else if(buf.length<9)buf+=k;draw()}
+function pick(k){row=null;rs=[];ask=null;if(mg&&k!=='R'+mg)mg=null;if(K.has(k)){row=k.slice(1);return draw()}if(cur!==k||!eq){cur=k;clr()}buf='';hn=null;say(eq?'แตะพจน์ในสมการ หรือกรอกค่าเอง':`เลือกสมการที่จะใช้หา ${name(M,k)} หรือกรอกค่าเอง`);draw()}
+function pickRow(id){rs=[];const k=['V','I','R'].map(q=>q+id).filter(k=>!K.has(k)),f=k.find(z=>M.F.includes(z))||k[0];if(f)return pick(f);row=id;draw()}
+function key(k){if(won)return;if(ask)return say(ask.t==='m'?'เลือกอนุกรมหรือขนานก่อน':'เลือกค่าที่ส่งต่อก่อน');if(!cur||K.has(cur))return say('แตะช่องว่างในตารางก่อน');row=null;if(k==='ลบ')buf=buf.slice(0,-1);else if(k==='C')buf='';else if(k==='ตอบ')return answer();else if(buf.length<9)buf+=k;draw()}
 function answer(){const x=readNum(buf),k=cur;if(!isFinite(x))return say('กรอกตัวเลขก่อน ใช้เศษส่วนได้ เช่น 3/2','bad');const v=M.val(k);
  if(Math.abs(x-v)>.0051*Math.abs(v)){miss++;bad=k;say(`${name(M,k)} ยังไม่ถูก ${why(M,k,x,K)}`,'bad');buf='';draw();setTimeout(()=>{bad=null;draw()},600);return}
  snap();const w=ways(M,k).find(w=>w.need.every(z=>K.has(z)));log.push([`${name(M,k)} = ${w?w.e()+' = ':''}${kv(k)}`.replace(/ = ([^=]+) = \1( |$)/,' = $1 '),w?w.r:'คิดรวบหลายขั้น']);got1(k,w)}
 // ได้ค่าของช่อง k จากสมการ
 const solved=k=>got1(k,null);
-function got1(k,w){K.add(k);got.add(k);buf='';hn=null;eq=null;sel=[];
- if(M.F.every(z=>K.has(z))){won=true;cur=null;done[LV[li].t]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}menu();say(`ถูกต้อง หาครบแล้ว ตอบผิด ${miss} ครั้ง`,'good');if(li<LV.length-1){const b=document.createElement('button');b.className='b';b.textContent='ข้อต่อไป';b.onclick=()=>start(li+1);$('msg').append(b)}}
- else{cur=M.F.find(z=>!K.has(z));clr();say(`ถูกต้อง ${name(M,k)} = ${kv(k)}${w?' '+w.r:''}`,'good')}draw()}
-$('hint').onclick=()=>{if(eq){const s=nextStep(eq,K);sel=s.sel;say(s.a==='j'?'สองพจน์นี้รวมกันได้ กดรวมกัน':s.a==='m'?'ย้ายตัวเลขไปอีกข้าง ให้เหลือตัวแปรอยู่ข้างเดียว':s.a==='f'?'เหลือข้างละพจน์แล้ว กดกลับเศษส่วน':s.a==='d'?'หารทั้งสองข้างด้วยตัวเลขที่คูณตัวแปรอยู่':`รู้ ${name(M,s.a.slice(2))} แล้ว กดแทนค่า`);return draw()}const g=M.F.filter(z=>!K.has(z)),p=plan(M,K,[g[0]]),c=p.out[0];if(!c)return;const w=p.by[c];cur=c;buf='';hn=c;row=null;clr();say(`ลองหา ${name(M,c)} ก่อน ใช้${w.r==='กฎของโอห์ม'?'กฎของโอห์ม '+w.y:'หลัก '+w.r}`);draw()};
-$('undo').onclick=()=>{const h=hist.pop();if(!h)return;K=h.K;got=h.got;log=h.log;cur=h.cur;won=false;buf='';hn=null;row=null;no=null;eq=h.eq;sel=[];say('ย้อนกลับแล้ว');draw()};
+function got1(k,w){K.add(k);got.add(k);buf='';hn=null;eq=null;sel=[];rs=[];cur=null;const g=M.by[k.slice(1)],S=shown(M,C);
+ if(k[0]==='R'&&g.ch&&(M.u||mg===g.id)&&!C.has(g.id)&&g.ch.every(c=>S.includes(c.id)))fold(g);mg=null;
+ after(`${name(M,k)} = ${kv(k)}${w?' '+w.r:''}`,k)}
+function after(m,k){if(M.F.every(z=>K.has(z))){won=true;cur=null;rs=[];done[LV[li].t]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}menu();say(`ถูกต้อง หาครบแล้ว ตอบผิด ${miss} ครั้ง`,'good');if(li<LV.length-1){const b=document.createElement('button');b.className='b';b.textContent='ข้อต่อไป';b.onclick=()=>start(li+1);$('msg').append(b)}}
+ else{if(M.u){if(k==='Rt'&&!K.has('It')){cur='It';clr()}}else{cur=M.F.find(z=>!K.has(z));clr()}say(`ถูกต้อง ${m}${M.u&&k==='Rt'?' เหลือตัวเดียวแล้ว หากระแสรวมต่อ':M.u&&k==='It'?' แตะ Rรวม แล้วกดคลี่ออก':''}`,'good')}draw()}
+$('hint').onclick=()=>{if(ask)return say(ask.t==='m'?'ดูว่ากระแสมีทางเดียวผ่านทุกตัว หรือแยกไปคนละตัว':'อนุกรมมีกระแสเส้นเดียว ขนานมีปลายทั้งสองข้างร่วมกัน');if(eq){const s=nextStep(eq,K);sel=s.sel;say(s.a==='j'?'สองพจน์นี้รวมกันได้ กดรวมกัน':s.a==='m'?'ย้ายตัวเลขไปอีกข้าง ให้เหลือตัวแปรอยู่ข้างเดียว':s.a==='f'?'เหลือข้างละพจน์แล้ว กดกลับเศษส่วน':s.a==='d'?'หารทั้งสองข้างด้วยตัวเลขที่คูณตัวแปรอยู่':`รู้ ${name(M,s.a.slice(2))} แล้ว กดแทนค่า`);return draw()}rs=[];if(M.u){const h=guide(M,K,C,M.F);if(!h)return;row=null;buf='';if(h.a==='c'){const t=M.by[h.k.slice(1)],w=ways(M,h.k).find(w=>w.need.every(z=>K.has(z)));if(t.ch)seen.add(t.id);cur=h.k;hn=h.k;clr();say(`หา ${name(M,h.k)} ต่อ${w?' ใช้'+(w.r==='กฎของโอห์ม'?'กฎของโอห์ม '+w.y:'หลัก '+w.r):''}`)}else{cur=null;rs=h.a==='m'?h.ids:[h.id];say(h.a==='m'?`${rn(M,rs)} ยุบเป็นตัวเดียวได้แล้ว กดยุบรวม`:`รู้ค่าของ ${rn(M,rs)} แล้ว กดคลี่ออก`)}return draw()}const g=M.F.filter(z=>!K.has(z)),p=plan(M,K,[g[0]]),c=p.out[0];if(!c)return;const w=p.by[c];cur=c;buf='';hn=c;row=null;clr();say(`ลองหา ${name(M,c)} ก่อน ใช้${w.r==='กฎของโอห์ม'?'กฎของโอห์ม '+w.y:'หลัก '+w.r}`);draw()};
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;K=h.K;got=h.got;log=h.log;cur=h.cur;won=false;buf='';hn=null;row=null;no=null;eq=h.eq;sel=[];C=h.C;seen=h.seen;mg=h.mg;rs=[];ask=null;fx=null;relay();say('ย้อนกลับแล้ว');draw()};
 $('reset').onclick=()=>start(li);
 $('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){G=b.dataset.g;menu()}else start(+b.dataset.i)};
 $('tb').onclick=e=>{const b=e.target.closest('[data-c],[data-r]');if(!b||won)return;b.dataset.c?pick(b.dataset.c):pickRow(b.dataset.r)};
-$('s').onclick=e=>{const b=e.target.closest('[data-r]');if(b&&!won)pickRow(b.dataset.r)};
+$('s').onclick=e=>{const b=e.target.closest('[data-r]');if(!b||won)return;b.dataset.r==='t'&&!b.dataset.e?pickRow('t'):tapR(b.dataset.r)};
+$('fold').onclick=tryFold;$('unf').onclick=tryUnfold;
 $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!won)act(b.dataset.a)});
-$('work').onclick=e=>{const b=e.target.closest('button');if(!b||won)return;if(b.dataset.o)return choose(+b.dataset.o);const[z,i]=b.dataset.t.split(','),p={z,i:+i},j=sel.findIndex(q=>q.z===z&&q.i===p.i);if(j>=0)sel.splice(j,1);else if(sel.length>1)sel=[p];else sel.push(p);say(sel.length===2?'กดรวมกัน ถ้าสองพจน์นี้บวกลบกันได้':sel.length?'แตะอีกพจน์เพื่อรวม หรือเลือกปุ่มด้านล่าง':'แตะพจน์ในสมการ');draw()};
+$('work').onclick=e=>{const b=e.target.closest('button');if(!b||won)return;if(b.dataset.q)return reply(b.dataset.q);if(b.dataset.o)return choose(+b.dataset.o);const[z,i]=b.dataset.t.split(','),p={z,i:+i},j=sel.findIndex(q=>q.z===z&&q.i===p.i);if(j>=0)sel.splice(j,1);else if(sel.length>1)sel=[p];else sel.push(p);say(sel.length===2?'กดรวมกัน ถ้าสองพจน์นี้บวกลบกันได้':sel.length?'แตะอีกพจน์เพื่อรวม หรือเลือกปุ่มด้านล่าง':'แตะพจน์ในสมการ');draw()};
 $('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
 onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(/^[\d./]$/.test(e.key)){e.preventDefault();key(e.key)}else if(e.key==='Backspace')key('ลบ');else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('button')&&!e.target.closest('td'))){e.preventDefault();key('ตอบ')}};
 // ลิงก์จากหน้าครูระบุข้อเริ่มได้ เช่น #8
