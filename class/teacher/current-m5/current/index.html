@@ -25,9 +25,9 @@ svg{flex:1 1 300px;min-height:200px;width:100%;display:block}svg text{font-famil
 #logs{max-height:112px;overflow:auto;border-top:1px solid var(--ln);padding:4px 14px}#logs h2{font-size:15px;margin:2px 0}
 ol{list-style:none;margin:0;padding:0}li{padding:2px 0;font-variant-numeric:tabular-nums}li b{margin-right:10px}li span{font-size:15px;color:#4B5A69}
 aside{min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px}
-table{border-collapse:collapse;width:100%;background:#fff;border:1px solid var(--ln);font-variant-numeric:tabular-nums}
-th,td{border:1px solid var(--ln);text-align:center;padding:0;height:40px}th{font-size:16px;background:#F5F8FB}tbody th{padding:2px 4px;line-height:1.15;cursor:pointer}tbody th small{display:block;font-weight:400;font-size:12px}
-td button{width:100%;height:40px;border:0;background:#fff}td .giv{font-weight:700}td .got{color:var(--gr);font-weight:700;background:#EAF6F4}td .tg{box-shadow:inset 0 0 0 3px #E58A5B;color:var(--or);font-weight:700}td .got.tg{color:var(--gr)}td .on{background:#FFE9BD}td .hn{background:#EFE6FA}tr.cur th{background:#FFE9BD}
+
+
+
 #pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#pad output{grid-column:1/-1;min-height:46px;background:#fff;border:2px solid var(--bl);border-radius:6px;font-size:21px;padding:6px 12px;font-variant-numeric:tabular-nums}
 #pad button{height:46px;border:1.5px solid var(--ln);background:#fff;border-radius:6px;font-size:20px}#pad .go{grid-row:span 2;height:auto;background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700;font-size:18px}
 .b.main{background:var(--bl);border-color:var(--bl);color:#fff;font-weight:700;font-size:18px}#act{display:contents}
@@ -37,19 +37,29 @@ td button{width:100%;height:40px;border:0;background:#fff}td .giv{font-weight:70
 .shake{animation:sh .38s}@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
 @media(max-width:820px){html,body{height:auto}main{flex:none;grid-template-columns:minmax(0,1fr)}svg{flex:none;aspect-ratio:1000/540}aside{overflow:visible}}
 @media(prefers-reduced-motion:reduce){.shake{animation:none}}
-#ex th{padding:2px 8px;line-height:1.15;cursor:pointer;text-align:left}#ex th small{font-weight:400;font-size:12px;margin-left:0;line-height:1.3}#ex th,#ex td,#ex td button{height:40px}#ex td{min-width:84px}#ex .u{min-width:64px;font-size:14px}#ex .cur th{background:#FFE9BD}#ex .c{text-align:center;font-size:13px;padding:2px}#ex .nt{padding:10px 12px;text-align:left;font-size:15px;height:auto}
+
 .eq .yes{background:#DDF0ED;border-color:var(--gr);color:var(--gr)}.lp{margin-bottom:6px;font-size:18px}.lp b{min-width:64px}.lp button{font-size:17px;font-weight:400}.lp .yes{font-weight:700}
-#ex td button{font-size:16px;white-space:nowrap}#ex td{min-width:112px}#pad .go{grid-row:auto}.dir main{grid-template-columns:minmax(0,1fr)}.lamp td{padding:0 4px}.lamp #th th{font-size:14px;line-height:1.2}[hidden]{display:none!important}
+#pad .go{grid-row:auto}[hidden]{display:none!important}
 .fr{position:relative;display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.15;font-size:.86em;margin:0 .12em}.fr>span:first-child{padding:0 .3em .06em;border-bottom:2px solid currentColor}.fr>span:last-child{padding:.06em .3em 0}.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .fr.bx{gap:3px}.fr.bx>span{width:14px;height:13px;padding:0!important;border:1.5px solid currentColor!important}.fr.bx:after{content:'';position:absolute;left:-4px;right:-4px;top:50%;border-top:2px solid currentColor;margin-top:-1px}
+.sg{display:flex;align-items:center;font-size:15px}#md{float:right;margin-left:12px}.sg[hidden]{display:none}.sg span{margin-right:8px;color:#4B5A69}.sg button{min-height:44px;padding:2px 12px;border:1.5px solid var(--ln);background:#fff}.sg button:first-of-type{border-radius:6px 0 0 6px}.sg button:last-of-type{border-radius:0 6px 6px 0;margin-left:-1.5px}.sg [aria-pressed=true]{background:#DCE6F1;border-color:var(--bl);color:var(--bl);font-weight:700;position:relative}#q small{font-size:15px;color:#4B5A69}.eq small{display:block;font-size:14px;font-weight:400}.eq .sl.on{background:#fff;border:2.5px solid #B7791F}.eq em{font-style:normal;font-size:16px}.eq .b:not(.main){font-size:17px;font-weight:400;background:#fff}#work p{margin:0 0 4px;font-size:15px;color:#4B5A69}
+#out{display:flex;flex-direction:column;justify-content:center;min-height:84px;background:#fff;border:2px solid var(--bl);border-radius:6px;font-size:22px;font-weight:700;padding:6px 12px}#out.goal{border-color:var(--or)}#out small{font-size:14px;font-weight:400;color:#4B5A69}#out.goal small{color:var(--or)}
+#nb{flex:1;min-height:0;display:flex;flex-direction:column;background:#fff;border:1px solid var(--ln);border-radius:8px;padding:8px 12px}#nb h2{font-size:15px;margin:6px 0 2px}#note{flex:1;min-height:0;display:flex;flex-direction:column}#note[hidden],#self[hidden]{display:none}#self{margin:10px 0 4px;font-size:16px}
+#vals{display:flex;flex-wrap:wrap;gap:4px 6px}#vals li{padding:2px 8px;border-radius:6px;background:#EAF6F4;color:#0A554F;font-weight:700}#vals .non{padding:2px 0;background:none;color:#4B5A69;font-weight:400;font-size:15px}
+.tr{display:flex;align-items:center;gap:8px;font-size:19px;min-height:30px}.tr span:first-child{font-size:15px;color:#4B5A69;min-width:52px}.tr b{font-weight:700}
+.tr{display:flex;align-items:center;gap:8px;font-size:19px;min-height:30px}.tr span:first-child{font-size:15px;color:#4B5A69;min-width:52px}.tr b{font-weight:700}
+#logs{flex:1 1 120px;min-height:96px;max-height:none;border:0;padding:0;overflow:auto}
+.ch{text-align:center}.ch small{display:block;font-size:14px;font-weight:400;line-height:1.25}.eq .ch{font-size:19px;background:#fff;min-width:72px}.eq .cx{font-size:16px;font-weight:400;background:#fff}#work{min-height:96px}
+.eq .bx2{display:inline-flex;align-items:center;justify-content:center;min-width:64px;height:46px;padding:0 8px;border:2.5px solid #B7791F;border-radius:6px;background:#fff}
+@media(max-width:820px){#logs{max-height:40vh}}
 </style></head><body>
 <header><script src="/nav.js"></script><h1>กระแสไฟฟ้า</h1><nav id="lv" aria-label="เลือกข้อ"></nav></header>
 <main><section id="board"><div id="top"><b id="name"></b><p id="q"></p></div>
 <svg id="s" viewBox="0 0 1000 540" role="img" aria-label="ภาพประกอบโจทย์"></svg>
 <div id="work" hidden></div><div id="msg" role="status" aria-live="polite"></div>
-<div id="logs"><h2>วิธีคิดที่ทำมาแล้ว</h2><ol id="log"></ol></div>
 <div id="bar"><span id="act"></span><button class="b" id="hint">ขอคำใบ้</button><button class="b" id="undo">ย้อนกลับ</button><button class="b" id="reset">เริ่มใหม่</button></div></section>
-<aside><table><tbody id="ex"></tbody></table><div id="pad"></div></aside></main>
+<aside><output id="out"></output><div id="pad"></div><section id="nb"><div id="rc" class="sg" role="group" aria-label="การบันทึกค่า"><span>ค่าที่หาได้</span><button data-rec="1">เครื่องบันทึก</button><button data-rec="0">จำเอง</button></div>
+<div id="note"><ol id="vals"></ol><h2>วิธีคิดที่ทำมาแล้ว</h2><div id="logs"><ol id="log"></ol></div></div><p id="self" hidden>จดค่าที่หาได้ลงกระดาษ เวลาแทนค่าต้องพิมพ์เอง</p></section></aside></main>
 <script>
 /*ENGINE*/
 // ข้อมูลโจทย์ (ตัวเลขทั้งหมดเป็น [ออกแบบ] ไม่ใช้ชุดตัวเลขของข้อเก็บ ข1 เล่ม 14.1)
@@ -222,7 +232,7 @@ const chg=(x,y,s,r=15)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${s==='+'?'#
 const tube=(x,X,y,h,f='#F5F8FB')=>{const e=h*.17;return`<path d="M${x} ${y-h/2}H${X}A${e} ${h/2} 0 0 1 ${X} ${y+h/2}H${x}A${e} ${h/2} 0 0 1 ${x} ${y-h/2}Z" fill="${f}" stroke="${DK}" stroke-width="3.5"/><ellipse cx="${x}" cy="${y}" rx="${e}" ry="${h/2}" fill="#E4EAF1" stroke="${DK}" stroke-width="3.5"/>`};
 const sect=(x,y,h)=>`<ellipse cx="${x}" cy="${y}" rx="${h*.17}" ry="${h/2}" fill="#FFE9BD" fill-opacity=".75" stroke="#B7791F" stroke-width="3" stroke-dasharray="7 6"/>`;
 // ป้ายค่าที่กดได้: แสดงค่าเมื่อรู้แล้ว
-function tag(k,x,y,a='middle',s=24){if(!M.v||M.v[k]===undefined)return'';const on=cur===k,kn=K.has(k),t=name(M,k)+' = '+(kn?vu(M,k):'?');return`<g class="hit" data-c="${k}">${tt(x,y,s,t,on?OR:got.has(k)?GR:kn?DK:'#7B8A99',a)}</g>`}
+function tag(k,x,y,a='middle',s=24){if(!M.v||M.v[k]===undefined)return'';const on=cur===k,kn=seen(k),t=name(M,k)+' = '+(kn?vu(M,k):'?');return`<g class="hit" data-c="${k}">${tt(x,y,s,t,on?OR:got.has(k)?GR:kn?DK:'#7B8A99',a)}</g>`}
 const has=k=>M.v[k]!==undefined;
 function fig(){const L=Lv();if(L.ty)return figDir(L);return{wire:figWire,graph:figGraph,ion:figIon,circ:figCirc,drift:figDrift,two:figTwo}[L.fig](L)}
 function figWire(){let h=tube(170,830,280,130)+sect(500,280,130);[[250,250],[340,305],[430,255],[585,300],[665,250],[755,305]].forEach(([x,y])=>h+=chg(x,y,'-')+arr(x-20,y,x-52,y,BL,4));
@@ -237,9 +247,9 @@ function figDrift(){let h=tube(190,760,260,130)+`<ellipse cx="760" cy="260" rx="
 function figTwo(){let h=tube(160,500,240,170)+tube(500,840,240,84);[[250,205],[380,275]].forEach(([x,y])=>h+=chg(x,y,'-')+arr(x-20,y,x-52,y,BL,4));[[620,240],[760,240]].forEach(([x,y])=>h+=chg(x,y,'-',13)+arr(x-18,y,x-72,y,BL,4));
  h+=arr(400,110,600,110,OR,6)+tt(500,90,22,'I เท่ากัน',OR)+tt(330,365,20,'เส้นที่ 1')+tt(670,365,20,'เส้นที่ 2');['A','r','n','u'].filter(k=>has(k+1)).forEach((k,i)=>h+=tag(k+1,330,402+i*38)+tag(k+2,670,402+i*38));return h}
 function figGraph(L){const tx=L.pt[L.pt.length-1][0],my=Math.max(...L.pt.map(p=>p[1])),X=t=>150+t*(L.pk?620:640)/tx,Y=i=>440-i*330/my;let h='';
- if(L.pk){h+=`<path d="M${X(0)} ${Y(0)}L${X(tx)} ${Y(my)}V${Y(0)}Z" fill="${K.has('Ix')?'#DDF0ED':'#FFF1D6'}"/>`+ln([[150,Y(my)],[X(tx),Y(my)]],2,'#7B8A99','stroke-dasharray="7 6"')+tag('Ix',165,Y(my)-14,'start')+tt(X(tx),472,20,'Δt')+tag('Q',X(tx*.64),Y(my*.22))}
+ if(L.pk){h+=`<path d="M${X(0)} ${Y(0)}L${X(tx)} ${Y(my)}V${Y(0)}Z" fill="${seen('Ix')?'#DDF0ED':'#FFF1D6'}"/>`+ln([[150,Y(my)],[X(tx),Y(my)]],2,'#7B8A99','stroke-dasharray="7 6"')+tag('Ix',165,Y(my)-14,'start')+tt(X(tx),472,20,'Δt')+tag('Q',X(tx*.64),Y(my*.22))}
  else{for(let i=1;i<=my;i++)h+=ln([[150,Y(i)],[790,Y(i)]],1.5,'#D5DCE4')+tt(134,Y(i)+7,20,i,DK,'end');for(let t=1;t<=tx;t++)h+=ln([[X(t),440],[X(t),Y(my)]],1.5,'#D5DCE4')+tt(X(t),470,20,t);
-  M.rg.forEach(g=>{const on=cur===g.k,kn=K.has(g.k),cx=(X(g.a[0])+X(g.b[0]))/2+(g.a[1]?g.b[1]?0:-14:14),lo=Math.min(g.a[1],g.b[1]),hi=Math.max(g.a[1],g.b[1]);h+=`<g class="hit" data-c="${g.k}"><path d="M${X(g.a[0])} ${Y(0)}V${Y(g.a[1])}L${X(g.b[0])} ${Y(g.b[1])}V${Y(0)}Z" fill="${on?'#FFE9BD':kn?'#DDF0ED':'#EEF2F6'}" stroke="${on?'#B7791F':'#9AA7B5'}" stroke-width="2.5" stroke-dasharray="7 6"/>${tt(cx,Y(lo===hi?hi/2:lo||hi*.25)+8+(lo&&lo!==hi?36:0),22,'S'+SUB(g.k[1])+(kn?' = '+fmt(M.val(g.k)):''),kn?GR:on?OR:DK)}</g>`})}
+  M.rg.forEach(g=>{const on=cur===g.k,kn=seen(g.k),cx=(X(g.a[0])+X(g.b[0]))/2+(g.a[1]?g.b[1]?0:-14:14),lo=Math.min(g.a[1],g.b[1]),hi=Math.max(g.a[1],g.b[1]);h+=`<g class="hit" data-c="${g.k}"><path d="M${X(g.a[0])} ${Y(0)}V${Y(g.a[1])}L${X(g.b[0])} ${Y(g.b[1])}V${Y(0)}Z" fill="${on?'#FFE9BD':kn?'#DDF0ED':'#EEF2F6'}" stroke="${on?'#B7791F':'#9AA7B5'}" stroke-width="2.5" stroke-dasharray="7 6"/>${tt(cx,Y(lo===hi?hi/2:lo||hi*.25)+8+(lo&&lo!==hi?36:0),22,'S'+SUB(g.k[1])+(kn?' = '+fmt(M.val(g.k)):''),kn?GR:on?OR:DK)}</g>`})}
  h+=ln(L.pt.map(([t,i])=>[X(t),Y(i)]),6,BL)+arr(150,440,860,440,DK,3)+arr(150,440,150,50,DK,3)+tt(150,34,21,L.pk?'I':'I (A)')+tt(872,447,21,L.pk?'t':'t (s)',DK,'start')+tt(134,466,20,'0',DK,'end');
  return h+['Iv','N'].filter(has).map((k,i)=>tag(k,850,110+i*40,'middle',19)).join('')}
 function figDir(L){let h=tube(170,830,270,L.w?130:190,L.w?'#F5F8FB':'#EEF6FB')+sect(500,270,L.w?130:190);const n=L.ch.length;L.ch.forEach((c,j)=>{const y=n>1?225+j*90:0,s=c[0];(c[1]==='?'?[[250,240],[340,305],[440,240],[580,300],[670,245],[760,300]]:[[250,y||240],[370,y||300],[600,y||240],[730,y||300]]).forEach(([x,Y],i)=>{h+=chg(x,Y,s,16);const c2=s==='+'?OR:BL;if(c[1]==='?'){const a=i*2.4+.6;h+=arr(x+20*Math.cos(a),Y+20*Math.sin(a),x+46*Math.cos(a),Y+46*Math.sin(a),c2,3)}else if(c[1]!=='.'){const d=c[1]==='>'?1:-1;h+=arr(x+d*21,Y,x+d*64,Y,c2,4)}else if(won)h+=arr(x-21,Y,x-64,Y,c2,4)})});
@@ -248,58 +258,76 @@ function figDir(L){let h=tube(170,830,270,L.w?130:190,L.w?'#F5F8FB':'#EEF6FB')+s
 const $=i=>document.getElementById(i),KEY='kp-current-1';let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
 let li=0,G=LV[0].g,M,K,got,log,hist,cur,buf,eq,sel,no,hn,bad,won,miss;
 const kv=k=>vu(M,k),Lv=()=>LV[li];
-const T0='แตะค่าที่จะหา แล้วเลือกสมการที่ใช้ หรือกรอกค่าเองเลยก็ได้';
+// แทนค่าในสมการตั้งต้น: เปลี่ยนชื่อของค่าที่แทนแล้วเป็นตัวเลขในวงเล็บ ให้เห็นก่อนปรับรูป
+const sbTx=q=>{const E=n=>n.replace(/[()]/g,'\\$&'),N=q.ks.map(k=>[name(M,k),k]).sort((a,b)=>b[0].length-a[0].length),by=Object.fromEntries(N);return(N.length?q.o.replace(new RegExp(N.map(z=>`\\(${E(z[0])}\\)|${E(z[0])}`).join('|'),'g'),m=>{const k=by[m]||by[m.slice(1,-1)];return q.kn.includes(k)?`(${fmt(M.val(k))})`:m}):q.o).replace(/(^|[=+−] )\(([^()/]+)\)(?= [=+−]|$)/g,'$1$2')};
+const trail=()=>`<div class="tr"><span>สมการ</span><b>${H(eq.o)}</b></div>`+(eq.kn.length?`<div class="tr"><span>แทนค่า</span><b>${H(sbTx(eq))}</b></div>`:'');
+let via='';
+// เลือกเองว่าจะหาอะไร: want ชนิดของค่าที่เลือก · at ตัวที่แตะในรูป · ask ค่าที่ต้องพิมพ์เองตอนแทนค่า · rec เครื่องบันทึกค่าให้
+let want=null,at=null,ask=null,rec=true;try{rec=localStorage.getItem(KEY+'-rec')!=='0'}catch(e){}
+const goal=()=>M.F.find(k=>!K.has(k)),seen=k=>K.has(k)&&(rec||won||!got.has(k)),U=()=>allCells(M).filter(k=>!K.has(k)),nextQ=()=>got.size?'จะหาอะไรต่อ':'จะหาอะไรก่อน';
+const T0=()=>nextQ()+' เลือกได้เอง หรือพิมพ์คำตอบของโจทย์เลยก็ได้';
+const CB=(k,s)=>`<button class="ch" data-c="${k}">${s?`<small>${s}</small>`:''}${name(M,k)}</button>`,QB='<button class="cx" data-a="q">หาอย่างอื่น</button>';
+function idle(){cur=want=at=ask=eq=null;sel=[];buf='';hn=no=null;if(Lv().ty)return;const u=U();if(u.length===1&&!won)cur=u[0]}
+function askPane(){$('work').innerHTML=`<p>แทน ${name(M,ask.k)} ด้วยค่าที่หาไว้แล้ว</p><div class="eq"><i>${name(M,ask.k)} =</i><span class="bx2">${(H(show(buf))||"&nbsp;")}</span><i>${unit(ask.k)}</i><button class="cx" data-a="q">ยกเลิก</button></div>`}
+function ansAsk(x){const{k,a,s}=ask;if(Math.abs(x-M.val(k))>.0101*Math.abs(M.val(k))){miss++;buf='';say(`ค่านี้ไม่ตรงกับ ${name(M,k)} ที่หาไว้ ลองดูที่จดไว้อีกครั้ง`,'bad');return draw()}ask=null;buf='';sel=s;act(a,1)}
+function drawSide(){const g=goal(),k=won?null:ask?ask.k:cur||g,G=!ask&&k===g;$('out').innerHTML=won?'ตอบถูกแล้ว':`<small>${G?'คำตอบของโจทย์':ask?'เติมค่าที่จดไว้':'ค่าที่กำลังหา'}</small><span>${name(M,k)} = ${buf?(H(show(buf))||"&nbsp;"):'…'} ${unit(k)}</span>`;$('out').className=!won&&G?'goal':'';
+ document.querySelectorAll('#rc button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.rec==='1')===rec));$('note').hidden=!rec;$('self').hidden=rec;$('vals').innerHTML=got.size?[...got].map(k=>`<li>${name(M,k)} = ${kv(k)}</li>`).join(''):'<li class="non">ยังไม่มี</li>'}
+function side(q){$('pad').hidden=$('out').hidden=$('rc').hidden=$('vals').hidden=q;if(q){$('note').hidden=false;$('self').hidden=true}}
+$('rc').onclick=e=>{const b=e.target.closest('button');if(!b)return;rec=b.dataset.rec==='1';try{localStorage.setItem(KEY+'-rec',rec?'1':'0')}catch(e){}if(ask){ask=null;buf=''}draw()};
 function say(t,c=''){$('msg').className=c;$('msg').innerHTML='<span>'+H(t)+'</span>'}
-function start(i){li=i;const L=Lv();G=L.g;M=build(L);log=[];hist=[];buf='';hn=bad=no=null;won=false;miss=0;eq=null;sel=[];K=new Set(M.K);got=new Set;$('hint').hidden=$('undo').hidden=!!L.ty;document.querySelector('aside').hidden=!!L.ty;document.body.classList.toggle('dir',!!L.ty);
- cur=L.ty?null:M.F[0];$('q').innerHTML=H(story(M,L));say(L.ty?'ดูชนิดของประจุและทิศที่เคลื่อนที่ แล้วเลือกคำตอบ':T0);menu();draw()}
+function start(i){li=i;const L=Lv();G=L.g;M=build(L);log=[];hist=[];buf='';hn=bad=no=null;won=false;miss=0;eq=null;sel=[];K=new Set(M.K);got=new Set;$('hint').hidden=$('undo').hidden=!!L.ty;
+ if(!L.ty)idle();else want=at=ask=cur=null;$('q').innerHTML=H(story(M,L));say(L.ty?'ดูชนิดของประจุและทิศที่เคลื่อนที่ แล้วเลือกคำตอบ':T0());menu();draw()}
 function menu(){const gs=[...new Set(LV.map(l=>l.g))];$('lv').innerHTML='<div>'+gs.map(g=>{const m=LV.filter(l=>l.g===g);return`<button class="g" data-g="${g}" aria-pressed="${g===G}">${g} <small>${m.filter(l=>done[l.t]).length}/${m.length}</small></button>`}).join('')+'</div><div>'+LV.map((l,i)=>l.g!==G?'':`<button data-i="${i}" class="${done[l.t]?'ok':''}" aria-current="${i===li}" aria-label="ข้อ ${i+1} ${l.t}${done[l.t]?' ทำแล้ว':''}">${i+1}</button>`).join('')+'</div>'}
-function win(t){won=true;cur=null;done[Lv().t]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}menu();say(t,'good');if(li<LV.length-1){const b=document.createElement('button');b.className='b';b.id='next';b.textContent='ข้อต่อไป';b.onclick=()=>start(li+1);$('msg').append(b)}}
+function win(t){won=true;idle();done[Lv().t]=1;try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}menu();say(t,'good');if(li<LV.length-1){const b=document.createElement('button');b.className='b';b.id='next';b.textContent='ข้อต่อไป';b.onclick=()=>start(li+1);$('msg').append(b)}}
 // เลือกทิศ
 const DO=['ไปทางซ้าย','ไปทางขวา','ไม่มี'];
 function pickDir(o){const L=Lv();if(won)return;if(o!==L.a){miss++;bad=o;const n=L.ch.map(c=>c[0]).join('');say(L.b?'อิเล็กตรอนมีประจุลบ จึงถูกดึงไปทางขั้วบวก':L.ch[0][1]==='?'?'อิเล็กตรอนเคลื่อนที่ทุกทิศ จำนวนที่ผ่านหน้าตัดไปและกลับเท่ากัน':n==='-'?'ประจุลบเคลื่อนที่ไปทางใด กระแสไฟฟ้ามีทิศตรงข้าม':n==='+'?'กระแสไฟฟ้ามีทิศเดียวกับประจุบวก':L.a===2?'ประจุบวกไปทางขวาให้กระแสไปทางขวา ประจุลบไปทางขวาให้กระแสไปทางซ้าย':'คิดทีละชนิด ประจุลบให้กระแสตรงข้ามกับทิศที่มันเคลื่อนที่','bad');draw();setTimeout(()=>{bad=null;draw()},600);return}
  log.push([DO[o],L.b?'อิเล็กตรอนเคลื่อนที่เข้าหาขั้วบวก':L.a===2?'กระแสสองทิศหักล้างกัน กระแสสุทธิเป็นศูนย์':'กระแสไฟฟ้ามีทิศเดียวกับประจุบวก และตรงข้ามกับประจุลบ']);win(`ถูกต้อง ตอบผิด ${miss} ครั้ง`);draw()}
 function drawDir(){$('work').hidden=false;$('act').innerHTML='';$('work').innerHTML='<div class="eq lp">'+DO.map((t,i)=>`<button data-l="${i}" class="${bad===i?'no shake':won&&Lv().a===i?'yes':''}">${t}</button>`).join('')+'</div>'}
-// สมการของช่องที่กำลังหา
+// สมการของค่าที่กำลังหา
 const fh=(x,first)=>{const[a,b]=parts(M,x);return(x.c<0?(first?'−':'− '):first?'':'+ ')+(b?`<span class="fr"><span>${H(a)}</span><span>${H(b)}</span></span>`:H(a))};
 const optH=q=>q.lb&&H(q.lb)||['L','R'].map(z=>q[z].map((x,i)=>{const[a,b]=parts(M,x);return(x.c<0?'− ':i?'+ ':'')+(b?`<span class="fr"><span>${H(a)}</span><span>${H(b)}</span></span>`:H(a))}).join(' ')).join(' = ');
 const snap=()=>hist.push({K:new Set(K),got:new Set(got),log:[...log],cur,eq});
-const lab=a=>{const k=a.slice(2);return a==='j'?'รวมกัน':a==='m'?'ย้ายข้าง':a==='s'?'ถอดรากที่สอง':a==='x'?'เปลี่ยนสมการ':a[0]==='u'?`คูณสองข้างด้วย ${name(M,k)}`:a[0]==='p'?`แทน ${name(M,k)} = ${fmt(M.val(k))}`:(x=>Z(x.c-1)?'คูณสองข้างด้วย '+fmt(x.d):'หารด้วย '+fmt(x.c/x.d))(eq[sel[0].z][sel[0].i])};
-function drawEq(){const on=cur&&!K.has(cur)&&!won,B=(a,d)=>`<button class="b ${a==='x'?'':'main'}" data-a="${a}" ${d?'disabled':''}>${H(lab(a))}</button>`;$('work').hidden=!on;$('act').innerHTML='';if(!on)return;
- if(!eq){$('work').innerHTML=`<p>เลือกสมการที่จะใช้หา ${name(M,cur)}</p><div class="eq">`+eqOpts(M,cur,K).map((o,i)=>`<button class="op ${no===i?'no shake':''}" data-o="${i}" aria-label="${eqTx(M,o)}"><span>${optH(o)}</span></button>`).join('')+'</div>';return}
+const lab=a=>{const k=a.slice(2);return a==='j'?'รวมกัน':a==='m'?'ย้ายข้าง':a==='s'?'ถอดรากที่สอง':a==='x'?'เปลี่ยนสมการ':a==='q'?'หาอย่างอื่น':a[0]==='u'?`คูณสองข้างด้วย ${name(M,k)}`:a[0]==='p'?(seen(k)?`แทน ${name(M,k)} = ${fmt(M.val(k))}`:`แทนค่า ${name(M,k)}`):(x=>Z(x.c-1)?'คูณสองข้างด้วย '+fmt(x.d):'หารด้วย '+fmt(x.c/x.d))(eq[sel[0].z][sel[0].i])};
+function drawEq(){const B=(a,d)=>`<button class="b ${'xq'.includes(a)?'':'main'}" data-a="${a}" ${d?'disabled':''}>${H(lab(a))}</button>`;$('work').hidden=won;$('act').innerHTML='';if(won)return;if(ask)return askPane();if(!cur)return choosePane();
+ if(!eq){$('work').innerHTML=`<p>เลือกสมการที่จะใช้หา ${name(M,cur)}</p><div class="eq">`+eqOpts(M,cur,K).map((o,i)=>`<button class="op ${no===i?'no shake':''}" data-o="${i}" aria-label="${eqTx(M,o)}"><span>${optH(o)}</span></button>`).join('')+(U().length>1?QB:'')+'</div>';return}
  const h=(z,i)=>sel.some(p=>p.z===z&&p.i===i),b=(z,i)=>Array.isArray(no)&&no.some(p=>p.z===z&&p.i===i),sd=z=>eq[z].map((x,i)=>`<button data-t="${z},${i}" class="${b(z,i)?'no shake':h(z,i)?'on':''}" aria-pressed="${h(z,i)}" aria-label="${tx(M,x,!i)}">${fh(x,!i)}</button>`).join('')||'<i>0</i>';
- $('work').innerHTML=`<p>${H(eq.r)} แตะพจน์เพื่อแทนค่า รวม หรือย้ายข้าง</p><div class="eq">${sd('L')}<i>=</i>${sd('R')}</div>`;
- let o=sel.length===2?B('j'):sel.length?acts(eq,sel[0],K).map(a=>B(a)).join(''):B('j',1);$('act').innerHTML=o+B('x')}
+ $('work').innerHTML=`<p>${H(eq.r)} กดแทนค่า หรือแตะพจน์เพื่อรวมและย้ายข้าง</p>${trail()}<div class="eq">${sd('L')}<i>=</i>${sd('R')}</div>`;
+ let o=sel.length===2?B('j'):sel.length?acts(eq,sel[0],K).map(a=>B(a)).join(''):[...new Set([...eq.L,...eq.R].flatMap(x=>Object.keys(x.p)))].filter(k=>K.has(k)).map(k=>B('p:'+k)).join('')||B('j',1);$('act').innerHTML=o+B('x')+(U().length>1?B('q'):'')}
 function nope(t,n){miss++;no=n;say(t,'bad');draw();setTimeout(()=>{no=null;draw()},600)}
 function choose(i){const o=eqOpts(M,cur,K)[i];if(o.w)return nope(o.w,i);const u=unknown(o,K).filter(z=>z!==cur);if(u.length)return say(`สมการนี้ถูก แต่ยังไม่รู้ ${u.map(z=>name(M,z)).join(' และ ')} จึงยังหา ${name(M,cur)} ไม่ได้ ลองสมการอื่น หรือหาค่าอื่นก่อน`,'bad');
- snap();eq={L:o.L,R:o.R,r:o.r};sel=[];log.push([o.lb?o.lb+' = '+fmt(M.val(cur)):eqTx(M,eq),eq.r]);if(eqDone(eq))return got1(cur);say('แตะพจน์ที่รู้ค่า แล้วกดแทนค่า','good');draw()}
-function act(a){
- if(a==='x'){snap();eq=null;sel=[];say(T0);return draw()}
+ snap();eq={L:o.L,R:o.R,r:o.r,o:eqTx(M,o),kn:[],ks:[...new Set([...o.L,...o.R].flatMap(x=>Object.keys(x.p)))]};sel=[];log.push([o.lb?o.lb+' = '+fmt(M.val(cur)):eqTx(M,eq),eq.r]);if(eqDone(eq))return got1(cur);say('กดแทนค่าที่รู้ลงในสมการ','good');draw()}
+function act(a,ok){
+ if(a==='q'){if(ask){ask=null;buf='';say('แตะพจน์ในสมการ')}else{idle();say(T0())}return draw()}
+ if(a==='x'){snap();eq=null;sel=[];say(`เลือกสมการที่จะใช้หา ${name(M,cur)}`);return draw()}
+ if(!ok&&a[0]==='p'&&!seen(a.slice(2))){if(!sel.length)for(const z of'LR')eq[z].forEach((t,i)=>{if(!sel.length&&a.slice(2)in t.p)sel=[{z,i}]});ask={k:a.slice(2),a,s:sel};buf='';say(`พิมพ์ค่า ${name(M,ask.k)} ที่จดไว้`);return draw()}
+ if(a[0]==='p'&&!sel.length)for(const z of'LR')eq[z].forEach((t,i)=>{if(!sel.length&&a.slice(2)in t.p)sel=[{z,i}]});
  const s=sel,x=s[0]&&eq[s[0].z][s[0].i],why=a==='j'?`รวม ${tx(M,x,1)} กับ ${tx(M,eq[s[1].z][s[1].i],1)}`:a==='m'?`ย้าย ${tx(M,x,1)} ไปอีกข้าง เปลี่ยนเครื่องหมาย`:a==='s'?'ถอดรากที่สองทั้งสองข้าง ใช้ค่าบวก':a[0]==='p'?`แทน ${name(M,a.slice(2))} = ${kv(a.slice(2))}${Math.abs(x.p[a.slice(2)])===2?' แล้วยกกำลังสอง':''}`:lab(a).replace('หารด้วย','หารสองข้างด้วย');
  const o=run(eq,{a,sel:s},M.val);if(o.why){sel=[];return nope(o.why,s)}
- snap();eq=o.q;sel=[];log.push([eqTx(M,eq),why]);say(why,'good');const e=eqDone(eq);if(e&&Math.abs(e.v-M.val(e.s))<=1e-6*Math.abs(e.v))return got1(e.s);draw()}
+ snap();const pk=a[0]==='p'?a.slice(2):null;eq=pk?{...o.q,kn:[...eq.kn,pk]}:o.q;sel=[];const e1=eqTx(M,eq),s1=pk?sbTx(eq):e1;log.push([s1,why]);if(s1!==e1)log.push([e1,'คิดเลขแล้วปรับสมการ']);say(why,'good');const e=eqDone(eq);if(e&&Math.abs(e.v-M.val(e.s))<=1e-6*Math.abs(e.v)){via=pk&&s1!==e1?s1+' ':'';got1(e.s);via='';return}draw()}
 function draw(){const L=Lv();L.ty?drawDir():drawEq();$('name').textContent=`ข้อ ${li+1} ${L.t}`;$('s').innerHTML=fig();
- $('log').innerHTML=log.length?log.map(l=>`<li><b>${H(l[0])}</b><span>${H(l[1])}</span></li>`).join(''):'<li><span>ยังไม่มี</span></li>';$('logs').scrollTop=1e5;$('undo').disabled=!hist.length;$('hint').disabled=won;if(L.ty)return;
- $('ex').innerHTML=M.ex.map(k=>{const kn=K.has(k),c=[M.K.has(k)?'giv':'',got.has(k)?'got':'',M.F.includes(k)?'tg':'',!kn&&cur===k?'on':'',hn===k?'hn':'',bad===k?'shake':''].join(' ');return`<tr class="${cur===k?'cur':''}"><th data-c="${k}">${name(M,k)}<small>${XN[k][2]}</small></th><td><button data-c="${k}" class="${c}" aria-label="${name(M,k)}">${kn?H(fmt(M.val(k))):cur===k&&buf?H(show(buf)):'?'}</button></td><td class="u">${unit(k)}</td></tr>`}).join('');
- $('out').innerHTML=won?'หาครบแล้ว':cur?`${name(M,cur)} = ${buf?H(show(buf)):'…'} ${unit(cur)}`:'เลือกค่าที่จะหาก่อน'}
+ $('log').innerHTML=log.length?log.map(l=>`<li><b>${H(l[0])}</b><span>${H(l[1])}</span></li>`).join(''):'<li><span>ยังไม่มี</span></li>';$('logs').scrollTop=1e5;$('undo').disabled=!hist.length;$('hint').disabled=won;side(!!L.ty);if(L.ty)return;
+ drawSide()}
 const show=b=>b.replace(/^e/,'1e').replace(/e(-?\d*)$/,(_,n)=>' × 10'+(n?SP(n):'ⁿ'));
-$('pad').innerHTML='<output id="out"></output>'+['7','8','9','ลบ','4','5','6','×10ⁿ','1','2','3','−','0','.','/','ตอบ'].map(k=>`<button data-k="${k}" class="${k==='ตอบ'?'go':''}" ${k==='/'?'aria-label="เศษส่วน"':k==='×10ⁿ'?'aria-label="คูณสิบยกกำลัง"':k==='−'?'aria-label="เครื่องหมายลบของเลขยกกำลัง"':''}>${k==='/'?'<span class="fr bx"><span></span><span></span></span>':k}</button>`).join('');
-function pick(k){if(won||K.has(k))return;if(cur!==k){cur=k;eq=null;sel=[]}buf='';hn=null;say(eq?'แตะพจน์ในสมการ หรือกรอกค่าเอง':`เลือกสมการที่จะใช้หา ${name(M,k)} หรือกรอกค่าเอง`);draw()}
-function key(k){if(won||Lv().ty)return;if(!cur||K.has(cur))return say('แตะค่าที่ยังไม่รู้ก่อน');if(k==='ลบ')buf=buf.slice(0,-1);else if(k==='ตอบ')return answer();else if(k==='×10ⁿ'){if(!buf.includes('e')&&!buf.includes('/'))buf=(buf||'1')+'e'}else if(k==='−'){if(buf.endsWith('e'))buf+='-'}else if(buf.length<12&&!((k==='.'||k==='/')&&buf.includes('e'))&&!(k==='/'&&(!buf||buf.includes('/'))))buf+=k;draw()}
-function answer(){const x=readNum(buf),k=cur;if(!isFinite(x))return say('กรอกตัวเลขก่อน เลขยกกำลังกด ×10ⁿ แล้วใส่เลขชี้กำลัง','bad');const v=M.val(k);
- if(Math.abs(x-v)>.0101*Math.abs(v)){miss++;bad=k;say(`${name(M,k)} ยังไม่ถูก ${why(M,k,x,K)}`,'bad');buf='';draw();setTimeout(()=>{bad=null;draw()},600);return}
+$('pad').innerHTML=['7','8','9','ลบ','4','5','6','×10ⁿ','1','2','3','−','0','.','/','ตอบ'].map(k=>`<button data-k="${k}" class="${k==='ตอบ'?'go':''}" ${k==='/'?'aria-label="เศษส่วน"':k==='×10ⁿ'?'aria-label="คูณสิบยกกำลัง"':k==='−'?'aria-label="เครื่องหมายลบของเลขยกกำลัง"':''}>${k==='/'?'<span class="fr bx"><span></span><span></span></span>':k}</button>`).join('');
+function pick(k){if(won||ask)return;if(K.has(k))return say(`รู้ ${name(M,k)} แล้ว เลือกค่าอื่น`);idle();cur=k;say(`เลือกสมการที่จะใช้หา ${name(M,k)} หรือพิมพ์ค่าเลยก็ได้`);draw()}
+function choosePane(){$('work').innerHTML=`<p>${nextQ()}</p><div class="eq">${U().map(k=>CB(k,XN[k][2])).join('')}</div>`}
+function key(k){if(won||Lv().ty)return;if(k==='ลบ')buf=buf.slice(0,-1);else if(k==='ตอบ')return answer();else if(k==='×10ⁿ'){if(!buf.includes('e')&&!buf.includes('/'))buf=(buf||'1')+'e'}else if(k==='−'){if(buf.endsWith('e'))buf+='-'}else if(buf.length<12&&!((k==='.'||k==='/')&&buf.includes('e'))&&!(k==='/'&&(!buf||buf.includes('/'))))buf+=k;draw()}
+function answer(){const x=readNum(buf),k=cur||goal();if(!isFinite(x))return say('กรอกตัวเลขก่อน เลขยกกำลังกด ×10ⁿ แล้วใส่เลขชี้กำลัง','bad');if(ask)return ansAsk(x);const v=M.val(k);
+ if(Math.abs(x-v)>.0101*Math.abs(v)){miss++;bad=k;say(`${name(M,k)} ยังไม่ถูก ${cur||!/^ค่าที่มียังไม่พอ|^ค่านี้หาได้/.test(why(M,k,x,K))?why(M,k,x,K):'ลองหาค่าอื่นที่ต้องใช้ก่อน หรือกดขอคำใบ้'}`,'bad');buf='';draw();setTimeout(()=>{bad=null;draw()},600);return}
  snap();const w=ways(M,k,K)[0];log.push([`${name(M,k)} = ${kv(k)}`,w?'ใช้ '+eqTx(M,w):'คิดรวบหลายขั้น']);got1(k)}
-// ได้ค่าของช่อง k แล้ว
-function got1(k){K.add(k);got.add(k);buf='';hn=null;eq=null;sel=[];if(M.F.every(z=>K.has(z)))win(`ถูกต้อง หาครบแล้ว ตอบผิด ${miss} ครั้ง`);else{cur=M.F.find(z=>!K.has(z));say(`ถูกต้อง ${name(M,k)} = ${kv(k)}`,'good')}draw()}
-$('hint').onclick=()=>{if(won)return;if(eq){const s=nextStep(eq,K);sel=s.sel;const a=s.a;say(a==='j'?'สองพจน์นี้รวมกันได้ กดรวมกัน':a==='m'?'ย้ายตัวเลขไปอีกข้าง ให้เหลือตัวแปรอยู่ข้างเดียว':a==='s'?'ตัวแปรยังยกกำลังสองอยู่ กดถอดรากที่สอง':a==='d'?'ทำให้ตัวแปรเหลืออยู่ตัวเดียว กด'+lab(a):a[0]==='u'?`${name(M,a.slice(2))} เป็นตัวหารอยู่ คูณสองข้างเพื่อย้ายออกมา`:`รู้ ${name(M,a.slice(2))} แล้ว กดแทนค่า`);return draw()}
- const p=plan(M,K,[M.F.find(z=>!K.has(z))]),c=p.out[0];if(!c)return;cur=c;buf='';hn=c;say(`ลองหา ${name(M,c)} ก่อน ใช้ ${eqTx(M,p.by[c])}`);draw()};
-$('undo').onclick=()=>{const h=hist.pop();if(!h)return;({K,got,log,cur,eq}=h);won=false;buf='';hn=no=null;sel=[];say('ย้อนกลับแล้ว');draw()};
+// ได้ค่าของ k แล้ว
+function got1(k){K.add(k);got.add(k);buf='';hn=null;eq=null;sel=[];if(M.F.every(z=>K.has(z)))win(`ถูกต้อง ${via}${name(M,k)} = ${kv(k)} ตอบผิด ${miss} ครั้ง`);else{idle();say(`ถูกต้อง ${via}${name(M,k)} = ${kv(k)} ${nextQ()}`,'good')}draw()}
+$('hint').onclick=()=>{if(won)return;if(ask)return say(`${name(M,ask.k)} = ${kv(ask.k)}`);if(eq){const s=nextStep(eq,K);sel=s.sel;const a=s.a;say(a==='j'?'สองพจน์นี้รวมกันได้ กดรวมกัน':a==='m'?'ย้ายตัวเลขไปอีกข้าง ให้เหลือตัวแปรอยู่ข้างเดียว':a==='s'?'ตัวแปรยังยกกำลังสองอยู่ กดถอดรากที่สอง':a==='d'?'ทำให้ตัวแปรเหลืออยู่ตัวเดียว กด'+lab(a):a[0]==='u'?`${name(M,a.slice(2))} เป็นตัวหารอยู่ คูณสองข้างเพื่อย้ายออกมา`:`รู้ ${name(M,a.slice(2))} แล้ว กดแทนค่า`);return draw()}
+ const p=plan(M,K,[M.F.find(z=>!K.has(z))]),c=p.out[0];if(!c)return;idle();cur=c;hn=c;say(`ลองหา ${name(M,c)} ก่อน ใช้ ${eqTx(M,p.by[c])}`);draw()};
+$('undo').onclick=()=>{const h=hist.pop();if(!h)return;want=at=ask=null;({K,got,log,cur,eq}=h);won=false;buf='';hn=no=null;sel=[];say('ย้อนกลับแล้ว');draw()};
 $('reset').onclick=()=>start(li);
 $('lv').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.g){G=b.dataset.g;menu()}else start(+b.dataset.i)};
 document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b&&!Lv().ty)pick(b.dataset.c)});
 $('bar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
-$('work').onclick=e=>{const b=e.target.closest('button');if(!b||won)return;if(b.dataset.l)return pickDir(+b.dataset.l);if(b.dataset.o)return choose(+b.dataset.o);const[z,i]=b.dataset.t.split(','),p={z,i:+i},j=sel.findIndex(q=>q.z===z&&q.i===p.i);if(j>=0)sel.splice(j,1);else if(sel.length>1)sel=[p];else sel.push(p);say(sel.length===2?'กดรวมกัน ถ้าสองพจน์นี้บวกลบกันได้':sel.length?'เลือกปุ่มด้านล่าง หรือแตะอีกพจน์เพื่อรวม':'แตะพจน์ในสมการ');draw()};
+$('work').onclick=e=>{const b=e.target.closest('button');if(!b||won)return;if(b.dataset.a)return act(b.dataset.a);if(b.dataset.c)return undefined;if(b.dataset.l)return pickDir(+b.dataset.l);if(b.dataset.o)return choose(+b.dataset.o);const[z,i]=b.dataset.t.split(','),p={z,i:+i},j=sel.findIndex(q=>q.z===z&&q.i===p.i);if(j>=0)sel.splice(j,1);else if(sel.length>1)sel=[p];else sel.push(p);say(sel.length===2?'กดรวมกัน ถ้าสองพจน์นี้บวกลบกันได้':sel.length?'เลือกปุ่มด้านล่าง หรือแตะอีกพจน์เพื่อรวม':'แตะพจน์ในสมการ');draw()};
 $('pad').onclick=e=>{const b=e.target.closest('[data-k]');if(b)key(b.dataset.k)};
-onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(/^[\d./]$/.test(e.key)){e.preventDefault();key(e.key)}else if(e.key==='e'||e.key==='E')key('×10ⁿ');else if(e.key==='-')key('−');else if(e.key==='Backspace')key('ลบ');else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('button')&&!e.target.closest('td'))){e.preventDefault();key('ตอบ')}};
+onkeydown=e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;if(/^[\d./]$/.test(e.key)){e.preventDefault();key(e.key)}else if(e.key==='e'||e.key==='E')key('×10ⁿ');else if(e.key==='-')key('−');else if(e.key==='Backspace')key('ลบ');else if(e.key==='Enter'&&!(e.target.closest&&e.target.closest('button'))){e.preventDefault();key('ตอบ')}};
 // ลิงก์จากหน้าครูระบุข้อเริ่มได้ เช่น #8
 start(Math.min(LV.length,Math.max(1,parseInt(location.hash.slice(1))||1))-1);
 </script></body></html>
